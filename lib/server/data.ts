@@ -1,12 +1,24 @@
 // Reads and writes used by route handlers and server components. Always as the signed-in user.
+import { cache } from "react";
 import { addDays, isIsoDate, weekStart } from "@/lib/dates";
 import { fillLegacyIds, type CsvError, type FoodFields } from "@/lib/csv";
 import type { Entry, EntryFields } from "@/lib/entries";
 import { DEFAULT_SETTINGS, type Household, type Settings, type SettingsPatch } from "@/lib/settings";
-import { dayTotals, weekSpend, weekWeightAvg, type DayTotals, type WeekSpend } from "@/lib/totals";
+import {
+  dayTotals,
+  pantry,
+  weekSpend,
+  weekWeightAvg,
+  type DayTotals,
+  type Pantry,
+  type PantryRow,
+  type WeekSpend,
+} from "@/lib/totals";
 import { HttpError, type Session } from "./session";
 
 type Db = Session["supabase"];
+
+const HOUSEHOLD_COLS = "id, weekly_budget, pantry_start";
 
 function fail(error: { message: string } | null, what: string): void {
   if (error) throw new Error(`${what}: ${error.message}`);
@@ -16,42 +28,56 @@ function fail(error: { message: string } | null, what: string): void {
 // Settings + household
 // ---------------------------------------------------------------------------
 
-/** The user's settings row (created with defaults on first use) and their household. */
-export async function getSettings(db: Db): Promise<{ settings: Settings; household: Household }> {
-  const { data: hid, error: hErr } = await db.rpc("ensure_household");
-  fail(hErr, "ensure_household");
-
-  const sel = await db.from("settings").select("*").maybeSingle();
+/**
+ * The user's settings row (created with defaults on first use) and their household.
+ * Cached per request, so a page and the helpers it calls share one lookup.
+ */
+export const getSettings = cache(async (db: Db): Promise<{ settings: Settings; household: Household }> => {
+  const read = () =>
+    Promise.all([
+      db.from("settings").select("*").maybeSingle(),
+      db.from("households").select(HOUSEHOLD_COLS).maybeSingle(),
+    ]);
+  let [sel, hh] = await read();
   fail(sel.error, "settings");
-  let settings = sel.data;
-  if (!settings) {
-    const ins = await db.from("settings").upsert(DEFAULT_SETTINGS, { onConflict: "user_id" }).select("*").single();
-    fail(ins.error, "create settings");
-    settings = ins.data;
+  fail(hh.error, "household");
+
+  if (!sel.data || !hh.data) {
+    // First visit: join or create the household, then create default settings.
+    const { error } = await db.rpc("ensure_household");
+    fail(error, "ensure_household");
+    if (!sel.data) {
+      const ins = await db.from("settings").upsert(DEFAULT_SETTINGS, { onConflict: "user_id" });
+      fail(ins.error, "create settings");
+    }
+    [sel, hh] = await read();
+    fail(sel.error, "settings");
+    fail(hh.error, "household");
   }
-
-  const { data: household, error: hhErr } = await db
-    .from("households")
-    .select("id, weekly_budget")
-    .eq("id", hid as string)
-    .single();
-  fail(hhErr, "household");
-
-  return { settings: settings as Settings, household: household as Household };
-}
+  return { settings: sel.data as Settings, household: hh.data as Household };
+});
 
 export async function updateSettings(db: Db, patch: SettingsPatch) {
-  const { weekly_budget, ...rest } = patch;
+  const { weekly_budget, pantry_start, ...rest } = patch;
   const { household } = await getSettings(db);
   if (Object.keys(rest).length) {
     const { error } = await db.from("settings").update(rest).not("id", "is", null);
     fail(error, "update settings");
   }
-  if (weekly_budget !== undefined) {
-    const { error } = await db.from("households").update({ weekly_budget }).eq("id", household.id);
-    fail(error, "update budget");
+  const shared = Object.fromEntries(
+    Object.entries({ weekly_budget, pantry_start }).filter(([, v]) => v !== undefined),
+  );
+  if (Object.keys(shared).length) {
+    const { error } = await db.from("households").update(shared).eq("id", household.id);
+    fail(error, "update household");
   }
-  return getSettings(db);
+  const [sel, hh] = await Promise.all([
+    db.from("settings").select("*").single(),
+    db.from("households").select(HOUSEHOLD_COLS).eq("id", household.id).single(),
+  ]);
+  fail(sel.error, "settings");
+  fail(hh.error, "household");
+  return { settings: sel.data as Settings, household: hh.data as Household };
 }
 
 // ---------------------------------------------------------------------------
@@ -64,6 +90,7 @@ export type DayData = {
   entries: Entry[];
   totals: DayTotals;
   spend: WeekSpend;
+  pantry: Pantry;
   budget: number | null;
   weight: { kg: number | null; weekAvg: number | null; weekCount: number };
   settings: Settings;
@@ -91,7 +118,7 @@ export async function getDay(db: Db, userId: string, date: string): Promise<DayD
   const { settings, household } = await getSettings(db);
   const start = weekStart(date);
 
-  const [dayRes, weightRes, spend] = await Promise.all([
+  const [dayRes, weightRes, spend, pantryRes] = await Promise.all([
     // Own rows plus the household's grocery rows (RLS decides).
     db.from("entries").select("*").eq("date", date).order("seq").order("created_at"),
     db
@@ -102,7 +129,9 @@ export async function getDay(db: Db, userId: string, date: string): Promise<DayD
       .gte("date", start)
       .lte("date", addDays(start, 6)),
     getWeekSpend(db, start, settings),
+    db.rpc("household_pantry", { p_from: start, p_to: addDays(start, 6), p_asof: date }),
   ]);
+  fail(pantryRes.error, "household_pantry");
   fail(dayRes.error, "entries");
   fail(weightRes.error, "weights");
 
@@ -117,6 +146,12 @@ export async function getDay(db: Db, userId: string, date: string): Promise<DayD
     entries,
     totals: dayTotals(own, { base: settings.currency, rates: settings.rates }),
     spend,
+    pantry: pantry(
+      (pantryRes.data ?? []) as PantryRow[],
+      settings.rates ?? {},
+      settings.currency,
+      household.pantry_start,
+    ),
     budget: household.weekly_budget,
     weight: { kg: todayWeight?.qty ?? null, weekAvg: week.avg, weekCount: week.count },
     settings,

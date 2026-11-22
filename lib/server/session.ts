@@ -1,4 +1,5 @@
 // Signed-in user for route handlers and server components. Runs as the user (RLS on).
+import { cache } from "react";
 import { isAllowedEmail } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -17,8 +18,8 @@ export class HttpError extends Error {
   }
 }
 
-/** Throws HttpError(401/403) when nobody allowed is signed in. */
-export async function requireSession(): Promise<Session> {
+/** Throws HttpError(401/403) when nobody allowed is signed in. Cached per request. */
+export const requireSession = cache(async (): Promise<Session> => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
@@ -26,7 +27,7 @@ export async function requireSession(): Promise<Session> {
   if (!claims?.sub || !email) throw new HttpError(401, "Not signed in");
   if (!isAllowedEmail(email)) throw new HttpError(403, "Not allowed");
   return { supabase, userId: claims.sub, email };
-}
+});
 
 /** Wraps a route handler: turns HttpError and unexpected errors into `{ error }` JSON. */
 export function handle<Args extends unknown[]>(fn: (...args: Args) => Promise<Response>) {
