@@ -1,6 +1,6 @@
 // Runs Claude's tool calls against the database, as the signed-in user (RLS on).
 import { z } from "zod";
-import { addDays, groceryDate, isIsoDate, weekStart } from "@/lib/dates";
+import { addDays, groceryDate, isIsoDate, shortDate, weekStart } from "@/lib/dates";
 import { NUTRIENT_KEYS, type Entry } from "@/lib/entries";
 import { entryPatch, normalizeSource } from "@/lib/entry-schema";
 import { slugify } from "@/lib/food-schema";
@@ -341,7 +341,8 @@ const HANDLERS: Handlers = {
     return {
       entry_id: data.id,
       dated: day,
-      counted_in_week_of: weekStart(day),
+      // Only when it lands in another week than the one being viewed, so the reply mentions it only then.
+      ...(weekStart(day) !== ctx.weekStart ? { week_note: `(counted in the week of ${shortDate(weekStart(day))})` } : {}),
       week_spend: { total: spend.total, groceries: spend.grocery, out: spend.out },
       spend_line: spendLine(spend.total, ctx),
       weekly_budget: ctx.household.weekly_budget,
