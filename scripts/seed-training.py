@@ -110,6 +110,37 @@ for slot, done, bw, br, nw, nt in T:
         f"select u.id, e.id, {q(done)}, '2026-11-15', {bw}, 'lb', {br}, {q(nw)}, {q(nt)}, 'manual' "
         f"from u join public.exercises e on e.user_id = u.id and e.name = {q(slot)};"
     )
+# Sessions logged in week 2 (blueprint "Last week": Upper Sun Nov 8, Push Wed Nov 11), so Wrap sees 2 of 5.
+W = [
+    ("2026-11-08", "upper", "Upper, first time (from Hevy, Nov 8).", [
+        ("Overhead press (barbell)", "Overhead press (barbell)", [(55, 6), (55, 6)]),
+        ("Pull-up", "Assisted pull-up machine", [(120, 5), (120, 6)]),
+        ("Dumbbell bench press", "Chest press machine", [(70, 10), (70, 10)]),
+        ("One-arm dumbbell row", "One-arm dumbbell row", [(60, 10), (60, 10), (60, 8)]),
+        ("Dumbbell or machine lateral raise", "Lateral raise machine", [(40, 10), (40, 10)]),
+    ]),
+    ("2026-11-11", "push", "Push (from Hevy, Nov 11).", [
+        ("Bench press", "Bench press", [(94, 8), (94, 8), (94, 5)]),
+        ("Seated dumbbell shoulder press", "Shoulder press machine", [(50.7, 11), (50.7, 12), (50.7, 10)]),
+        ("Incline dumbbell press", "Cable chest fly", [(30, 10), (30, 10), (30, 10)]),
+        ("Cable or machine lateral raise", "Lateral raise machine", [(35, 13), (35, 13)]),
+        ("Rope triceps pushdown", "Seated dip machine", [(91, 15)]),
+    ]),
+]
+print("delete from public.workouts where user_id = (select id from u) and raw_text = 'seed: blueprint Nov 15';")
+for date, kind, notes, lifts in W:
+    print(
+        "with w as (insert into public.workouts (user_id, date, session_type, status, notes, raw_text) "
+        f"select id, '{date}', {q(kind)}, 'done', {q(notes)}, 'seed: blueprint Nov 15' from u returning id, user_id) "
+        "insert into public.workout_sets (user_id, workout_id, exercise_id, exercise_name, set_no, weight, unit, reps) values "
+        + ", ".join(
+            f"((select user_id from w), (select id from w), (select e.id from public.exercises e where e.user_id = (select id from u) and e.name = {q(slot)}), {q(done)}, {i + 1}, {wt}, 'lb', {r})"
+            for slot, done, sets in lifts
+            for i, (wt, r) in enumerate(sets)
+        )
+        + ";"
+    )
 print("select session_type, count(*) from public.exercises where user_id = (select id from u) group by 1 order by 1;")
+print("select date, session_type, (select count(*) from public.workout_sets s where s.workout_id = w.id) as sets from public.workouts w where user_id = (select id from u) order by date;")
 print("select count(*) as targets from public.exercise_targets where user_id = (select id from u);")
 print("commit;")
