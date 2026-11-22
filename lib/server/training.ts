@@ -271,3 +271,72 @@ export function trainDays(start: string, today: string, schedule: Record<string,
     return { date, planned, state, workouts: ws };
   });
 }
+
+/**
+ * Wrap: for each lift done in the week, the next target from its last session that week.
+ * Stored as source 'wrap', dated the next Sunday so it is the newest number going into next week.
+ */
+export async function wrapTargets(
+  db: Db,
+  userId: string,
+  start: string,
+): Promise<Array<{ name: string; done_as: string; best: string; next: string; up: boolean }>> {
+  const program = await loadProgram(db, userId);
+  const { data, error } = await db
+    .from("workout_sets")
+    .select("workout_id, exercise_id, exercise_name, set_no, weight, unit, reps, is_warmup, workouts!inner(date, status)")
+    .eq("user_id", userId)
+    .not("exercise_id", "is", null)
+    .gte("workouts.date", start)
+    .lte("workouts.date", addDays(start, 6))
+    .eq("workouts.status", "done")
+    .order("set_no");
+  fail(error, "week sets");
+
+  // 1) Group sets into sessions per lift and version. 2) Keep the latest session of each.
+  type Group = { exercise_id: string; done_as: string; date: string; workout_id: string; sets: SetLog[] };
+  const sessions = new Map<string, Group>();
+  for (const r of data ?? []) {
+    const w = r.workouts as unknown as { date: string };
+    const key = `${r.exercise_id}|${normName(r.exercise_name)}|${r.workout_id}`;
+    if (!sessions.has(key))
+      sessions.set(key, { exercise_id: r.exercise_id as string, done_as: r.exercise_name, date: w.date, workout_id: r.workout_id, sets: [] });
+    sessions.get(key)!.sets.push({ weight: r.weight, unit: r.unit, reps: r.reps, is_warmup: r.is_warmup });
+  }
+  const last = new Map<string, Group>();
+  for (const g of sessions.values()) {
+    const lift = `${g.exercise_id}|${normName(g.done_as)}`;
+    const cur = last.get(lift);
+    if (!cur || g.date > cur.date) last.set(lift, g);
+  }
+
+  const out: Array<{ name: string; done_as: string; best: string; next: string; up: boolean }> = [];
+  const rows: Record<string, unknown>[] = [];
+  for (const l of last.values()) {
+    const ex = program.find((e) => e.id === l.exercise_id);
+    if (!ex) continue;
+    const prev = await pastSessions(db, userId, ex.id, l.done_as, l.date, l.workout_id);
+    const t = nextTarget(ex, l.sets, prev);
+    if (!t.best) continue;
+    out.push({ name: ex.name, done_as: l.done_as, best: `${t.best.weight} x ${t.best.reps}`, next: t.next_reps_text, up: t.flag === "up" });
+    rows.push({
+      user_id: userId,
+      exercise_id: ex.id,
+      exercise_name: l.done_as,
+      as_of: addDays(start, 7),
+      best_weight: t.best.weight,
+      unit: t.best.unit,
+      best_reps: t.best.reps,
+      next_weight: t.next_weight,
+      next_reps_text: t.next_reps_text,
+      source: "wrap",
+    });
+  }
+  if (rows.length) {
+    // Re-running a wrap replaces its own numbers instead of stacking them.
+    await db.from("exercise_targets").delete().eq("user_id", userId).eq("source", "wrap").eq("as_of", addDays(start, 7));
+    const ins = await db.from("exercise_targets").insert(rows);
+    fail(ins.error, "wrap targets");
+  }
+  return out;
+}

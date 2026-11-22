@@ -17,7 +17,8 @@ const body = z
     text: z.string().trim().max(4000).default(""),
     imagePath: z.string().max(300).nullable().optional(),
     date: z.string().refine(isIsoDate, "Bad date"),
-    mode: z.literal("log").optional(),
+    mode: z.enum(["log", "stock_check", "start_week", "wrap", "blueprint"]).default("log"),
+    weekStart: z.string().refine(isIsoDate, "Bad week").nullable().optional(),
   })
   .refine((b) => b.text || b.imagePath, "Type something or add a photo");
 
@@ -29,6 +30,9 @@ export const POST = handle(async (req: Request) => {
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) throw new HttpError(400, parsed.error.issues[0]?.message ?? "Bad body");
   const { text, date } = parsed.data;
+  // stock_check is the first step of Start week.
+  const mode = parsed.data.mode === "stock_check" ? "start_week" : parsed.data.mode;
+  const modeWeek = parsed.data.weekStart ? weekStart(parsed.data.weekStart) : undefined;
   const imagePath = parsed.data.imagePath || null;
 
   // Photos live in the user's own folder (Storage RLS also enforces this).
@@ -66,14 +70,14 @@ export const POST = handle(async (req: Request) => {
   const week_start = weekStart(date);
   const { data: userMsg, error: uErr } = await supabase
     .from("messages")
-    .insert({ user_id: userId, week_start, date, role: "user", content: text, image_path: imagePath })
+    .insert({ user_id: userId, week_start, date, role: "user", content: text, image_path: imagePath, mode })
     .select("*")
     .single();
   if (uErr) throw new Error(uErr.message);
 
   let result;
   try {
-    result = await runChat({ db: supabase, userId, text, date, messageId: userMsg.id, image });
+    result = await runChat({ db: supabase, userId, text, date, messageId: userMsg.id, image, mode, modeWeek });
   } catch (e) {
     console.error("chat failed", e);
     const msg =
@@ -94,6 +98,7 @@ export const POST = handle(async (req: Request) => {
       week_start,
       date,
       role: "assistant",
+      mode,
       content: result.reply,
       entry_ids: result.entryIds,
       workout_id: result.workoutId,
@@ -111,5 +116,6 @@ export const POST = handle(async (req: Request) => {
     userMessage: { ...userMsg, image_url: await signedUrl(supabase, imagePath) },
     message: reply,
     pending: result.pending,
+    saved: result.saved,
   });
 });

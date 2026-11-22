@@ -8,6 +8,8 @@ import { money } from "@/lib/format";
 import { setsText, type SetLog } from "@/lib/progression";
 import { logWorkout } from "@/lib/server/training";
 import { workoutInput } from "@/lib/workout-schema";
+import { planInput, proposalInput, savePlan, saveProposal, saveWeekSummary, summaryInput, type WrapContext } from "@/lib/server/planning";
+import type { ChatMode } from "./tools";
 import { getWeekSpend, nextSeq } from "@/lib/server/data";
 import type { Session } from "@/lib/server/session";
 import { dayTotals, weekWeightAvg } from "@/lib/totals";
@@ -23,6 +25,11 @@ export type ToolRun = {
   touched: Set<string>;
   /** set when this message logged a workout */
   workoutId?: string | null;
+  /** planning modes: which mode and week, and what got saved */
+  mode?: ChatMode;
+  modeWeek?: string;
+  wrap?: WrapContext | null;
+  saved?: "plan" | "wrap" | "proposal" | null;
 };
 
 export type ToolOutput = { content: string; isError?: boolean };
@@ -79,6 +86,9 @@ const inputs = {
   }),
   get_history: z.object({ kind: z.enum(["entries", "weights", "workouts"]), from: date, to: date }),
   log_workout: workoutInput,
+  save_plan: planInput,
+  save_week_summary: summaryInput,
+  propose_settings: proposalInput,
 };
 
 export type ToolName = keyof typeof inputs | "ask_user";
@@ -401,6 +411,27 @@ const HANDLERS: Handlers = {
       }
     }
     return { saved: data.slug };
+  },
+
+  async save_plan(run, input) {
+    const start = run.modeWeek ?? run.ctx.weekStart;
+    const plan = await savePlan(run.db, run.ctx.userId, start, input, run.ctx.household);
+    run.saved = "plan";
+    return { saved: true, week_start: start, grocery_total: plan.grocery_total, budget: plan.budget, currency: run.ctx.settings.currency };
+  },
+
+  async save_week_summary(run, input) {
+    const start = run.modeWeek ?? run.ctx.weekStart;
+    if (!run.wrap) throw new Error("save_week_summary only works in Wrap mode");
+    await saveWeekSummary(run.db, run.ctx.userId, start, run.wrap.stats, input);
+    run.saved = "wrap";
+    return { saved: true, week_start: start };
+  },
+
+  async propose_settings(run, input) {
+    const p = await saveProposal(run.db, run.ctx.userId, input);
+    run.saved = "proposal";
+    return { saved: true, proposal_id: p.id, note: "Pending: the user approves or rejects it on the Plan tab." };
   },
 
   async log_workout(run, input) {

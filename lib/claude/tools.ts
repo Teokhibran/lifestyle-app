@@ -180,3 +180,148 @@ export const TOOLS: Tool[] = [
     },
   },
 ];
+
+const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+
+export const PLANNING_TOOLS: Record<"start_week" | "wrap" | "blueprint", Tool> = {
+  start_week: {
+    name: "save_plan",
+    description:
+      "Save the week plan (one phone screen). The app fills in the week, the grocery total and the budget. Call it once the plan is ready; calling again replaces it.",
+    input_schema: {
+      type: "object",
+      required: ["training", "cooking", "groceries"],
+      properties: {
+        stock_check: {
+          type: ["array", "null"],
+          description: "What was left from last week's shopping, from the marks they gave.",
+          items: {
+            type: "object",
+            required: ["item", "state"],
+            properties: {
+              item: { type: "string" },
+              bought: { ...str, description: "Amount bought, if known." },
+              state: { enum: ["gone", "some", "untouched"] },
+              left_text: { ...str, description: "Roughly how much is left, e.g. \"half\"." },
+            },
+          },
+        },
+        training: {
+          type: "array",
+          description: "Sessions by day from the schedule; rest days can be left out.",
+          items: {
+            type: "object",
+            required: ["day", "session"],
+            properties: {
+              day: { enum: DAYS },
+              session: { type: "string" },
+              exercises: {
+                type: "array",
+                items: { type: "object", required: ["name"], properties: { name: { type: "string" }, target: { ...str, description: "From Current numbers, e.g. \"99 x 6-8\"." } } },
+              },
+            },
+          },
+        },
+        cooking: {
+          type: "array",
+          description: "2-3 batch recipes that use leftovers first.",
+          items: {
+            type: "object",
+            required: ["name"],
+            properties: {
+              name: { type: "string" },
+              portions: { type: ["integer", "null"] },
+              kcal_per: num,
+              protein_per: num,
+              cook_day: { enum: DAYS },
+              uses_leftovers: { ...str, description: "Which leftovers it uses up." },
+              ingredients: { type: "array", items: { type: "string" }, description: "Short list with grams." },
+            },
+          },
+        },
+        groceries: {
+          type: "array",
+          description: "Only what's missing.",
+          items: {
+            type: "object",
+            required: ["item"],
+            properties: {
+              item: { type: "string" },
+              amount: str,
+              est_price: { ...num, description: "From known prices; a rough estimate if unknown." },
+              store: str,
+            },
+          },
+        },
+        notes_md: { ...str, description: "Busy days, meals out, anything else for the week, short." },
+      },
+    },
+  },
+  wrap: {
+    name: "save_week_summary",
+    description:
+      "Save the wrap text. The numbers (averages, spend, weight, sessions) are already computed by the app and saved with it; Current numbers are refreshed by the app too.",
+    input_schema: {
+      type: "object",
+      required: ["summary_md", "change_next_week_md"],
+      properties: {
+        summary_md: { type: "string", description: "The at most 6 lines you show, as markdown." },
+        change_next_week_md: { type: "string", description: "The one change for next week." },
+        leftovers_md: { ...str, description: "Cooked food left over, if known." },
+      },
+    },
+  },
+  blueprint: {
+    name: "propose_settings",
+    description:
+      "Propose updated targets, program and notes. Nothing changes until they tap Approve. Send the full program (every exercise to keep), only the settings that change, and only the note sections that change (keep their keys).",
+    input_schema: {
+      type: "object",
+      required: ["settings_patch", "exercises", "summary_md"],
+      properties: {
+        settings_patch: {
+          type: "object",
+          description:
+            "Only changed fields: kcal, protein_g, carbs_g, fat_g, fiber_g, sodium_mg_max, sat_fat_g_max, goal_weight_kg, start_weight_kg, weekly_budget, sessions_per_week, schedule {sun..sat: push|pull|legs|upper|lower|cardio|other|rest}, cook_days [sun..sat], timezone, currency.",
+        },
+        exercises: {
+          type: "array",
+          description: "The full program after the change, in order per session.",
+          items: {
+            type: "object",
+            required: ["session_type", "name"],
+            properties: {
+              session_type: { enum: ["push", "pull", "legs", "upper", "lower", "cardio", "other"] },
+              name: { type: "string" },
+              sets: { type: ["integer", "null"] },
+              rep_min: { type: ["integer", "null"] },
+              rep_max: { type: ["integer", "null"] },
+              rep_note: str,
+              substitutions: { type: "array", items: { type: "string" } },
+              notes: str,
+            },
+          },
+        },
+        blueprint_sections: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["key", "body_md"],
+            properties: { key: { type: "string" }, title: { type: "string" }, body_md: { type: "string" } },
+          },
+        },
+        summary_md: { type: "string", description: "One phone screen: what changes and why." },
+      },
+    },
+  },
+};
+
+export type ChatMode = "log" | "start_week" | "wrap" | "blueprint";
+
+const BY_NAME = Object.fromEntries(TOOLS.map((t) => [t.name, t]));
+
+/** Tools for a mode: logging uses the logging tools; planning modes get their own tool plus questions and history. */
+export function toolsFor(mode: ChatMode): Tool[] {
+  if (mode === "log") return TOOLS;
+  return [PLANNING_TOOLS[mode], BY_NAME.get_history, BY_NAME.ask_user];
+}
