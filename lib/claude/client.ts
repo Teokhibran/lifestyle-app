@@ -2,7 +2,11 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 
-export const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
+// Haiku by default: cheapest, fine for food logging (Teo, Nov 22: keep spend around $3).
+export const MODEL = process.env.ANTHROPIC_MODEL || "claude-haiku-5-5";
+
+/** Monthly spending cap for the whole household, in USD (estimate). 0 or unset = no cap. */
+export const SPEND_CAP_USD = Number(process.env.CLAUDE_SPEND_CAP_USD ?? "3") || 0;
 
 let client: Anthropic | null = null;
 export function anthropic(): Anthropic {

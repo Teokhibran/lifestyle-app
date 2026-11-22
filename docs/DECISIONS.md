@@ -36,3 +36,4 @@ One line each, newest last.
 - 2026-11-22 (Phase 2): the Log shows one day's conversation (date chip). "Edit rows" under a reply opens Today for that day rather than a per-row sheet.
 - 2026-11-22 (Phase 2): quick-add rows: `qty` = servings, `unit` = "serving", notes "1.5 x 1 scoop (31 g)", numbers scaled from the saved food.
 - 2026-11-22 (Phase 2): no model selector yet (env var only). Usage page estimates cost from list prices per model, including cache reads/writes (new `messages` columns).
+- 2026-11-22 (from Teo): keep Claude cheap, about $3. Model is now `claude-haiku-5-5` (ANTHROPIC_MODEL, also the code default; Haiku has no server-side fallback, so none is sent). `CLAUDE_SPEND_CAP_USD` (default 3) caps the estimated spend per calendar month for the whole household via `household_claude_usage()`; at the cap the Log stops and Quick add still works. A key can be swapped any time by re-running `./scripts/set-anthropic-key.sh`.

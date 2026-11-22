@@ -5,7 +5,7 @@ Personal food, training, groceries and budget tracker for two users (Teo and his
 ## Stack
 - Next.js (App Router) + TypeScript + Tailwind. Server code in route handlers under `app/api/`.
 - Supabase: Postgres, Auth (email + password; sign-ups off), Storage (bucket `receipts`). SQL migrations in `supabase/migrations/`. Row Level Security on every table.
-- Anthropic SDK (`@anthropic-ai/sdk`) called only from the server. Model from `ANTHROPIC_MODEL` env var, default `claude-sonnet-5-5`.
+- Anthropic SDK (`@anthropic-ai/sdk`) called only from the server. Model from `ANTHROPIC_MODEL` env var, default `claude-haiku-5-5` (cheap; `CLAUDE_SPEND_CAP_USD` caps monthly spend, default 3).
 - Vercel for hosting. `main` deploys to production.
 
 ## Rules

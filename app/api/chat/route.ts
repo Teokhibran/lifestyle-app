@@ -1,8 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
+import { SPEND_CAP_USD } from "@/lib/claude/client";
 import { runChat } from "@/lib/claude/run";
-import { isIsoDate, weekStart } from "@/lib/dates";
+import { isIsoDate, todayIn, weekStart } from "@/lib/dates";
+import { getSettings } from "@/lib/server/data";
 import { HttpError, handle, requireSession } from "@/lib/server/session";
+import { householdMonthSpend } from "@/lib/server/usage";
 
 export const maxDuration = 60;
 
@@ -30,6 +33,17 @@ export const POST = handle(async (req: Request) => {
     .gte("created_at", since);
   if (cErr) throw new Error(cErr.message);
   if ((count ?? 0) >= RATE_LIMIT) throw new HttpError(429, "Too many messages this hour. Try again in a bit.");
+
+  // Monthly spending cap for the household (estimate from stored token counts).
+  if (SPEND_CAP_USD > 0) {
+    const { settings } = await getSettings(supabase);
+    const { spent } = await householdMonthSpend(supabase, todayIn(settings.timezone).slice(0, 7));
+    if (spent >= SPEND_CAP_USD)
+      throw new HttpError(
+        429,
+        `This month's Claude budget ($${SPEND_CAP_USD.toFixed(2)}) is used up. Quick add and + Add row on Today still work.`,
+      );
+  }
 
   const week_start = weekStart(date);
   const { data: userMsg, error: uErr } = await supabase

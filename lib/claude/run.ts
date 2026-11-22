@@ -49,8 +49,8 @@ export async function runChat(opts: {
     const res = await anthropic().beta.messages.create({
       model: MODEL,
       max_tokens: 8000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
+      // Retry a refused request on another model; Haiku has no server-side fallback.
+      ...(MODEL.includes("haiku") ? {} : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }),
       output_config: { effort: "low" },
       // Cache the rules and saved foods; today's rows change every message.
       system: [
