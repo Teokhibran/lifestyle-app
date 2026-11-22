@@ -10,3 +10,4 @@ One line each, newest last.
 - 2026-11-17 (Phase 4): exercises get `step_text` (e.g. "next dumbbell") next to numeric `step`, and `rep_note` (e.g. "each leg").
 - 2026-11-17 (Phase 4): per-hand / per-leg exercises: `exercises.per_side = true`; sets store the weight per side and the app shows both per-side and total weight; next target is given per side.
 - 2026-11-17 (Phase 4): Current numbers logged under a substitution name (shoulder press machine, T-bar row, cable fly) are matched to the program exercise that lists it as a substitution.
+- 2026-11-21: Production URL is https://lifestyle-app-gules.vercel.app (Vercel project `lifestyle-app`, team `teo-e58a`); pushes to `main` deploy.
