@@ -34,10 +34,10 @@ Checks:
 ## Phase 4: training
 Build: `exercises`, `exercise_targets`, `workouts`, `workout_sets`; seed migration from 07; `lib/progression.ts` with tests; `log_workout` tool and matching; Train screen (week strip, session page, loose text logging, form logging, skipped); Current numbers page; program editor in Settings; training rules in the system prompt.
 Checks:
-- [ ] "push: bench 94x8,8,8; shoulder press machine 55x10,10,9" → session saved; reply table shows next targets (bench → 99).
-- [ ] Hevy screenshot → sets parsed, same reply shape.
-- [ ] "skipped legs, sore hamstrings" → workout with status skipped; week strip shows it.
-- [ ] Current numbers show seeded values and update after a log.
+- [x] "push: bench 94x8,8,8; shoulder press machine 55x10,10,9" → session saved; reply table shows next targets (bench → 99).
+- [x] Hevy screenshot → sets parsed, same reply shape.
+- [x] "skipped legs, sore hamstrings" → workout with status skipped; week strip shows it.
+- [x] Current numbers show seeded values and update after a log.
 
 ## Phase 5: week planning
 Build: blueprint sections editor + seed; `plans`, `week_summaries`; modes `stock_check`, `start_week`, `wrap`, `blueprint` with their prompts and tools; Plan screen (buttons, plan view, grocery checklist, recipe steps on demand, last wrap, past weeks, export); blueprint proposal diff + approve.
