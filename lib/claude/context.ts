@@ -96,7 +96,7 @@ export async function loadContext(
       .order("date"),
     db
       .from("messages")
-      .select("role, content")
+      .select("role, content, image_path")
       .eq("user_id", userId)
       .eq("week_start", start)
       // The message being answered is sent separately; don't repeat it as history.
@@ -121,6 +121,10 @@ export async function loadContext(
     totals: dayTotals(entries, { base: settings.currency, rates: settings.rates }),
     spend,
     weighIns: (weights.data ?? []) as ChatContext["weighIns"],
-    history: ((msgs.data ?? []) as ChatContext["history"]).reverse().filter((m) => m.content.trim()),
+    // Earlier photos are not re-sent (tokens); a marker keeps the conversation readable.
+    history: ((msgs.data ?? []) as Array<ChatContext["history"][number] & { image_path: string | null }>)
+      .reverse()
+      .map((m) => ({ role: m.role, content: m.image_path ? `[sent a photo] ${m.content}`.trim() : m.content }))
+      .filter((m) => m.content.trim()),
   };
 }

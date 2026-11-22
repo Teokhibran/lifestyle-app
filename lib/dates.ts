@@ -128,3 +128,8 @@ export function monthGrid(month: string): Array<string | null> {
   while (cells.length % 7) cells.push(null);
   return cells;
 }
+
+/** Grocery trips for the coming week count in that week: the coming Sunday. Otherwise the trip day. */
+export function groceryDate(tripDate: string, forNextWeek: boolean): string {
+  return forNextWeek ? addDays(weekStart(tripDate), 7) : tripDate;
+}

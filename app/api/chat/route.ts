@@ -5,24 +5,42 @@ import { runChat } from "@/lib/claude/run";
 import { isIsoDate, todayIn, weekStart } from "@/lib/dates";
 import { getSettings } from "@/lib/server/data";
 import { HttpError, handle, requireSession } from "@/lib/server/session";
+import { signedUrl } from "@/lib/server/photos";
 import { householdMonthSpend } from "@/lib/server/usage";
 
 export const maxDuration = 60;
 
 const RATE_LIMIT = 60; // messages per hour per user
 
-const body = z.object({
-  text: z.string().trim().min(1, "Type something").max(4000),
-  date: z.string().refine(isIsoDate, "Bad date"),
-  mode: z.literal("log").optional(),
-});
+const body = z
+  .object({
+    text: z.string().trim().max(4000).default(""),
+    imagePath: z.string().max(300).nullable().optional(),
+    date: z.string().refine(isIsoDate, "Bad date"),
+    mode: z.literal("log").optional(),
+  })
+  .refine((b) => b.text || b.imagePath, "Type something or add a photo");
 
-// POST /api/chat → Claude reads the message, saves rows with tools, and replies.
+const MEDIA = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" } as const;
+
+// POST /api/chat → Claude reads the message (and photo), saves rows with tools, and replies.
 export const POST = handle(async (req: Request) => {
   const { supabase, userId } = await requireSession();
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) throw new HttpError(400, parsed.error.issues[0]?.message ?? "Bad body");
   const { text, date } = parsed.data;
+  const imagePath = parsed.data.imagePath || null;
+
+  // Photos live in the user's own folder (Storage RLS also enforces this).
+  let image: { data: string; mediaType: (typeof MEDIA)[keyof typeof MEDIA] } | null = null;
+  if (imagePath) {
+    const ext = imagePath.split(".").pop()?.toLowerCase() as keyof typeof MEDIA | undefined;
+    if (!imagePath.startsWith(`${userId}/`) || imagePath.includes("..") || !ext || !MEDIA[ext])
+      throw new HttpError(400, "Bad image path");
+    const { data: blob, error } = await supabase.storage.from("receipts").download(imagePath);
+    if (error || !blob) throw new HttpError(404, "Photo not found. Try adding it again.");
+    image = { data: Buffer.from(await blob.arrayBuffer()).toString("base64"), mediaType: MEDIA[ext] };
+  }
 
   const since = new Date(Date.now() - 3600_000).toISOString();
   const { count, error: cErr } = await supabase
@@ -48,14 +66,14 @@ export const POST = handle(async (req: Request) => {
   const week_start = weekStart(date);
   const { data: userMsg, error: uErr } = await supabase
     .from("messages")
-    .insert({ user_id: userId, week_start, date, role: "user", content: text })
+    .insert({ user_id: userId, week_start, date, role: "user", content: text, image_path: imagePath })
     .select("*")
     .single();
   if (uErr) throw new Error(uErr.message);
 
   let result;
   try {
-    result = await runChat({ db: supabase, userId, text, date, messageId: userMsg.id });
+    result = await runChat({ db: supabase, userId, text, date, messageId: userMsg.id, image });
   } catch (e) {
     console.error("chat failed", e);
     const msg =
@@ -88,5 +106,9 @@ export const POST = handle(async (req: Request) => {
     .single();
   if (aErr) throw new Error(aErr.message);
 
-  return Response.json({ userMessage: userMsg, message: reply, pending: result.pending });
+  return Response.json({
+    userMessage: { ...userMsg, image_url: await signedUrl(supabase, imagePath) },
+    message: reply,
+    pending: result.pending,
+  });
 });

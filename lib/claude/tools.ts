@@ -80,18 +80,28 @@ export const TOOLS: Tool[] = [
   {
     name: "log_grocery",
     description:
-      "Save a grocery receipt total (shared with the household). No nutrients. A Saturday trip for the coming week: date it the coming Sunday and put the real date in real_date.",
+      "Save a grocery receipt total (shared with the household). No nutrients. For a trip that is for the coming week, set for_next_week: the app dates it the coming Sunday and keeps the real date in notes.",
     input_schema: {
       type: "object",
       required: ["date", "total", "store"],
       properties: {
-        date: { type: "string", description: "YYYY-MM-DD" },
-        total: { type: "number" },
+        date: { type: "string", description: "YYYY-MM-DD: the day of the trip (from the receipt when there is one)." },
+        total: { type: "number", description: "Total paid, including tax." },
         currency: { type: "string" },
         store: { type: "string" },
-        notes: { ...str, description: "Main items, comma-separated." },
-        real_date: { ...str, description: "YYYY-MM-DD when it differs from date." },
+        notes: { ...str, description: "Main items, comma-separated, short." },
+        for_next_week: { type: "boolean", description: "true when they say the shopping is for next week." },
       },
+    },
+  },
+  {
+    name: "save_price_notes",
+    description:
+      "Add item prices to their Stores and prices notes, only after they said yes to saving them. One short line per item, e.g. \"Aldi (Nov 21): large eggs $1.67 a dozen\".",
+    input_schema: {
+      type: "object",
+      required: ["lines"],
+      properties: { lines: { type: "array", items: { type: "string" }, maxItems: 30 } },
     },
   },
   {

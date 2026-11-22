@@ -1,9 +1,10 @@
 // Runs Claude's tool calls against the database, as the signed-in user (RLS on).
 import { z } from "zod";
-import { addDays, isIsoDate, weekStart } from "@/lib/dates";
+import { addDays, groceryDate, isIsoDate, weekStart } from "@/lib/dates";
 import { NUTRIENT_KEYS, type Entry } from "@/lib/entries";
 import { entryPatch, normalizeSource } from "@/lib/entry-schema";
 import { slugify } from "@/lib/food-schema";
+import { money } from "@/lib/format";
 import { getWeekSpend, nextSeq } from "@/lib/server/data";
 import type { Session } from "@/lib/server/session";
 import { dayTotals, weekWeightAvg } from "@/lib/totals";
@@ -54,8 +55,9 @@ const inputs = {
     currency: z.string().trim().length(3).optional(),
     store: z.string().trim().min(1).max(100),
     notes: s,
-    real_date: z.string().refine(isIsoDate).nullable().optional(),
+    for_next_week: z.boolean().optional(),
   }),
+  save_price_notes: z.object({ lines: z.array(z.string().trim().min(3).max(200)).min(1).max(30) }),
   save_food: z.object({
     slug: z
       .string()
@@ -77,6 +79,13 @@ export type ToolName = keyof typeof inputs | "ask_user";
 
 const norm = (item: string) => item.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const round = (x: number, dp = 1) => Math.round(x * 10 ** dp) / 10 ** dp;
+
+/** Ready-to-quote line, so replies show money the same way as the app ("$41.32 of $100.00"). */
+function spendLine(total: number, ctx: ChatContext) {
+  const cur = ctx.settings.currency;
+  const budget = ctx.household.weekly_budget;
+  return `Food spend this week: ${money(total, cur)}${budget == null ? "" : ` of ${money(budget, cur)}`}`;
+}
 
 /** Compact day totals + week spend that the model quotes in its reply. */
 async function dayState(run: ToolRun, day: string) {
@@ -103,6 +112,7 @@ async function dayState(run: ToolRun, day: string) {
     },
     targets: { kcal: s.kcal, protein_g: s.protein_g, fiber_g: s.fiber_g },
     week_spend: { total: spend.total, budget: ctx.household.weekly_budget, currency: s.currency },
+    spend_line: spendLine(spend.total, ctx),
   };
 }
 
@@ -303,9 +313,11 @@ const HANDLERS: Handlers = {
     };
   },
 
-  async log_grocery(run, { date: day, total, currency, store, notes, real_date }) {
+  async log_grocery(run, { date: trip, total, currency, store, notes, for_next_week }) {
     const { db, ctx } = run;
-    const note = [notes, real_date && real_date !== day ? `bought ${real_date}` : null].filter(Boolean).join("; ");
+    // Shopping for the coming week counts in that week: date it the coming Sunday, keep the real date in notes.
+    const day = groceryDate(trip, for_next_week ?? false);
+    const note = [notes, day !== trip ? `bought ${trip}` : null].filter(Boolean).join("; ");
     const { data, error } = await db
       .from("entries")
       .insert({
@@ -328,10 +340,35 @@ const HANDLERS: Handlers = {
     const spend = await getWeekSpend(db, weekStart(day), ctx.settings);
     return {
       entry_id: data.id,
+      dated: day,
+      counted_in_week_of: weekStart(day),
       week_spend: { total: spend.total, groceries: spend.grocery, out: spend.out },
+      spend_line: spendLine(spend.total, ctx),
       weekly_budget: ctx.household.weekly_budget,
       currency: ctx.settings.currency,
     };
+  },
+
+  async save_price_notes(run, { lines }) {
+    const { db, ctx } = run;
+    const { data, error } = await db
+      .from("blueprint_sections")
+      .select("id, body_md")
+      .eq("user_id", ctx.userId)
+      .eq("key", "stores_prices")
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    const add = lines.map((l) => `  - ${l.replace(/^[-•*\s]+/, "")}`).join("\n");
+    const header = "- Prices from receipts (saved in the app):";
+    const body = data?.body_md ?? "";
+    const next = body.includes(header) ? `${body}\n${add}` : `${body}${body ? "\n" : ""}${header}\n${add}`;
+    const res = data
+      ? await db.from("blueprint_sections").update({ body_md: next }).eq("id", data.id)
+      : await db
+          .from("blueprint_sections")
+          .insert({ user_id: ctx.userId, key: "stores_prices", title: "Stores and prices", body_md: next, position: 4 });
+    if (res.error) throw new Error(res.error.message);
+    return { saved_lines: lines.length };
   },
 
   async save_food(run, input) {

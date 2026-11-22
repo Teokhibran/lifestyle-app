@@ -27,16 +27,25 @@ export async function runChat(opts: {
   text: string;
   date: string;
   messageId: string | null;
+  /** a photo already downloaded from Storage */
+  image?: { data: string; mediaType: "image/jpeg" | "image/png" | "image/webp" } | null;
 }): Promise<ChatResult> {
-  const { db, userId, text, date, messageId } = opts;
+  const { db, userId, text, date, messageId, image } = opts;
   const ctx = await loadContext(db, userId, date, messageId);
   const { stable, volatile } = buildSystem(ctx);
 
   // Earlier messages this week as plain text, oldest first, starting with the user.
   const history = ctx.history.slice(ctx.history.findIndex((m) => m.role === "user"));
+  // A photo goes before its text, as the API recommends.
+  const current: Msg["content"] = image
+    ? [
+        { type: "image", source: { type: "base64", media_type: image.mediaType, data: image.data } },
+        { type: "text", text: text || "(photo, no text)" },
+      ]
+    : text;
   const messages: Msg[] = [
     ...(ctx.history.some((m) => m.role === "user") ? history : []).map((m) => ({ role: m.role, content: m.content })),
-    { role: "user", content: text },
+    { role: "user", content: current },
   ];
 
   const run: ToolRun = { db, ctx, messageId, touched: new Set() };
