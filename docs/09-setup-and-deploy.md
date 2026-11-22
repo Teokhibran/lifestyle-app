@@ -55,3 +55,6 @@ Get a key at https://console.anthropic.com/settings/keys, then run `./scripts/se
 
 ## Blueprint notes
 `python3 scripts/seed-blueprint.py | psql "$SUPABASE_DB_URL"` loads `docs/seed/blueprint-*.md` into the first allowed user's `blueprint_sections` (safe to re-run). Pass an email to load it for someone else.
+
+## Training program
+`python3 scripts/seed-training.py | psql "$SUPABASE_DB_URL"` loads the program and Current numbers from docs/07 for the first allowed user (pass an email for someone else). It replaces the program and the seeded Nov 15 targets; logged workouts stay. After that, edit the program in Settings → Program.
