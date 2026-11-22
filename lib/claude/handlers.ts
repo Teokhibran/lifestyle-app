@@ -97,7 +97,7 @@ async function dayState(run: ToolRun, day: string) {
       fat_g: t.fat_g,
       sodium_mg: t.sodium_mg,
       sat_fat_g: t.sat_fat_g,
-      cost: t.cost,
+      value_of_food_eaten: t.cost, // not spending; spend is week_spend.total
       rows_missing_kcal: t.missing.kcal || undefined,
     },
     targets: { kcal: s.kcal, protein_g: s.protein_g, fiber_g: s.fiber_g },

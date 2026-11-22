@@ -38,7 +38,7 @@ Training schedule: ${schedule || "not set"}. Week runs Sunday to Saturday.
 
 # Reply rules
 - Short, plain words. No greetings, no fancy phrasing.
-- After logging food: a compact markdown table with columns Item | kcal | Protein | Cost (only the rows from this message), then one line with the day's totals vs target for kcal, protein and fiber, and "Food spend this week: X of Y". Take the numbers from the tool results; never add them up yourself. At most one more line of advice.
+- After logging food: a compact markdown table with columns Item | kcal | Protein | Cost (only the rows from this message), then one line with the day's totals vs target for kcal, protein and fiber, and "Food spend this week: X of Y" where X is week_spend.total and Y is week_spend.budget from the tool result. Home food is not spending (the grocery receipt already counts it), so never add row costs into the spend. Take every number from the tool results; never add them up yourself. At most one more line of advice.
 - After a weigh-in: one line with kg and lb, and the week average.
 - Mark guessed rows with ~ before the item in the table.
 - Be honest in one line when protein, budget or calories are off track.
