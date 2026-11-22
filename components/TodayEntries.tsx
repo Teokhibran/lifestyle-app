@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { EntrySheet } from "./EntrySheet";
+import { QuickAdd } from "./QuickAdd";
 import { MEALS, kgToLb, type Entry, type Meal } from "@/lib/entries";
 import { fmt, money } from "@/lib/format";
 
@@ -29,6 +30,7 @@ export function TodayEntries({
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState<Entry | "new" | null>(null);
+  const [quick, setQuick] = useState(false);
   const [pending, startTransition] = useTransition();
 
   const groups = MEALS.map((meal) => ({ meal, rows: entries.filter((e) => e.meal === meal) })).filter(
@@ -88,9 +90,26 @@ export function TodayEntries({
         </section>
       ))}
 
-      <button type="button" onClick={() => setEditing("new")} className="btn-secondary w-full">
-        + Add row
-      </button>
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => setQuick(true)} className="btn-secondary">
+          Quick add
+        </button>
+        <button type="button" onClick={() => setEditing("new")} className="btn-secondary">
+          + Add row
+        </button>
+      </div>
+
+      {quick && (
+        <QuickAdd
+          date={date}
+          currency={currency}
+          onClose={() => setQuick(false)}
+          onAdded={() => {
+            setQuick(false);
+            startTransition(() => router.refresh());
+          }}
+        />
+      )}
 
       {editing && (
         <EntrySheet
