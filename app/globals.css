@@ -85,3 +85,50 @@ body {
 .btn-secondary {
   border: 1px solid var(--line);
 }
+
+/* Claude replies in the Log */
+.md {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  line-height: 1.4;
+}
+.md p,
+.md ul,
+.md ol {
+  margin: 0;
+}
+.md ul,
+.md ol {
+  padding-left: 1.25rem;
+}
+.md ul {
+  list-style: disc;
+}
+.md ol {
+  list-style: decimal;
+}
+.md table {
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.md th,
+.md td {
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.md th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.md td:not(:first-child),
+.md th:not(:first-child) {
+  text-align: right;
+}
+.md td:first-child {
+  white-space: normal;
+  min-width: 8rem;
+}
