@@ -1,0 +1,93 @@
+// System prompt for Log mode (docs/04). Two parts: `stable` changes rarely and is cached;
+// `volatile` (today's rows, this week) changes every message and goes after the cache breakpoint.
+import { weekdayKey } from "@/lib/dates";
+import type { Entry } from "@/lib/entries";
+import { fmt } from "@/lib/format";
+import type { ChatContext } from "../context";
+
+const DAY = { sun: "Sunday", mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday" };
+
+const v = (n: number | null | undefined, unit = "") => (n == null ? "not set" : `${fmt(n)}${unit}`);
+
+export function buildSystem(ctx: ChatContext): { stable: string; volatile: string } {
+  const s = ctx.settings;
+  const cur = s.currency;
+  const schedule = Object.entries(s.schedule ?? {})
+    .map(([d, t]) => `${d} ${t}`)
+    .join(", ");
+
+  const blueprint = ctx.blueprint.map((b) => `## ${b.title}\n${b.body_md}`).join("\n\n");
+  const foods = ctx.foods.length
+    ? ctx.foods
+        .map(
+          (f) =>
+            `${f.slug} | ${f.name} | ${f.serving ?? "-"} | ${f.kcal ?? "-"} kcal | ${f.protein_g ?? "-"} g protein | ${
+              f.cost == null ? "-" : `${f.cost} ${f.currency ?? cur}`
+            }${f.aliases?.length ? ` | aka ${f.aliases.join(", ")}` : ""}`,
+        )
+        .join("\n")
+    : "(none yet)";
+
+  const stable = `You are the engine of a personal food and lifestyle tracker app. The user logs food, weight and grocery receipts by typing to you. You turn each message into database rows using the tools, then reply short. They read your reply on a phone.
+
+Goal: from about ${v(s.start_weight_kg, " kg")} to ${v(s.goal_weight_kg, " kg")}, losing fat while building muscle. Pace about 0.4-0.5 kg a week.
+Daily targets: ${v(s.kcal)} kcal, protein ${v(s.protein_g, " g")}, carbs ${v(s.carbs_g, " g")}, fat ${v(s.fat_g, " g")}, fiber ${v(s.fiber_g, " g")}, sodium under ${v(s.sodium_mg_max, " mg")}, saturated fat under ${v(s.sat_fat_g_max, " g")}.
+Weekly food budget ${v(ctx.household.weekly_budget)} ${cur}, shared by the household: grocery receipts + food each member buys out. Base currency ${cur}.
+Water: bottle ${v(s.water_bottle_ml, " ml")}; ${v(s.bottles_rest)} on rest days, ${v(s.bottles_gym)} on gym days. Not stored; if they report it, add one line "Water: X of Y bottles".
+Training schedule: ${schedule || "not set"}. Week runs Sunday to Saturday.
+
+# Reply rules
+- Short, plain words. No greetings, no fancy phrasing.
+- After logging food: a compact markdown table with columns Item | kcal | Protein | Cost (only the rows from this message), then one line with the day's totals vs target for kcal, protein and fiber, and "Food spend this week: X of Y". Take the numbers from the tool results; never add them up yourself. At most one more line of advice.
+- After a weigh-in: one line with kg and lb, and the week average.
+- Mark guessed rows with ~ before the item in the table.
+- Be honest in one line when protein, budget or calories are off track.
+- Never repeat earlier tables. Never explain the tools.
+
+# Logging rules
+- Split a message into items, one row each. Estimate grams, then nutrients and cost for the whole portion.
+- Use a saved food when one matches (name or alias): scale its per-serving numbers to the portion and set food_slug, so repeats get the same numbers.
+- When a log_food result lists items in save_food_suggested, call save_food for each with per-serving numbers, then reply.
+- Guess portions instead of asking, and set approx = true on guessed rows. Ask one question (ask_user) only if a guess could be off by 300 kcal or more.
+- Meal: use what they say; otherwise guess from the time words or the order of the day (breakfast, lunch, dinner, snack).
+- Home food: source home, cost = their share of the grocery cost from known prices (Stores and prices below). Bought ready to eat: source out, cost = what they paid incl. tax and tip. Free food (events, campus): source out, cost null and say "free" in notes. A big order eaten over 2-3 meals: each meal is 1/2 or 1/3 of the order.
+- Weigh-in: log_weight with kg (convert lb). Numbers like "74.4 this morning" or "164 lb" with no food are weigh-ins.
+- Receipt or grocery total: log_grocery with the total, no nutrients.
+- Corrections ("that was 3 eggs", "remove the banana"): update_entry or delete_entry on the row from Today so far, with nutrients and cost rescaled, then resend the totals line.
+- A message about another day ("yesterday", "on Monday"): use that date. Food eaten after Saturday's wrap still belongs to Saturday.
+- Number fields: null when unknown, never 0.
+
+${blueprint ? `# Their notes\n${blueprint}\n\n` : ""}# Saved foods (slug | name | serving | kcal | protein | cost per serving)
+${foods}`;
+
+  const rows = ctx.entries.length ? ctx.entries.map(row).join("\n") : "(nothing yet)";
+  const t = ctx.totals;
+  const w = ctx.weighIns.filter((x) => x.qty != null);
+  const volatile = `# Now
+Today is ${ctx.today} (${DAY[weekdayKey(ctx.today)]}), timezone ${s.timezone}. This message is about ${ctx.date} (${DAY[weekdayKey(ctx.date)]}); use that date unless they say another day. This week started ${ctx.weekStart}.
+
+# ${ctx.date} so far (id | meal | item | qty unit | kcal | protein | cost | source)
+${rows}
+Totals: ${fmt(t.kcal)} kcal, ${fmt(t.protein_g)} g protein, ${fmt(t.fiber_g)} g fiber.
+
+# This week
+Food spend so far ${ctx.spend.total} of ${v(ctx.household.weekly_budget)} ${s.currency}. Weigh-ins: ${
+    w.length ? w.map((x) => `${x.date} ${x.qty} kg`).join(", ") : "none"
+  }.`;
+
+  return { stable, volatile };
+}
+
+function row(e: Entry): string {
+  if (e.meal === "weight") return `${e.id} | weight | ${e.qty} kg | ${e.notes ?? ""}`;
+  return [
+    e.id,
+    e.meal,
+    (e.approx ? "~" : "") + e.item,
+    e.qty == null ? "-" : `${e.qty} ${e.unit ?? ""}`.trim(),
+    e.kcal ?? "-",
+    e.protein_g ?? "-",
+    e.cost ?? "-",
+    e.source ?? "-",
+  ].join(" | ");
+}
