@@ -17,11 +17,33 @@ export type ChatMessage = {
 };
 
 type Photo = { file: File; preview: string };
+export type PlanMode = "start_week" | "wrap" | "blueprint";
+const MODE_LABEL: Record<PlanMode, string> = { start_week: "Start week", wrap: "Wrap", blueprint: "Blueprint" };
+const MODE_HINT: Record<PlanMode, string> = {
+  start_week: "Send a fridge or pantry photo, or what's left, plus busy days or meals out. Or just say go.",
+  wrap: "Say go, or add anything the numbers can't see (leftovers, how the week felt).",
+  blueprint: "Say go. Claude asks up to 6 questions, then proposes changes for you to approve.",
+};
+const SAVED_LINK: Record<string, string> = { plan: "Plan saved", wrap: "Wrap saved", proposal: "Proposal ready to review" };
 type Retry = { text: string; imagePath: string | null; preview: string | null };
 
 // The Log conversation for one day, with the composer pinned above the tab bar.
-export function LogChat({ date, initial }: { date: string; initial: ChatMessage[] }) {
+export function LogChat({
+  date,
+  initial,
+  mode: startMode = null,
+  week = null,
+  weekText = null,
+}: {
+  date: string;
+  initial: ChatMessage[];
+  mode?: PlanMode | null;
+  week?: string | null; // the week a planning mode is about
+  weekText?: string | null; // "Week of Nov 22"
+}) {
   const [messages, setMessages] = useState<ChatMessage[]>(initial);
+  const [mode, setMode] = useState<PlanMode | null>(startMode);
+  const [saved, setSaved] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [busy, setBusy] = useState<null | "upload" | "claude">(null);
@@ -93,7 +115,7 @@ export function LogChat({ date, initial }: { date: string; initial: ChatMessage[
     const res = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: t, imagePath, date }),
+      body: JSON.stringify({ text: t, imagePath, date, mode: mode ?? "log", weekStart: mode ? week : null }),
     }).catch(() => null);
     const j = await res?.json().catch(() => null);
     setBusy(null);
@@ -109,11 +131,28 @@ export function LogChat({ date, initial }: { date: string; initial: ChatMessage[
       { ...j.userMessage, image_url: preview ?? j.userMessage.image_url },
       j.message,
     ]);
+    // A plan, wrap or proposal ends the planning mode; a question keeps it going.
+    if (mode && j.saved) {
+      setSaved(j.saved);
+      setMode(null);
+    }
   }
 
   return (
     <>
       <div className="flex flex-col gap-3 pb-28">
+        {mode && (
+          <div className="flex items-start gap-2 rounded-xl border border-accent px-3 py-2">
+            <span className="min-w-0 flex-1 text-sm">
+              <strong>{MODE_LABEL[mode]}</strong>
+              {mode !== "blueprint" && weekText ? ` · ${weekText}` : ""}
+              <span className="block text-muted">{MODE_HINT[mode]}</span>
+            </span>
+            <Link href="/log" onClick={() => setMode(null)} className="min-h-11 min-w-11 text-center leading-[2.75rem] text-muted" aria-label="Leave planning">
+              ✕
+            </Link>
+          </div>
+        )}
         {messages.length === 0 && !busy && (
           <p className="text-muted">Type what you ate, lifted or weigh. Or send a photo of a receipt or a meal.</p>
         )}
@@ -145,6 +184,11 @@ export function LogChat({ date, initial }: { date: string; initial: ChatMessage[
               )}
             </div>
           ),
+        )}
+        {saved && (
+          <Link href={week ? `/plan?week=${week}` : "/plan"} className="btn-primary flex items-center justify-center">
+            {SAVED_LINK[saved] ?? "Saved"} · Open Plan ›
+          </Link>
         )}
         {busy && (
           <div className="flex items-center gap-2 self-start rounded-2xl bg-surface px-4 py-3" aria-label="Working">
@@ -226,7 +270,7 @@ export function LogChat({ date, initial }: { date: string; initial: ChatMessage[
                 }
               }}
               rows={1}
-              placeholder={photo ? "Note…" : "2 eggs, toast, banana…"}
+              placeholder={photo ? "Note…" : mode ? "Type here, or say go" : "2 eggs, toast, banana…"}
               aria-label="Message"
               className="field min-w-0 flex-1 resize-none py-3 leading-6"
             />

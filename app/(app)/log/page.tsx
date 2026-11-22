@@ -1,7 +1,8 @@
 import { DateNav } from "@/components/DateNav";
-import { LogChat, type ChatMessage } from "@/components/LogChat";
+import { LogChat, type ChatMessage, type PlanMode } from "@/components/LogChat";
 import { Screen } from "@/components/Screen";
-import { isIsoDate, todayIn } from "@/lib/dates";
+import { isIsoDate, todayIn, weekLabel, weekStart } from "@/lib/dates";
+import { planningWeek } from "@/lib/server/planning";
 import { getSettings } from "@/lib/server/data";
 import { signedUrls } from "@/lib/server/photos";
 import { requireSession } from "@/lib/server/session";
@@ -12,8 +13,17 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
   const { supabase, userId } = await requireSession();
   const { settings } = await getSettings(supabase);
   const today = todayIn(settings.timezone);
-  const param = (await searchParams).date;
+  const sp = await searchParams;
+  const param = sp.date;
   const date = typeof param === "string" && isIsoDate(param) ? param : today;
+  // Planning modes come from the Plan tab: /log?mode=start_week&week=YYYY-MM-DD
+  const mode = (["start_week", "wrap", "blueprint"] as const).find((m) => m === sp.mode) ?? null;
+  const week =
+    typeof sp.week === "string" && isIsoDate(sp.week)
+      ? weekStart(sp.week)
+      : mode === "start_week"
+        ? planningWeek(today)
+        : weekStart(today);
 
   const { data, error } = await supabase
     .from("messages")
@@ -32,7 +42,14 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
   return (
     <Screen title="Log">
       <DateNav date={date} today={today} basePath="/log" />
-      <LogChat key={date} date={date} initial={initial} />
+      <LogChat
+        key={`${date}-${mode ?? "log"}-${week}`}
+        date={date}
+        initial={initial}
+        mode={mode as PlanMode | null}
+        week={mode ? week : null}
+        weekText={mode ? weekLabel(week) : null}
+      />
     </Screen>
   );
 }

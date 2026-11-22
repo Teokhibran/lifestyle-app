@@ -36,6 +36,7 @@ export default async function SettingsPage() {
       detail: `${fmt(s.sessions_per_week)} sessions/week · cook ${s.cook_days.join(", ") || "–"}`,
     },
     { href: "/settings/program", title: "Program", detail: "Exercises, sets, rep ranges, steps" },
+    { href: "/settings/notes", title: "Notes", detail: "Rules, cooking, stores and prices" },
     { href: "/settings/foods", title: "Saved foods", detail: `${foodCount} saved` },
     { href: "/settings/data", title: "Data", detail: "Import and export CSV" },
     {
