@@ -42,9 +42,9 @@ Checks:
 ## Phase 5: week planning
 Build: blueprint sections editor + seed; `plans`, `week_summaries`; modes `stock_check`, `start_week`, `wrap`, `blueprint` with their prompts and tools; Plan screen (buttons, plan view, grocery checklist, recipe steps on demand, last wrap, past weeks, export); blueprint proposal diff + approve.
 Checks:
-- [ ] Start week with a fridge photo → numbered stock table → marks → one-screen plan saved; grocery total vs budget shown; items tickable.
-- [ ] Wrap on the imported Week of Nov 8 → 6 lines with avg 2,005 kcal, 136 g protein, $4.45 of $60, 2 of 5 sessions; Current numbers updated; CSV export works.
-- [ ] Blueprint → at most 6 questions → proposal → approve → settings and program changed; reject → nothing changed.
+- [x] Start week with a fridge photo → numbered stock table → marks → one-screen plan saved; grocery total vs budget shown; items tickable.
+- [x] Wrap on the imported Week of Nov 8 → 6 lines with avg 2,005 kcal, 136 g protein, $4.45 of $60, 2 of 5 sessions; Current numbers updated; CSV export works.
+- [x] Blueprint → at most 6 questions → proposal → approve → settings and program changed; reject → nothing changed.
 
 ## Phase 6: polish (pick as needed)
 - Offline: queue the composer message when offline, send when back.
