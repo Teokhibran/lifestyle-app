@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   addDays,
+  addMonths,
+  isIsoMonth,
+  monthGrid,
+  monthLabel,
   dayLabel,
   isIsoDate,
   todayIn,
@@ -92,5 +96,27 @@ describe("helpers", () => {
   it("labels", () => {
     expect(weekLabel("2026-11-14")).toBe("Week of Nov 8");
     expect(dayLabel("2026-11-14")).toBe("Sat, Nov 14");
+  });
+});
+
+describe("month helpers", () => {
+  it("adds months across year ends", () => {
+    expect(addMonths("2026-11", 2)).toBe("2027-01");
+    expect(addMonths("2026-01", -1)).toBe("2025-12");
+  });
+  it("labels and validates months", () => {
+    expect(monthLabel("2026-11")).toBe("November 2026");
+    expect(isIsoMonth("2026-11")).toBe(true);
+    expect(isIsoMonth("2026-13")).toBe(false);
+  });
+  it("builds a Sunday-first grid of whole weeks", () => {
+    const g = monthGrid("2026-11"); // Nov 1 2026 is a Sunday, 30 days
+    expect(g[0]).toBe("2026-11-01");
+    expect(g.length).toBe(35);
+    expect(g[29]).toBe("2026-11-30");
+    expect(g[30]).toBeNull();
+    const feb = monthGrid("2028-02"); // leap year, Feb 1 2028 is a Tuesday
+    expect(feb.slice(0, 3)).toEqual([null, null, "2028-02-01"]);
+    expect(feb.filter(Boolean).length).toBe(29);
   });
 });

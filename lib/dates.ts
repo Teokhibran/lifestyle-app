@@ -91,3 +91,40 @@ export function isValidTimeZone(tz: string): boolean {
     return false;
   }
 }
+
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+/** "2026-11" for a date. */
+export function monthOf(date: string): string {
+  return date.slice(0, 7);
+}
+
+export function isIsoMonth(s: unknown): s is string {
+  return typeof s === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
+}
+
+/** Month n months after "YYYY-MM". */
+export function addMonths(month: string, n: number): string {
+  const [y, m] = month.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + n, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+/** "November 2026" */
+export function monthLabel(month: string): string {
+  const [y, m] = month.split("-").map(Number);
+  return `${MONTH_NAMES[m - 1]} ${y}`;
+}
+
+/** Calendar grid for a month, Sunday first: whole weeks, null for days outside the month. */
+export function monthGrid(month: string): Array<string | null> {
+  const first = `${month}-01`;
+  const last = addDays(`${addMonths(month, 1)}-01`, -1);
+  const cells: Array<string | null> = Array(weekdayIndex(first)).fill(null);
+  for (let d = first; d <= last; d = addDays(d, 1)) cells.push(d);
+  while (cells.length % 7) cells.push(null);
+  return cells;
+}
