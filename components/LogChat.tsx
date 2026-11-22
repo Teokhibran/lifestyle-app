@@ -183,7 +183,7 @@ export function LogChat({ date, initial }: { date: string; initial: ChatMessage[
           send(text);
         }}
         className="fixed inset-x-0 z-10 border-t border-line bg-background/95 backdrop-blur"
-        style={{ bottom: "calc(3.5rem + env(safe-area-inset-bottom))" }}
+        style={{ bottom: "calc(3.5rem + env(safe-area-inset-bottom) - var(--bottom-gap, 0px))" }}
       >
         <div className="mx-auto flex max-w-[640px] flex-col gap-2 px-4 py-2">
           {photo && (

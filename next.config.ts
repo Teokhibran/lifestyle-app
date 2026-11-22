@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Which deploy this page came from; the app reloads itself when a newer one is live.
+  env: { NEXT_PUBLIC_BUILD_ID: process.env.VERCEL_GIT_COMMIT_SHA ?? "dev" },
   // Tailwind CSS v4 runs as a Turbopack loader on every .css file.
   turbopack: {
     rules: {

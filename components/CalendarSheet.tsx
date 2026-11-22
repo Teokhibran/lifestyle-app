@@ -41,7 +41,7 @@ export function CalendarSheet({
   const days = logged[month];
 
   return (
-    <div className="fixed inset-0 z-20 flex items-end justify-center bg-black/40" onClick={onClose}>
+    <div className="fixed inset-0 z-20 flex items-end justify-center bg-black/40" style={{ bottom: "calc(0px - var(--bottom-gap, 0px))" }} onClick={onClose}>
       <div
         role="dialog"
         aria-label="Pick a day"

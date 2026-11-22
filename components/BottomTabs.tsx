@@ -16,7 +16,8 @@ export function BottomTabs() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-background/95 backdrop-blur pb-safe"
+      className="fixed inset-x-0 z-10 border-t border-line bg-background/95 backdrop-blur pb-safe"
+      style={{ bottom: "calc(0px - var(--bottom-gap, 0px))" }}
     >
       <ul className="mx-auto flex max-w-[640px]">
         {TABS.map((t) => {

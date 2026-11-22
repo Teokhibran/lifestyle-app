@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Screen } from "@/components/Screen";
+import { ScreenInfo } from "@/components/ScreenInfo";
 import { money, fmt } from "@/lib/format";
 import { todayIn } from "@/lib/dates";
 import { countFoods, getSettings } from "@/lib/server/data";
@@ -70,6 +71,7 @@ export default async function SettingsPage() {
           Sign out
         </button>
       </form>
+      <ScreenInfo />
     </Screen>
   );
 }
