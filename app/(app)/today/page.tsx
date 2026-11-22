@@ -1,11 +1,48 @@
+import { DateNav } from "@/components/DateNav";
 import { Screen } from "@/components/Screen";
+import { TodayEntries } from "@/components/TodayEntries";
+import { TotalsBars } from "@/components/TotalsBars";
+import { isIsoDate, todayIn } from "@/lib/dates";
+import { kgToLb } from "@/lib/entries";
+import { fmt } from "@/lib/format";
+import { getDay, getSettings } from "@/lib/server/data";
+import { requireSession } from "@/lib/server/session";
 
 export const metadata = { title: "Today" };
 
-export default function TodayPage() {
+export default async function TodayPage({ searchParams }: PageProps<"/today">) {
+  const { supabase, userId } = await requireSession();
+  const { settings } = await getSettings(supabase);
+  const today = todayIn(settings.timezone);
+  const param = (await searchParams).date;
+  const date = typeof param === "string" && isIsoDate(param) ? param : today;
+  const day = await getDay(supabase, userId, date);
+
   return (
     <Screen title="Today">
-      <p className="text-muted">Totals for today will show here.</p>
+      <DateNav date={date} today={today} basePath="/today" />
+      <TotalsBars totals={day.totals} settings={day.settings} spend={day.spend} budget={day.budget} />
+
+      <div className="flex items-center justify-between rounded-xl border border-line px-4 py-3 text-sm">
+        <span className="text-muted">Weight</span>
+        <span>
+          {day.weight.kg != null ? (
+            <>
+              <strong>{fmt(day.weight.kg, 1)} kg</strong> / {fmt(kgToLb(day.weight.kg), 0)} lb
+            </>
+          ) : (
+            "not logged"
+          )}
+          {day.weight.weekAvg != null && (
+            <span className="text-muted">
+              {" "}
+              · week avg {fmt(day.weight.weekAvg, 1)} kg ({day.weight.weekCount})
+            </span>
+          )}
+        </span>
+      </div>
+
+      <TodayEntries entries={day.entries} date={date} userId={userId} currency={day.settings.currency} />
     </Screen>
   );
 }
