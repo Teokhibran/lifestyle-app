@@ -1,13 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { RegisterServiceWorker } from "@/components/RegisterServiceWorker";
-import { ScreenFit } from "@/components/ScreenFit";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Lifestyle", template: "%s · Lifestyle" },
   description: "Food, training, groceries and budget.",
   applicationName: "Lifestyle",
-  appleWebApp: { capable: true, title: "Lifestyle", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Lifestyle", statusBarStyle: "default" },
   other: { "apple-mobile-web-app-capable": "yes" },
   formatDetection: { telephone: false },
 };
@@ -28,7 +27,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-full flex-col">
         {children}
         <RegisterServiceWorker />
-        <ScreenFit />
       </body>
     </html>
   );
