@@ -28,8 +28,8 @@ Checks:
 ## Phase 3: photos and spending
 Build: `/api/upload`, client-side resize, image blocks in the Claude call, receipt → `log_grocery` + "Food spend this week" line, price notes offer, food photo estimates, Saturday-trip dating rule, spend bar on Today.
 Checks:
-- [ ] Send a receipt photo → one grocery row with the right total; reply has the spend line.
-- [ ] Send a Saturday receipt with "for next week" → dated the coming Sunday, real date in notes.
+- [x] Send a receipt photo → one grocery row with the right total; reply has the spend line.
+- [x] Send a Saturday receipt with "for next week" → dated the coming Sunday, real date in notes.
 
 ## Phase 4: training
 Build: `exercises`, `exercise_targets`, `workouts`, `workout_sets`; seed migration from 07; `lib/progression.ts` with tests; `log_workout` tool and matching; Train screen (week strip, session page, loose text logging, form logging, skipped); Current numbers page; program editor in Settings; training rules in the system prompt.
