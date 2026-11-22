@@ -69,6 +69,7 @@ describe("tools", () => {
       "delete_entry",
       "log_weight",
       "log_grocery",
+      "save_price_notes",
       "save_food",
       "get_history",
       "ask_user",
