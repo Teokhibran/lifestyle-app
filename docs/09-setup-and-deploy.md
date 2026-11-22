@@ -58,3 +58,6 @@ Get a key at https://console.anthropic.com/settings/keys, then run `./scripts/se
 
 ## Training program
 `python3 scripts/seed-training.py | psql "$SUPABASE_DB_URL"` loads the program and Current numbers from docs/07 for the first allowed user (pass an email for someone else). It replaces the program and the seeded Nov 15 targets; logged workouts stay. After that, edit the program in Settings → Program.
+
+## Reminders (push)
+Keys live in `.env.local` and Vercel: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`. `./scripts/setup-reminder-cron.sh` schedules the database job (pg_cron + pg_net) that calls `/api/cron/reminders` every 15 minutes; the secret is kept in Supabase Vault. Re-run it if `CRON_SECRET` or the app URL changes. Each person turns notifications on in Settings → Reminders, from the Home Screen app.

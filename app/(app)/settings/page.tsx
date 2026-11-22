@@ -37,6 +37,17 @@ export default async function SettingsPage() {
     },
     { href: "/settings/program", title: "Program", detail: "Exercises, sets, rep ranges, steps" },
     { href: "/settings/notes", title: "Notes", detail: "Rules, cooking, stores and prices" },
+    {
+      href: "/settings/reminders",
+      title: "Reminders",
+      detail: [
+        s.reminders?.weigh_in?.on ? `weigh-in ${s.reminders.weigh_in.time}` : null,
+        s.reminders?.start_week?.on ? `plan ${s.reminders.start_week.day} ${s.reminders.start_week.time}` : null,
+        s.reminders?.cook?.on ? "cook days" : null,
+      ]
+        .filter(Boolean)
+        .join(" · ") || "off",
+    },
     { href: "/settings/foods", title: "Saved foods", detail: `${foodCount} saved` },
     { href: "/settings/data", title: "Data", detail: "Import and export CSV" },
     {

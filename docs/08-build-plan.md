@@ -48,7 +48,7 @@ Checks:
 
 ## Phase 6: polish (pick as needed)
 - Offline: queue the composer message when offline, send when back. **Done 2026-11-22.**
-- Reminders: web push (iOS 16.4+ supports push for home-screen PWAs) for Saturday "start week", morning weigh-in, cook days.
+- Reminders: web push (iOS 16.4+ supports push for home-screen PWAs) for Saturday "start week", morning weigh-in, cook days. **Done 2026-11-22.**
 - Hevy API import (Hevy Pro has an API key): pull sessions nightly.
 - Receipt photo cleanup after 90 days.
 - Barcelona: `EUR` base currency switch, metric lift units, new timezone; run Blueprint after the move.
