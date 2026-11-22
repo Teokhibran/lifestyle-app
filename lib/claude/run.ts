@@ -29,7 +29,7 @@ export async function runChat(opts: {
   messageId: string | null;
 }): Promise<ChatResult> {
   const { db, userId, text, date, messageId } = opts;
-  const ctx = await loadContext(db, userId, date);
+  const ctx = await loadContext(db, userId, date, messageId);
   const { stable, volatile } = buildSystem(ctx);
 
   // Earlier messages this week as plain text, oldest first, starting with the user.

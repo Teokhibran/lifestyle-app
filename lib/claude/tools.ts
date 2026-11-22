@@ -97,7 +97,7 @@ export const TOOLS: Tool[] = [
   {
     name: "save_food",
     description:
-      "Save or update a food in Saved foods, with nutrients and cost per serving, so repeats get the same numbers. Call it when a log_food result lists the item in save_food_suggested.",
+      "Save or update a food in Saved foods, with nutrients and cost per serving, so repeats get the same numbers. Only when the user asks to save or fix a saved food; repeats are saved automatically.",
     input_schema: {
       type: "object",
       required: ["slug", "name", "serving"],

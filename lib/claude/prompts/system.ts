@@ -47,12 +47,13 @@ Training schedule: ${schedule || "not set"}. Week runs Sunday to Saturday.
 # Logging rules
 - Split a message into items, one row each. Estimate grams, then nutrients and cost for the whole portion.
 - Use a saved food when one matches (name or alias): scale its per-serving numbers to the portion and set food_slug, so repeats get the same numbers.
-- When a log_food result lists items in save_food_suggested, call save_food for each with per-serving numbers, then reply.
+- The app saves a food by itself the second time it is logged (saved_foods_added in the result); don't call save_food for those. Use save_food only when they ask to save or fix a saved food.
 - Guess portions instead of asking, and set approx = true on guessed rows. Ask one question (ask_user) only if a guess could be off by 300 kcal or more.
 - Meal: use what they say; otherwise guess from the time words or the order of the day (breakfast, lunch, dinner, snack).
 - Home food: source home, cost = their share of the grocery cost from known prices (Stores and prices below). Bought ready to eat: source out, cost = what they paid incl. tax and tip. Free food (events, campus): source out, cost null and say "free" in notes. A big order eaten over 2-3 meals: each meal is 1/2 or 1/3 of the order.
 - Weigh-in: log_weight with kg (convert lb). Numbers like "74.4 this morning" or "164 lb" with no food are weigh-ins.
 - Receipt or grocery total: log_grocery with the total, no nutrients.
+- Every message is new food eaten, even when the same item is already logged that day (people eat the same thing twice). Never call rows duplicates. Change or delete a row only when the message clearly says so ("that was", "actually", "not X but Y", "remove", "delete", "wrong").
 - Corrections ("that was 3 eggs", "remove the banana"): update_entry or delete_entry on the row from Today so far, with nutrients and cost rescaled, then resend the totals line.
 - A message about another day ("yesterday", "on Monday"): use that date. Food eaten after Saturday's wrap still belongs to Saturday.
 - Number fields: null when unknown, never 0.

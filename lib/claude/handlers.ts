@@ -3,6 +3,7 @@ import { z } from "zod";
 import { addDays, isIsoDate, weekStart } from "@/lib/dates";
 import { NUTRIENT_KEYS, type Entry } from "@/lib/entries";
 import { entryPatch, normalizeSource } from "@/lib/entry-schema";
+import { slugify } from "@/lib/food-schema";
 import { getWeekSpend, nextSeq } from "@/lib/server/data";
 import type { Session } from "@/lib/server/session";
 import { dayTotals, weekWeightAvg } from "@/lib/totals";
@@ -139,6 +140,49 @@ async function repeatsNotSaved(run: ToolRun, rows: Array<{ item: string; food_sl
   return out;
 }
 
+/**
+ * The second time an item is logged, save it as a food (per the portion just logged) and link the row.
+ * Done by the server, not left to the model, so it always happens.
+ */
+async function autoSaveRepeats(
+  run: ToolRun,
+  payload: Array<Record<string, unknown> & { item: string; food_id: string | null }>,
+  ids: string[],
+): Promise<string[]> {
+  const repeats = await repeatsNotSaved(
+    run,
+    payload.map((p) => ({ item: p.item, food_slug: p.food_id ? "linked" : null })),
+    ids,
+  );
+  const added: string[] = [];
+  for (const item of repeats) {
+    const i = payload.findIndex((p) => p.item === item);
+    const row = payload[i];
+    const slug = slugify(item);
+    if (!slug) continue;
+    const qty = row.qty as number | null | undefined;
+    const food = {
+      user_id: run.ctx.userId,
+      slug,
+      name: item,
+      serving: qty == null ? "1 serving" : `${qty} ${(row.unit as string | null) ?? ""}`.trim(),
+      aliases: [],
+      ...Object.fromEntries(NUTRIENT_KEYS.map((k) => [k, (row[k] as number | null | undefined) ?? null])),
+      cost: (row.cost as number | null | undefined) ?? null,
+      currency: row.currency as string,
+      source_default: (row.source as string) === "out" ? "out" : "home",
+      times_used: 2,
+    };
+    const ins = await run.db.from("foods").upsert(food, { onConflict: "user_id,slug", ignoreDuplicates: true });
+    if (ins.error) continue;
+    const { data } = await run.db.from("foods").select("id").eq("user_id", run.ctx.userId).eq("slug", slug).maybeSingle();
+    if (!data) continue;
+    await run.db.from("entries").update({ food_id: data.id }).eq("id", ids[i]);
+    added.push(item);
+  }
+  return added;
+}
+
 export async function executeTool(run: ToolRun, name: string, raw: unknown): Promise<ToolOutput> {
   const schema = inputs[name as keyof typeof inputs];
   if (!schema) return { content: `Unknown tool ${name}`, isError: true };
@@ -187,11 +231,11 @@ const HANDLERS: Handlers = {
       seen.add(f.id);
       await bumpFood(run, f);
     }
-    const suggested = await repeatsNotSaved(run, rows, ids);
+    const added = await autoSaveRepeats(run, payload, ids);
     return {
       entry_ids: ids,
       ...(await dayState(run, day)),
-      ...(suggested.length ? { save_food_suggested: suggested } : {}),
+      ...(added.length ? { saved_foods_added: added } : {}),
     };
   },
 

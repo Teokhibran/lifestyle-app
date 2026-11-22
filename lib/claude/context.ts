@@ -67,7 +67,12 @@ function rank(key: string) {
   return i === -1 ? BLUEPRINT_ORDER.length : i;
 }
 
-export async function loadContext(db: Db, userId: string, date: string): Promise<ChatContext> {
+export async function loadContext(
+  db: Db,
+  userId: string,
+  date: string,
+  excludeMessageId?: string | null,
+): Promise<ChatContext> {
   const { settings, household } = await getSettings(db);
   const start = weekStart(date);
 
@@ -94,6 +99,8 @@ export async function loadContext(db: Db, userId: string, date: string): Promise
       .select("role, content")
       .eq("user_id", userId)
       .eq("week_start", start)
+      // The message being answered is sent separately; don't repeat it as history.
+      .neq("id", excludeMessageId ?? "00000000-0000-0000-0000-000000000000")
       .order("created_at", { ascending: false })
       .limit(HISTORY),
     getWeekSpend(db, start, settings),
