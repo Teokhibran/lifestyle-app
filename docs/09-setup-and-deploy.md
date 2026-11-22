@@ -49,3 +49,9 @@ Open the Vercel URL in **Safari** (not Chrome) → Share → **Add to Home Scree
 ## 7. When you move
 - NY (Dec): nothing changes.
 - Barcelona (Jan): Settings → currency EUR, timezone Europe/Madrid, lift units kg; then Blueprint for the new gym and stores. Old USD rows stay USD and convert via `rates`.
+
+## Claude API key
+Get a key at https://console.anthropic.com/settings/keys, then run `./scripts/set-anthropic-key.sh`. It asks for the key without showing it and saves it in `.env.local` and in Vercel (production and preview). Push or redeploy so production picks it up. Without a key the Log answers "Claude isn't set up yet".
+
+## Blueprint notes
+`python3 scripts/seed-blueprint.py | psql "$SUPABASE_DB_URL"` loads `docs/seed/blueprint-*.md` into the first allowed user's `blueprint_sections` (safe to re-run). Pass an email to load it for someone else.
