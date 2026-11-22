@@ -23,10 +23,17 @@ export default async function TargetsPage() {
       unit: settings.currency,
       hint: "Shared with your household: groceries plus food each of you buys out.",
     },
+    {
+      kind: "number",
+      name: "pantry_start",
+      label: "Food at home when you started (shared)",
+      unit: settings.currency,
+      hint: "Rough value of the food already at home before your first grocery receipt. Stock left starts from it.",
+    },
   ];
   return (
     <SubScreen title="Targets and budget">
-      <SettingsForm fields={fields} values={{ ...settings, weekly_budget: household.weekly_budget }} />
+      <SettingsForm fields={fields} values={{ ...settings, weekly_budget: household.weekly_budget, pantry_start: household.pantry_start }} />
     </SubScreen>
   );
 }

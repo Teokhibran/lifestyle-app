@@ -25,3 +25,6 @@ One line each, newest last.
 - 2026-11-22 (Phase 1): manual "Add row" on Today (full row form). Quick-add from saved foods stays in Phase 2.
 - 2026-11-22 (Phase 1): the build plan says Nov 14 shows the Subway row, but in the data Subway is Mon Nov 9 (`2026-11-09-L1`); checked there.
 - 2026-11-22 (Phase 1): migrations are applied with `npm run db:push` using `SUPABASE_DB_URL` (session pooler, `aws-0-us-west-2`) in `.env.local`; the direct host is IPv6-only.
+- 2026-11-22 (after Phase 1, from Teo): track food stock at home. Stock left = `households.pantry_start` (value at home when tracking began, null = 0) + household grocery receipts − every member's home-food row cost, up to the day shown. Via `household_pantry()`, totals only. Shown on Today with this week's bought/used. Home rows with no cost are counted and flagged, not guessed.
+- 2026-11-22: Today's date picker is a month calendar sheet (dots on days with rows) instead of the native date input, which was hard to find on iPhone.
+- 2026-11-22: Vercel functions pinned to `pdx1` (next to Supabase us-west-2); settings and session lookups cached per request. Production /today was ~1 s per day (2 s cold).

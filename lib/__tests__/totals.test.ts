@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NUTRIENT_KEYS, type EntryFields } from "../entries";
-import { dayTotals, toBase, weekSpend, weekWeightAvg } from "../totals";
+import { dayTotals, pantry, toBase, weekSpend, weekWeightAvg } from "../totals";
 
 function row(p: Partial<EntryFields>): EntryFields {
   const nutrients = Object.fromEntries(NUTRIENT_KEYS.map((k) => [k, null]));
@@ -130,5 +130,30 @@ describe("toBase", () => {
     expect(toBase(5, null, "USD", {})).toBe(5);
     expect(toBase(5, "EUR", "USD", {})).toBeNull();
     expect(toBase(null, "USD", "USD", {})).toBeNull();
+  });
+});
+
+describe("pantry", () => {
+  const rates = { EUR: 1.1 };
+  it("stock left = start + bought - used to date, in the base currency", () => {
+    const p = pantry(
+      [
+        { kind: "bought", scope: "week", currency: "USD", total: 50, unknown: 0 },
+        { kind: "used", scope: "week", currency: "USD", total: 12.5, unknown: 0 },
+        { kind: "used", scope: "week", currency: null, total: null, unknown: 3 },
+        { kind: "bought", scope: "to_date", currency: "USD", total: 70.5, unknown: 0 },
+        { kind: "bought", scope: "to_date", currency: "EUR", total: 10, unknown: 0 },
+        { kind: "used", scope: "to_date", currency: "USD", total: 71.61, unknown: 0 },
+      ],
+      rates,
+      "USD",
+      20,
+    );
+    expect(p).toEqual({ weekBought: 50, weekUsed: 12.5, left: 29.89, usedUnknown: 3, missingRates: [] });
+  });
+  it("no start counts as 0 and missing rates are reported, not guessed", () => {
+    const p = pantry([{ kind: "bought", scope: "to_date", currency: "GBP", total: 9, unknown: 0 }], rates, "USD", null);
+    expect(p.left).toBe(0);
+    expect(p.missingRates).toEqual(["GBP"]);
   });
 });

@@ -1,4 +1,5 @@
 import { DateNav } from "@/components/DateNav";
+import { PantryCard } from "@/components/PantryCard";
 import { Screen } from "@/components/Screen";
 import { TodayEntries } from "@/components/TodayEntries";
 import { TotalsBars } from "@/components/TotalsBars";
@@ -12,7 +13,7 @@ export const metadata = { title: "Today" };
 
 export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const { supabase, userId } = await requireSession();
-  const { settings } = await getSettings(supabase);
+  const { settings, household } = await getSettings(supabase);
   const today = todayIn(settings.timezone);
   const param = (await searchParams).date;
   const date = typeof param === "string" && isIsoDate(param) ? param : today;
@@ -41,6 +42,8 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
           )}
         </span>
       </div>
+
+      <PantryCard pantry={day.pantry} currency={day.settings.currency} startSet={household.pantry_start != null} />
 
       <TodayEntries entries={day.entries} date={date} userId={userId} currency={day.settings.currency} />
     </Screen>

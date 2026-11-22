@@ -10,6 +10,7 @@ export const GET = handle(async (_req: Request, ctx: RouteContext<"/api/days/[da
     totals: day.totals,
     targets: day.settings,
     spend: day.spend,
+    pantry: day.pantry,
     budget: day.budget,
     weight: day.weight,
   });

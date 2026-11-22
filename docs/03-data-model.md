@@ -3,7 +3,7 @@
 All tables: `id uuid primary key default gen_random_uuid()`, `user_id uuid not null default auth.uid()`, `created_at timestamptz default now()`, `updated_at timestamptz default now()` (trigger). RLS: `user_id = auth.uid() and is_allowed()` for select/insert/update/delete (`is_allowed()` checks the signed-in email against `app_allowed_emails`).
 
 ## households, household_members (shared groceries and budget)
-Two people, one home. `households`: `name`, `weekly_budget` (numeric, base currency). `household_members`: `household_id`, `user_id` (unique). `ensure_household()` puts the caller in the one household. Grocery rows carry `entries.household_id` and are visible to both members. `household_spend(from, to)` returns `(kind, currency, total)`: household groceries + each member's `source = out` food.
+Two people, one home. `households`: `name`, `weekly_budget` (numeric, base currency), `pantry_start` (numeric, value of food at home when tracking began; null = 0). `household_members`: `household_id`, `user_id` (unique). `ensure_household()` puts the caller in the one household. Grocery rows carry `entries.household_id` and are visible to both members. `household_spend(from, to)` returns `(kind, currency, total)`: household groceries + each member's `source = out` food. `household_pantry(from, to, asof)` returns `(kind, scope, currency, total, unknown)`: `bought` = household groceries, `used` = every member's `source = home` food cost, for the week (`scope = week`) and up to `asof` (`to_date`). Stock left = pantry_start + bought − used.
 
 ## settings (one row per user)
 | column | type | notes |

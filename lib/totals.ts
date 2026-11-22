@@ -106,3 +106,47 @@ export function weekWeightAvg(
   if (!w.length) return { avg: null, count: 0 };
   return { avg: round(w.reduce((a, b) => a + b, 0) / w.length, 1), count: w.length };
 }
+
+export type PantryRow = {
+  kind: "bought" | "used";
+  scope: "week" | "to_date";
+  currency: string | null;
+  total: number | null;
+  unknown: number;
+};
+
+export type Pantry = {
+  /** groceries bought this week (household) */
+  weekBought: number;
+  /** home food eaten this week (every member's portion cost) */
+  weekUsed: number;
+  /** value of food at home at the end of the day: start + bought - used, to date */
+  left: number;
+  /** home food rows with no cost, left out of "used" */
+  usedUnknown: number;
+  missingRates: string[];
+};
+
+/** Food stock at home, from household_pantry() totals, in the base currency. */
+export function pantry(rows: PantryRow[], rates: Rates, base: string, start: number | null): Pantry {
+  const sum = { week: { bought: 0, used: 0 }, to_date: { bought: 0, used: 0 } };
+  const missing = new Set<string>();
+  let usedUnknown = 0;
+  for (const r of rows) {
+    if (r.kind === "used" && r.scope === "week") usedUnknown += Number(r.unknown) || 0;
+    if (r.total == null) continue;
+    const v = toBase(Number(r.total), r.currency, base, rates);
+    if (v == null) {
+      missing.add((r.currency ?? "").toUpperCase());
+      continue;
+    }
+    sum[r.scope][r.kind] += v;
+  }
+  return {
+    weekBought: round(sum.week.bought),
+    weekUsed: round(sum.week.used),
+    left: round((start ?? 0) + sum.to_date.bought - sum.to_date.used),
+    usedUnknown,
+    missingRates: [...missing],
+  };
+}

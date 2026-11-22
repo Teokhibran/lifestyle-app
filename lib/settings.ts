@@ -29,7 +29,7 @@ export type Settings = {
   cook_days: string[];
 };
 
-export type Household = { id: string; weekly_budget: number | null };
+export type Household = { id: string; weekly_budget: number | null; pantry_start: number | null };
 
 /** New users start from Teo's numbers in docs/03; each person edits their own. */
 export const DEFAULT_SETTINGS: Omit<Settings, "id" | "user_id"> = {
@@ -97,6 +97,7 @@ export const settingsPatch = z
     cook_days: z.array(z.enum(WEEKDAY_KEYS)),
     // Shared with the household.
     weekly_budget: num,
+    pantry_start: z.number().finite().nullable(),
   })
   .partial()
   .strict();

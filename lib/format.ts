@@ -10,6 +10,7 @@ const SYMBOLS: Record<string, string> = { USD: "$", EUR: "€", GBP: "£" };
 export function money(n: number | null | undefined, currency = "USD"): string {
   if (n == null) return "–";
   const sym = SYMBOLS[currency.toUpperCase()];
-  const v = n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return sym ? `${sym}${v}` : `${v} ${currency}`;
+  const v = Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const sign = n < 0 && v !== "0.00" ? "−" : "";
+  return sym ? `${sign}${sym}${v}` : `${sign}${v} ${currency}`;
 }
