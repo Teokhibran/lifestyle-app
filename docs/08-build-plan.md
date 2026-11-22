@@ -12,9 +12,9 @@ Checks:
 ## Phase 1: data and import
 Build: migrations for all tables in 03 with RLS and `updated_at` triggers; `lib/dates.ts`, `lib/totals.ts`, `lib/csv.ts` with tests; Settings screens (targets, budget, body, timezone, currency/rates, schedule); CSV import and export; Today screen reading real rows (no Claude yet); manual entry edit/delete.
 Checks:
-- [ ] Import the Week of Nov 8 CSV; Today for Nov 14 shows the Subway row and totals; week spend shows 4.45 of 60.
-- [ ] Export the same week; the file round-trips (import again → 0 inserted, N updated, 0 errors).
-- [ ] Vitest green.
+- [x] Import the Week of Nov 8 CSV; Today for Nov 14 shows the Subway row and totals; week spend shows 4.45 of 60. (Subway is on Nov 9 in the data.)
+- [x] Export the same week; the file round-trips (import again → 0 inserted, N updated, 0 errors).
+- [x] Vitest green.
 
 ## Phase 2: food log with Claude
 Build: `lib/claude/*` (client, context loader, system prompt, tools `log_food`, `update_entry`, `delete_entry`, `log_weight`, `log_grocery`, `save_food`, `get_history`, `ask_user`), `/api/chat` in `log` mode with the tool loop and rate limit, `messages` table, Log screen (message list, composer, date chip), saved foods CRUD, quick-add, usage tracking.

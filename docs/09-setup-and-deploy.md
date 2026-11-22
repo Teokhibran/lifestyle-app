@@ -14,16 +14,23 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=        # server only; used for import and migrations
 ANTHROPIC_API_KEY=                # server only
 ANTHROPIC_MODEL=claude-sonnet-5-5
-ALLOWED_EMAIL=you@example.com
+ALLOWED_EMAILS=you@example.com,partner@example.com
 NEXT_PUBLIC_APP_URL=https://<project>.vercel.app
+SUPABASE_DB_URL=                  # local only: Supabase → Connect → Session pooler URI (with password)
 ```
+
+### Adding the second person
+1. Supabase → Authentication → Users → Add user (email + password).
+2. Add the email to `ALLOWED_EMAILS` in `.env.local` and in Vercel (then redeploy).
+3. Run `./scripts/sync-allowed-emails.sh` (copies the list into the database allow list that RLS checks).
+4. They sign in once; the app puts them in the shared household (groceries + weekly budget).
 
 ## 3. Local run
 ```
 npm install
 npx supabase login            # optional: for `supabase db push`
-npx supabase link --project-ref <ref>
-npx supabase db push          # or paste supabase/migrations/*.sql into the SQL editor
+npm run db:push               # applies supabase/migrations/* using SUPABASE_DB_URL
+./scripts/sync-allowed-emails.sh   # after changing ALLOWED_EMAILS
 npm run dev                   # http://localhost:3000
 ```
 To test on the phone locally: `npm run dev -- -H 0.0.0.0`, open `http://<laptop-ip>:3000` on the same Wi-Fi (PWA install needs HTTPS, so use the Vercel URL for that).

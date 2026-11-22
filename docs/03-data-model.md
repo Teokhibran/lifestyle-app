@@ -1,6 +1,9 @@
 # 03 Data model (Postgres on Supabase)
 
-All tables: `id uuid primary key default gen_random_uuid()`, `user_id uuid not null default auth.uid()`, `created_at timestamptz default now()`, `updated_at timestamptz default now()` (trigger). RLS: `user_id = auth.uid()` for select/insert/update/delete.
+All tables: `id uuid primary key default gen_random_uuid()`, `user_id uuid not null default auth.uid()`, `created_at timestamptz default now()`, `updated_at timestamptz default now()` (trigger). RLS: `user_id = auth.uid() and is_allowed()` for select/insert/update/delete (`is_allowed()` checks the signed-in email against `app_allowed_emails`).
+
+## households, household_members (shared groceries and budget)
+Two people, one home. `households`: `name`, `weekly_budget` (numeric, base currency). `household_members`: `household_id`, `user_id` (unique). `ensure_household()` puts the caller in the one household. Grocery rows carry `entries.household_id` and are visible to both members. `household_spend(from, to)` returns `(kind, currency, total)`: household groceries + each member's `source = out` food.
 
 ## settings (one row per user)
 | column | type | notes |
@@ -10,7 +13,7 @@ All tables: `id uuid primary key default gen_random_uuid()`, `user_id uuid not n
 | rates | jsonb | `{ "EUR": 1.08, "IDR": 0.000061 }` value of 1 unit in base currency |
 | kcal, protein_g, carbs_g, fat_g, fiber_g | numeric | daily targets (1900, 140, 210, 55, 30) |
 | sodium_mg_max, sat_fat_g_max | numeric | 2300, 23 |
-| weekly_budget | numeric | 60 |
+| ~~weekly_budget~~ | | moved to `households.weekly_budget` (shared) |
 | goal_weight_kg, start_weight_kg | numeric | 72, 78 |
 | height_cm, birth_year | int | 173, 1995 |
 | water_bottle_ml, bottles_rest, bottles_gym | int | 890, 3, 4 |
@@ -22,6 +25,7 @@ All tables: `id uuid primary key default gen_random_uuid()`, `user_id uuid not n
 | column | type | notes |
 |---|---|---|
 | date | date | local calendar date |
+| household_id | uuid null | set on grocery rows (shared with the household) |
 | seq | int | order within the day |
 | legacy_id | text | old id like `2026-10-05-L2`, kept on import; generated on export |
 | meal | text | breakfast, lunch, dinner, snack, grocery, weight |
@@ -149,6 +153,6 @@ Seed from the current blueprint.md sections (07-migration).
 
 ## Views / helpers (SQL or lib)
 - `day_totals(date)`: sums of nutrients and cost for food rows that day.
-- `week_spend(week_start)`: sum of cost for grocery rows + `source = out` food rows in the week, converted to base currency.
+- `week_spend(week_start)`: sum of cost for the household's grocery rows + every member's `source = out` food rows in the week, converted to base currency.
 - `week_weight_avg(week_start)`: average of weight rows.
 - Both implemented in `lib/totals.ts` with unit tests; SQL views optional.

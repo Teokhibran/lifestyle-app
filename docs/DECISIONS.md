@@ -12,3 +12,16 @@ One line each, newest last.
 - 2026-11-17 (Phase 4): Current numbers logged under a substitution name (shoulder press machine, T-bar row, cable fly) are matched to the program exercise that lists it as a substitution.
 - 2026-11-21: Production URL is https://lifestyle-app-gules.vercel.app (Vercel project `lifestyle-app`, team `teo-e58a`); pushes to `main` deploy.
 - 2026-11-21 (Phase 1, from Teo): groceries and the weekly food budget are **shared** with his wife (same home). Food rows, weight, training, targets stay per person. Needs a household (two members): grocery rows and `weekly_budget` belong to the household and both can see them; "food spend this week" = household grocery receipts + each person's own food bought out. Settle in Phase 1 how home-cooked food cost is split per person (simplest: each person's row cost = their portion's cost from known prices).
+- 2026-11-22 (Phase 1): household = `households` + `household_members`. One home per deployment: the first user to open the app creates it, the second joins it (`ensure_household()`). `weekly_budget` lives on `households` (not `settings`), in each viewer's base currency.
+- 2026-11-22 (Phase 1): grocery rows get `entries.household_id` (trigger) and both members can see/edit them. Food spend this week = household grocery rows + every member's `source = out` rows, via `household_spend()` which returns totals only, so neither sees the other's food rows.
+- 2026-11-22 (Phase 1): home-cooked cost split: each person's food row `cost` is their portion's cost from known prices; it is not added to spend (the grocery receipt already counts it).
+- 2026-11-22 (Phase 1): DB allow list `app_allowed_emails`, copied from `ALLOWED_EMAILS` by `scripts/sync-allowed-emails.sh`; every RLS policy also requires `is_allowed()`.
+- 2026-11-22 (Phase 1): new Supabase projects don't grant new tables to API roles; migration `..._table_grants.sql` grants them to `authenticated` (RLS still filters rows). New tables need a grant too.
+- 2026-11-22 (Phase 1): the old tracker also marks guesses with a lone `~` in `notes` ("~", "free ~"); import sets `approx` and keeps the notes as written. `~500-700 kcal` does not count.
+- 2026-11-22 (Phase 1): CSV rows without an `id` are rejected (reported as errors). Export gives id-less rows an id like `2026-11-14-L3` and saves it, so re-importing matches.
+- 2026-11-22 (Phase 1): export contains only your own rows (not the partner's shared grocery rows), so importing it never duplicates their receipts.
+- 2026-11-22 (Phase 1): weight rows in `lb` in a CSV are stored as kg with "164 lb" added to notes.
+- 2026-11-22 (Phase 1): saved foods import from the old tracker's CSV (`id,name,serving,aliases,...`, aliases split on `;`) in Settings → Data, instead of JSON.
+- 2026-11-22 (Phase 1): manual "Add row" on Today (full row form). Quick-add from saved foods stays in Phase 2.
+- 2026-11-22 (Phase 1): the build plan says Nov 14 shows the Subway row, but in the data Subway is Mon Nov 9 (`2026-11-09-L1`); checked there.
+- 2026-11-22 (Phase 1): migrations are applied with `npm run db:push` using `SUPABASE_DB_URL` (session pooler, `aws-0-us-west-2`) in `.env.local`; the direct host is IPv6-only.

@@ -22,7 +22,7 @@ Personal food, training, groceries and budget tracker for two users (Teo and his
 
 ## Commands
 - `npm run dev` local, `npm run build` must pass before committing, `npm run lint`, `npm run typecheck`.
-- `npx supabase db push` applies migrations to the linked project (or paste SQL into the Supabase SQL editor).
+- `npm run db:push` applies `supabase/migrations/*` (uses `SUPABASE_DB_URL` from `.env.local`). New tables need a `grant ... to authenticated` too. `./scripts/sync-allowed-emails.sh` after changing `ALLOWED_EMAILS`.
 - `npm run test` runs Vitest unit tests for `lib/` (parsers, totals, week math, CSV).
 
 ## Working style
