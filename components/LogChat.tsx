@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Markdown } from "./Markdown";
 import { resizeImage } from "@/lib/image";
+import { dequeue, enqueue, queued, tryFetch, update, type Queued } from "@/lib/outbox";
 
 export type ChatMessage = {
   id: string;
@@ -14,6 +15,7 @@ export type ChatMessage = {
   image_path?: string | null;
   image_url?: string | null; // signed link (1 hour) or a local preview
   failed?: boolean;
+  queued?: boolean; // waiting on the phone for a connection
 };
 
 type Photo = { file: File; preview: string };
@@ -55,7 +57,7 @@ export function LogChat({
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
-  }, [messages.length, busy]);
+  }, [messages, busy]);
 
   // Grow the box up to 4 lines.
   useEffect(() => {
@@ -74,16 +76,124 @@ export function LogChat({
     setPhoto({ file, preview: URL.createObjectURL(file) });
   }
 
-  async function upload(file: File): Promise<string> {
-    const small = await resizeImage(file).catch(() => null);
-    if (!small) throw new Error("Couldn't read that photo. Try another one.");
-    const form = new FormData();
-    form.append("file", new File([small], "photo.jpg", { type: "image/jpeg" }));
-    const res = await fetch("/api/upload", { method: "POST", body: form }).catch(() => null);
-    const j = await res?.json().catch(() => null);
-    if (!res?.ok || !j?.path) throw new Error(j?.error ?? "Couldn't upload the photo. Check your connection.");
-    return j.path as string;
+  // Every message goes through the outbox: sent right away when online, kept on the phone when not,
+  // and delivered in order when the connection is back. The id doubles as the server's clientId.
+  const dateRef = useRef(date);
+  const modeRef = useRef(mode);
+  const flushing = useRef(false);
+  const later = useRef<number | null>(null);
+  const [online, setOnline] = useState(true);
+
+  const bubble = (q: Queued): ChatMessage => ({
+    id: q.id,
+    role: "user",
+    content: q.text,
+    image_url: q.image ? URL.createObjectURL(q.image) : null,
+    queued: true,
+  });
+
+  function showAnswer(q: Queued, j: { userMessage: ChatMessage; message: ChatMessage; saved?: string | null }) {
+    if (q.date !== dateRef.current) return; // shows up when that day is opened
+    setMessages((m) => {
+      if (m.some((x) => x.id === j.message.id)) return m.filter((x) => x.id !== q.id);
+      const preview = m.find((x) => x.id === q.id)?.image_url ?? null;
+      const rest = m.filter((x) => x.id !== q.id);
+      return [...rest, { ...j.userMessage, image_url: preview ?? j.userMessage.image_url }, j.message];
+    });
+    // A plan, wrap or proposal ends the planning mode; a question keeps it going.
+    if (q.mode !== "log" && j.saved && modeRef.current) {
+      setSaved(j.saved);
+      setMode(null);
+    }
   }
+
+  function showFailed(q: Queued, message: string, imagePath: string | null) {
+    if (q.date !== dateRef.current) return;
+    setMessages((m) => m.map((x) => (x.id === q.id ? { ...x, queued: false, failed: true } : x)));
+    const preview = q.image ? URL.createObjectURL(q.image) : null;
+    setRetry({ text: q.text, imagePath, preview });
+    setError(message);
+  }
+
+  /** Try to deliver one waiting message. "offline": stop for now; "busy": the server is still on it. */
+  async function deliver(q: Queued): Promise<"offline" | "busy" | "done"> {
+    let imagePath = q.imagePath;
+    if (q.image && !imagePath) {
+      const form = new FormData();
+      form.append("file", new File([q.image], "photo.jpg", { type: "image/jpeg" }));
+      const up = await tryFetch("/api/upload", { method: "POST", body: form });
+      if (up === "offline") return "offline";
+      const uj = await up.json().catch(() => null);
+      if (!up.ok || !uj?.path) {
+        await dequeue(q.id);
+        showFailed(q, uj?.error ?? "Couldn't upload the photo.", null);
+        return "done";
+      }
+      imagePath = uj.path as string;
+      await update(q.id, { imagePath });
+    }
+    const res = await tryFetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: q.text, imagePath, date: q.date, mode: q.mode, weekStart: q.weekStart, clientId: q.id }),
+    });
+    if (res === "offline") return "offline";
+    if (res.status === 409) return "busy";
+    const j = await res.json().catch(() => null);
+    await dequeue(q.id);
+    if (!res.ok || !j?.message) showFailed(q, j?.error ?? "Couldn't send.", imagePath);
+    else showAnswer(q, j);
+    return "done";
+  }
+
+  async function flush() {
+    if (flushing.current) return;
+    flushing.current = true;
+    try {
+      for (const q of await queued()) {
+        const r = await deliver(q);
+        if (r === "offline") break;
+        if (r === "busy") {
+          if (later.current) window.clearTimeout(later.current);
+          later.current = window.setTimeout(flush, 5000);
+          break;
+        }
+      }
+    } finally {
+      flushing.current = false;
+    }
+  }
+  const flushRef = useRef(flush);
+  useEffect(() => {
+    dateRef.current = date;
+    modeRef.current = mode;
+    flushRef.current = flush;
+  });
+
+  // Show this day's waiting messages, and send whatever waits when the phone is (back) online.
+  useEffect(() => {
+    queued().then((qs) => {
+      setOnline(navigator.onLine);
+      const mine = qs.filter((q) => q.date === date);
+      if (mine.length) setMessages((m) => [...m, ...mine.filter((q) => !m.some((x) => x.id === q.id)).map(bubble)]);
+      void flushRef.current();
+    });
+    const on = () => {
+      setOnline(true);
+      void flushRef.current();
+    };
+    const off = () => setOnline(false);
+    const vis = () => document.visibilityState === "visible" && void flushRef.current();
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    document.addEventListener("visibilitychange", vis);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+      document.removeEventListener("visibilitychange", vis);
+      if (later.current) window.clearTimeout(later.current);
+    };
+  }, [date]);
 
   async function send(body: string, again?: Retry) {
     const t = body.trim();
@@ -91,50 +201,36 @@ export function LogChat({
     if ((!t && !pic && !again?.imagePath) || busy) return;
     setError(null);
     setRetry(null);
+
+    const q: Queued = {
+      id: crypto.randomUUID(),
+      text: t,
+      date,
+      mode: mode ?? "log",
+      weekStart: mode ? week : null,
+      image: null,
+      imagePath: again?.imagePath ?? null,
+      createdAt: Date.now(),
+    };
+    if (pic) {
+      const small = await resizeImage(pic.file).catch(() => null);
+      if (!small) return setError("Couldn't read that photo. Try another one.");
+      q.image = small;
+    }
     const preview = again?.preview ?? pic?.preview ?? null;
-    const temp: ChatMessage = { id: `tmp-${Date.now()}`, role: "user", content: t, image_url: preview };
-    setMessages((m) => [...m, temp]);
+    setMessages((m) => [...m, { id: q.id, role: "user", content: t, image_url: preview }]);
     setText("");
     setPhoto(null);
+    await enqueue(q);
 
-    let imagePath = again?.imagePath ?? null;
-    if (pic) {
-      setBusy("upload");
-      try {
-        imagePath = await upload(pic.file);
-      } catch (e) {
-        setBusy(null);
-        setMessages((m) => m.filter((x) => x.id !== temp.id));
-        setText(t);
-        setPhoto(pic);
-        return setError(e instanceof Error ? e.message : "Couldn't upload the photo.");
-      }
-    }
-
-    setBusy("claude");
-    const res = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: t, imagePath, date, mode: mode ?? "log", weekStart: mode ? week : null }),
-    }).catch(() => null);
-    const j = await res?.json().catch(() => null);
+    setBusy(pic ? "upload" : "claude");
+    const r = await deliver(q);
     setBusy(null);
-    if (!res?.ok) {
-      const kept: ChatMessage = { ...temp, ...(j?.userMessage ?? {}), image_url: preview, failed: true };
-      setMessages((m) => m.map((x) => (x.id === temp.id ? kept : x)));
-      setRetry({ text: t, imagePath, preview });
-      setError(j?.error ?? "Couldn't send. Check your connection.");
-      return;
-    }
-    setMessages((m) => [
-      ...m.filter((x) => x.id !== temp.id),
-      { ...j.userMessage, image_url: preview ?? j.userMessage.image_url },
-      j.message,
-    ]);
-    // A plan, wrap or proposal ends the planning mode; a question keeps it going.
-    if (mode && j.saved) {
-      setSaved(j.saved);
-      setMode(null);
+    if (r === "offline") {
+      setOnline(false);
+      setMessages((m) => m.map((x) => (x.id === q.id ? { ...x, queued: true } : x)));
+    } else if (r === "busy") {
+      later.current = window.setTimeout(flush, 5000);
     }
   }
 
@@ -158,7 +254,7 @@ export function LogChat({
         )}
         {messages.map((m) =>
           m.role === "user" ? (
-            <div key={m.id} className={`flex flex-col items-end gap-1 ${m.failed ? "opacity-60" : ""}`}>
+            <div key={m.id} className={`flex flex-col items-end gap-1 ${m.failed || m.queued ? "opacity-60" : ""}`}>
               {(m.image_url || m.image_path) &&
                 (m.image_url ? (
                   // eslint-disable-next-line @next/next/no-img-element -- signed, short-lived private link
@@ -171,6 +267,7 @@ export function LogChat({
                   {m.content}
                 </p>
               )}
+              {m.queued && <span className="px-1 text-xs text-muted">Waiting for a connection · sends by itself</span>}
             </div>
           ) : (
             <div key={m.id} className="flex flex-col gap-1">
@@ -230,6 +327,11 @@ export function LogChat({
         style={{ bottom: "calc(3.5rem + env(safe-area-inset-bottom))" }}
       >
         <div className="mx-auto flex max-w-[640px] flex-col gap-2 px-4 py-2">
+          {!online && (
+            <p role="status" className="text-sm">
+              <strong>Offline.</strong> <span className="text-muted">Messages wait on this phone and send by themselves when you&apos;re back online.</span>
+            </p>
+          )}
           {photo && (
             <div className="flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element -- local preview */}
