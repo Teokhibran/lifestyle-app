@@ -19,6 +19,8 @@ const body = z
     date: z.string().refine(isIsoDate, "Bad date"),
     mode: z.enum(["log", "stock_check", "start_week", "wrap", "blueprint"]).default("log"),
     weekStart: z.string().refine(isIsoDate, "Bad week").nullable().optional(),
+    // Set by the phone; a resend with the same id returns the first reply (offline queue, double taps).
+    clientId: z.string().uuid().nullable().optional(),
   })
   .refine((b) => b.text || b.imagePath, "Type something or add a photo");
 
@@ -34,6 +36,29 @@ export const POST = handle(async (req: Request) => {
   const mode = parsed.data.mode === "stock_check" ? "start_week" : parsed.data.mode;
   const modeWeek = parsed.data.weekStart ? weekStart(parsed.data.weekStart) : undefined;
   const imagePath = parsed.data.imagePath || null;
+  const clientId = parsed.data.clientId || null;
+
+  if (clientId) {
+    const { data: seen, error: sErr } = await supabase
+      .from("messages")
+      .select("*")
+      .eq("user_id", userId)
+      .eq("client_id", clientId)
+      .order("created_at");
+    if (sErr) throw new Error(sErr.message);
+    const first = seen?.find((m) => m.role === "user");
+    const answer = seen?.find((m) => m.role === "assistant");
+    if (first && answer)
+      return Response.json({
+        userMessage: { ...first, image_url: await signedUrl(supabase, first.image_path) },
+        message: answer,
+        pending: false,
+        saved: null,
+        duplicate: true,
+      });
+    // Still being answered (the first send is in flight): the phone tries again a bit later.
+    if (first) throw new HttpError(409, "Still working on that message.");
+  }
 
   // Photos live in the user's own folder (Storage RLS also enforces this).
   let image: { data: string; mediaType: (typeof MEDIA)[keyof typeof MEDIA] } | null = null;
@@ -70,9 +95,11 @@ export const POST = handle(async (req: Request) => {
   const week_start = weekStart(date);
   const { data: userMsg, error: uErr } = await supabase
     .from("messages")
-    .insert({ user_id: userId, week_start, date, role: "user", content: text, image_path: imagePath, mode })
+    .insert({ user_id: userId, week_start, date, role: "user", content: text, image_path: imagePath, mode, client_id: clientId })
     .select("*")
     .single();
+  // Two sends of the same message at once: the second one waits for the first.
+  if (uErr?.code === "23505") throw new HttpError(409, "Still working on that message.");
   if (uErr) throw new Error(uErr.message);
 
   let result;
@@ -88,6 +115,8 @@ export const POST = handle(async (req: Request) => {
           : e instanceof Anthropic.APIConnectionError
             ? "Couldn't reach Claude. Try again."
             : "Something went wrong talking to Claude. Try again.";
+    // Free the id so Retry runs it again instead of waiting for a reply that will never come.
+    if (clientId) await supabase.from("messages").update({ client_id: null }).eq("id", userMsg.id);
     return Response.json({ error: msg, userMessage: userMsg }, { status: 502 });
   }
 
@@ -99,6 +128,7 @@ export const POST = handle(async (req: Request) => {
       date,
       role: "assistant",
       mode,
+      client_id: clientId,
       content: result.reply,
       entry_ids: result.entryIds,
       workout_id: result.workoutId,
