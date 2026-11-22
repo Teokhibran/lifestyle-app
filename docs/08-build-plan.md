@@ -19,11 +19,11 @@ Checks:
 ## Phase 2: food log with Claude
 Build: `lib/claude/*` (client, context loader, system prompt, tools `log_food`, `update_entry`, `delete_entry`, `log_weight`, `log_grocery`, `save_food`, `get_history`, `ask_user`), `/api/chat` in `log` mode with the tool loop and rate limit, `messages` table, Log screen (message list, composer, date chip), saved foods CRUD, quick-add, usage tracking.
 Checks:
-- [ ] Type "2 eggs, 100 g egg whites, 2 whole wheat toast, 1 banana" → rows saved, reply is a table + totals line, portions marked approx where guessed.
-- [ ] "that was 3 eggs" → row updated, totals re-sent.
-- [ ] "74.4 this morning" → weight row; Today shows 74.4 kg / 164 lb.
-- [ ] Log the same new item twice → appears in Saved foods after the second time.
-- [ ] Usage page shows tokens for these calls.
+- [x] Type "2 eggs, 100 g egg whites, 2 whole wheat toast, 1 banana" → rows saved, reply is a table + totals line, portions marked approx where guessed.
+- [x] "that was 3 eggs" → row updated, totals re-sent.
+- [x] "74.4 this morning" → weight row; Today shows 74.4 kg / 164 lb.
+- [x] Log the same new item twice → appears in Saved foods after the second time.
+- [x] Usage page shows tokens for these calls.
 
 ## Phase 3: photos and spending
 Build: `/api/upload`, client-side resize, image blocks in the Claude call, receipt → `log_grocery` + "Food spend this week" line, price notes offer, food photo estimates, Saturday-trip dating rule, spend bar on Today.
