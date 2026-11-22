@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #16181d;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --accent: #1f7a4d;
+  --accent-fg: #ffffff;
+  --surface: #f4f5f7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0b0b0c;
+    --foreground: #ececee;
+    --muted: #9a9ca3;
+    --line: #26272b;
+    --accent: #3fbf7f;
+    --accent-fg: #0b0b0c;
+    --surface: #17181b;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-surface: var(--surface);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+/* Room for the bottom tab bar (56px) plus the home indicator. */
+@utility pb-tabs {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Shared controls. 16px text stops iOS zooming into inputs; 48px height for thumbs. */
+.field {
+  min-height: 3rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 0 1rem;
+  font-size: 1rem;
+  outline: none;
+}
+.field:focus {
+  border-color: var(--accent);
+}
+.btn-primary,
+.btn-secondary {
+  min-height: 3rem;
+  border-radius: 0.75rem;
+  padding: 0 1rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.btn-primary:disabled {
+  opacity: 0.6;
+}
+.btn-secondary {
+  border: 1px solid var(--line);
+}

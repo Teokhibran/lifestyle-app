@@ -1,16 +1,16 @@
 # CLAUDE.md — lifestyle-app
 
-Personal food, training, groceries and budget tracker for one user (Teo). Phone-first web app installed as a PWA on iPhone. Spec lives in `docs/`; read `docs/08-build-plan.md` to see which phase we are on.
+Personal food, training, groceries and budget tracker for two users (Teo and his wife), each with their own data. Phone-first web app installed as a PWA on iPhone. Spec lives in `docs/`; read `docs/08-build-plan.md` to see which phase we are on.
 
 ## Stack
 - Next.js (App Router) + TypeScript + Tailwind. Server code in route handlers under `app/api/`.
-- Supabase: Postgres, Auth (email magic link), Storage (bucket `receipts`). SQL migrations in `supabase/migrations/`. Row Level Security on every table.
+- Supabase: Postgres, Auth (email + password; sign-ups off), Storage (bucket `receipts`). SQL migrations in `supabase/migrations/`. Row Level Security on every table.
 - Anthropic SDK (`@anthropic-ai/sdk`) called only from the server. Model from `ANTHROPIC_MODEL` env var, default `claude-sonnet-5-5`.
 - Vercel for hosting. `main` deploys to production.
 
 ## Rules
 - Never put `ANTHROPIC_API_KEY` or the Supabase service key in client code. Client uses the anon key only.
-- Only the email in `ALLOWED_EMAIL` may sign in. Enforce in middleware and in RLS.
+- Only the emails in `ALLOWED_EMAILS` (comma-separated) may sign in. Enforce in `proxy.ts` (Next 16 name for middleware), the server, and the database.
 - Dates are local calendar dates (`YYYY-MM-DD`), timezone from `settings.timezone`. Weeks run Sunday to Saturday. Never use UTC midnight for "today".
 - Numbers in nutrient and cost columns are numbers or `null`. Never write 0 for unknown.
 - Follow the row schema in `docs/03-data-model.md` exactly; the CSV import/export header order is fixed and matches the old tracker.
