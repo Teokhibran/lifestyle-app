@@ -22,6 +22,9 @@ function ctx(over: Partial<ChatContext> = {}): ChatContext {
     spend: { total: 4.45, grocery: 0, out: 4.45, missingRates: [] },
     weighIns: [],
     history: [],
+    program: [],
+    targets: [],
+    workouts: [],
     ...over,
   };
 }
@@ -62,7 +65,7 @@ describe("buildSystem", () => {
 });
 
 describe("tools", () => {
-  it("has the Phase 2 tools with object schemas", () => {
+  it("has the logging tools with object schemas", () => {
     expect(TOOLS.map((t) => t.name)).toEqual([
       "log_food",
       "update_entry",
@@ -71,6 +74,7 @@ describe("tools", () => {
       "log_grocery",
       "save_price_notes",
       "save_food",
+      "log_workout",
       "get_history",
       "ask_user",
     ]);

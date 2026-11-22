@@ -5,6 +5,9 @@ import { NUTRIENT_KEYS, type Entry } from "@/lib/entries";
 import { entryPatch, normalizeSource } from "@/lib/entry-schema";
 import { slugify } from "@/lib/food-schema";
 import { money } from "@/lib/format";
+import { setsText, type SetLog } from "@/lib/progression";
+import { logWorkout } from "@/lib/server/training";
+import { workoutInput } from "@/lib/workout-schema";
 import { getWeekSpend, nextSeq } from "@/lib/server/data";
 import type { Session } from "@/lib/server/session";
 import { dayTotals, weekWeightAvg } from "@/lib/totals";
@@ -18,6 +21,8 @@ export type ToolRun = {
   messageId: string | null;
   /** ids of rows this message created or changed, for the Log screen */
   touched: Set<string>;
+  /** set when this message logged a workout */
+  workoutId?: string | null;
 };
 
 export type ToolOutput = { content: string; isError?: boolean };
@@ -72,7 +77,8 @@ const inputs = {
     source_default: z.enum(["home", "out"]).optional(),
     ...nutrientShape,
   }),
-  get_history: z.object({ kind: z.enum(["entries", "weights"]), from: date, to: date }),
+  get_history: z.object({ kind: z.enum(["entries", "weights", "workouts"]), from: date, to: date }),
+  log_workout: workoutInput,
 };
 
 export type ToolName = keyof typeof inputs | "ask_user";
@@ -397,9 +403,33 @@ const HANDLERS: Handlers = {
     return { saved: data.slug };
   },
 
+  async log_workout(run, input) {
+    const res = await logWorkout(run.db, run.ctx.userId, input, run.messageId);
+    run.workoutId = res.workout_id;
+    return res;
+  },
+
   async get_history(run, { kind, from, to }) {
     if (to < from) [from, to] = [to, from];
     if (addDays(from, 13) < to) from = addDays(to, 13 * -1);
+    if (kind === "workouts") {
+      const { data, error } = await run.db
+        .from("workouts")
+        .select("date, session_type, status, notes, workout_sets(exercise_name, weight, unit, reps, is_warmup, set_no)")
+        .eq("user_id", run.ctx.userId)
+        .gte("date", from)
+        .lte("date", to)
+        .order("date");
+      if (error) throw new Error(error.message);
+      const rows = (data ?? []).map((w) => {
+        const sets = ((w.workout_sets ?? []) as Array<{ exercise_name: string } & SetLog & { set_no: number }>)
+          .sort((a, b) => a.set_no - b.set_no)
+          .reduce<Record<string, SetLog[]>>((m, s) => ((m[s.exercise_name] ??= []).push(s), m), {});
+        const lifts = Object.entries(sets).map(([n, ss]) => `${n} ${setsText(ss)}`).join("; ");
+        return `${w.date} ${w.session_type} ${w.status}${w.notes ? ` (${w.notes})` : ""}${lifts ? ": " + lifts : ""}`;
+      });
+      return { from, to, rows };
+    }
     const q = run.db
       .from("entries")
       .select("date, meal, item, qty, unit, kcal, protein_g, cost, source")

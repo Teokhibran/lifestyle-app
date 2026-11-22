@@ -96,6 +96,7 @@ export const POST = handle(async (req: Request) => {
       role: "assistant",
       content: result.reply,
       entry_ids: result.entryIds,
+      workout_id: result.workoutId,
       model: result.model,
       tokens_in: result.usage.input,
       tokens_out: result.usage.output,

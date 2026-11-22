@@ -2,6 +2,7 @@
 import { addDays, todayIn, weekStart } from "@/lib/dates";
 import type { Entry } from "@/lib/entries";
 import { getSettings, getWeekSpend } from "@/lib/server/data";
+import { loadProgram, loadTargets, weekWorkouts, type Exercise, type TargetRow, type WeekWorkout } from "@/lib/server/training";
 import type { Session } from "@/lib/server/session";
 import type { Household, Settings } from "@/lib/settings";
 import { dayTotals, type DayTotals, type WeekSpend } from "@/lib/totals";
@@ -35,6 +36,9 @@ export type ChatContext = {
   spend: WeekSpend;
   weighIns: Array<{ date: string; qty: number | null }>;
   history: Array<{ role: "user" | "assistant"; content: string }>;
+  program: Exercise[];
+  targets: TargetRow[]; // latest per lift and version
+  workouts: WeekWorkout[]; // this week
 };
 
 const BLUEPRINT_ORDER = ["rules", "stores_prices", "cooking", "goal_notes", "schedule_notes", "last_week"];
@@ -76,7 +80,7 @@ export async function loadContext(
   const { settings, household } = await getSettings(db);
   const start = weekStart(date);
 
-  const [bp, foods, day, weights, msgs, spend] = await Promise.all([
+  const [bp, foods, day, weights, msgs, spend, program, targets, workouts] = await Promise.all([
     db.from("blueprint_sections").select("key, title, body_md").eq("user_id", userId),
     db
       .from("foods")
@@ -104,6 +108,9 @@ export async function loadContext(
       .order("created_at", { ascending: false })
       .limit(HISTORY),
     getWeekSpend(db, start, settings),
+    loadProgram(db, userId),
+    loadTargets(db, userId),
+    weekWorkouts(db, userId, start),
   ]);
   for (const r of [bp, foods, day, weights, msgs]) if (r.error) throw new Error(r.error.message);
 
@@ -121,6 +128,9 @@ export async function loadContext(
     totals: dayTotals(entries, { base: settings.currency, rates: settings.rates }),
     spend,
     weighIns: (weights.data ?? []) as ChatContext["weighIns"],
+    program,
+    targets: targets.latest,
+    workouts,
     // Earlier photos are not re-sent (tokens); a marker keeps the conversation readable.
     history: ((msgs.data ?? []) as Array<ChatContext["history"][number] & { image_path: string | null }>)
       .reverse()

@@ -16,6 +16,7 @@ const MAX_STEPS = 8;
 export type ChatResult = {
   reply: string;
   entryIds: string[];
+  workoutId: string | null;
   pending: boolean; // true when Claude asked a question
   usage: Usage;
   model: string;
@@ -113,5 +114,5 @@ export async function runChat(opts: {
     if (step === MAX_STEPS - 1) reply = textOut || "Saved. (Stopped early: too many steps.)";
   }
 
-  return { reply: reply || "Saved.", entryIds: [...run.touched], pending, usage, model };
+  return { reply: reply || "Saved.", entryIds: [...run.touched], workoutId: run.workoutId ?? null, pending, usage, model };
 }

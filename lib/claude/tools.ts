@@ -124,6 +124,38 @@ export const TOOLS: Tool[] = [
     },
   },
   {
+    name: "log_workout",
+    description:
+      "Save a training session: done with its sets, or skipped/moved with a reason in notes. One entry per set, in order. The app matches names to the program and works out next targets; quote per_exercise from the result, never invent progression.",
+    input_schema: {
+      type: "object",
+      required: ["date", "session_type", "status", "sets"],
+      properties: {
+        date: { type: "string", description: "YYYY-MM-DD" },
+        session_type: { enum: ["push", "pull", "legs", "upper", "lower", "cardio", "other"] },
+        status: { enum: ["done", "skipped", "moved"] },
+        duration_min: num,
+        notes: { ...str, description: "Reason for a skip or move, or anything worth keeping." },
+        raw_text: { ...str, description: "What they typed, or the text you read from a screenshot." },
+        sets: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["exercise_name", "weight", "reps"],
+            properties: {
+              exercise_name: { type: "string", description: "As logged, e.g. \"Bench press\", \"Shoulder press machine\"." },
+              set_no: { type: "integer" },
+              weight: { ...num, description: "As logged. Assisted machines: the assist. Dumbbells: Hevy total for both hands, except one-arm rows." },
+              unit: { enum: ["lb", "kg"] },
+              reps: { type: ["integer", "null"] },
+              is_warmup: { type: "boolean" },
+            },
+          },
+        },
+      },
+    },
+  },
+  {
     name: "get_history",
     description:
       "Look up older data the prompt doesn't have, e.g. \"what did I eat last Tuesday\". Compact results, max 14 days.",
@@ -131,7 +163,7 @@ export const TOOLS: Tool[] = [
       type: "object",
       required: ["kind", "from", "to"],
       properties: {
-        kind: { enum: ["entries", "weights"] },
+        kind: { enum: ["entries", "weights", "workouts"] },
         from: { type: "string", description: "YYYY-MM-DD" },
         to: { type: "string", description: "YYYY-MM-DD" },
       },
