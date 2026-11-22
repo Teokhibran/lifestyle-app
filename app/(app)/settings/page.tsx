@@ -1,15 +1,21 @@
 import Link from "next/link";
 import { Screen } from "@/components/Screen";
 import { money, fmt } from "@/lib/format";
-import { getSettings } from "@/lib/server/data";
+import { todayIn } from "@/lib/dates";
+import { countFoods, getSettings } from "@/lib/server/data";
 import { requireSession } from "@/lib/server/session";
+import { monthUsage } from "@/lib/server/usage";
 import { signOut } from "../../(auth)/login/actions";
 
 export const metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
-  const { supabase, email } = await requireSession();
+  const { supabase, email, userId } = await requireSession();
   const { settings: s, household } = await getSettings(supabase);
+  const [foodCount, usage] = await Promise.all([
+    countFoods(supabase, userId),
+    monthUsage(supabase, userId, todayIn(s.timezone).slice(0, 7)),
+  ]);
 
   const items = [
     {
@@ -28,7 +34,16 @@ export default async function SettingsPage() {
       title: "Schedule",
       detail: `${fmt(s.sessions_per_week)} sessions/week · cook ${s.cook_days.join(", ") || "–"}`,
     },
+    { href: "/settings/foods", title: "Saved foods", detail: `${foodCount} saved` },
     { href: "/settings/data", title: "Data", detail: "Import and export CSV" },
+    {
+      href: "/settings/usage",
+      title: "Usage",
+      detail:
+        usage.est_cost == null
+          ? `${usage.calls} Claude replies this month`
+          : `${usage.calls} Claude replies · ~$${usage.est_cost.toFixed(2)} this month`,
+    },
   ];
 
   return (
