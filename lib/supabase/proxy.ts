@@ -3,7 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isAllowedEmail } from "@/lib/auth";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./env";
 
-const PUBLIC_PATHS = ["/login"];
+// /api/cron checks its own secret (it is called by the database scheduler, not a signed-in person).
+const PUBLIC_PATHS = ["/login", "/api/cron"];
 
 // Refreshes the session cookie and gates every page and API route.
 export async function updateSession(request: NextRequest) {
