@@ -52,7 +52,7 @@ Checks:
 - Hevy API import (Hevy Pro has an API key): pull sessions nightly. **Skipped (Teo, Nov 22: ending Hevy Pro; screenshots still work).**
 - Receipt photo cleanup after 90 days. **Done 2026-11-22.**
 - Barcelona: `EUR` base currency switch, metric lift units, new timezone; run Blueprint after the move.
-- Weight chart (weekly averages) and lift charts.
+- Weight chart (weekly averages) and lift charts. **Done 2026-11-22** (Progress screen).
 - Haiku for plain food logs if monthly cost is more than wanted.
 
 ## Definition of done for the whole v1

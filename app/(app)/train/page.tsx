@@ -78,6 +78,9 @@ export default async function TrainPage({ searchParams }: PageProps<"/train">) {
         <span className="text-sm text-accent">Open session ›</span>
       </Link>
 
+      <Link href="/progress" className="btn-secondary flex items-center justify-center">
+        Progress charts
+      </Link>
       <div className="grid grid-cols-2 gap-2">
         <Link href="/train/numbers" className="btn-secondary flex items-center justify-center">
           Current numbers

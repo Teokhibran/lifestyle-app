@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { DateNav } from "@/components/DateNav";
 import { PantryCard } from "@/components/PantryCard";
 import { Screen } from "@/components/Screen";
@@ -24,7 +25,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
       <DateNav date={date} today={today} basePath="/today" />
       <TotalsBars totals={day.totals} settings={day.settings} spend={day.spend} budget={day.budget} />
 
-      <div className="flex items-center justify-between rounded-xl border border-line px-4 py-3 text-sm">
+      <Link href="/progress" className="flex items-center justify-between rounded-xl border border-line px-4 py-3 text-sm">
         <span className="text-muted">Weight</span>
         <span>
           {day.weight.kg != null ? (
@@ -40,8 +41,9 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
               · week avg {fmt(day.weight.weekAvg, 1)} kg ({day.weight.weekCount})
             </span>
           )}
+          <span className="text-accent"> ›</span>
         </span>
-      </div>
+      </Link>
 
       <PantryCard pantry={day.pantry} currency={day.settings.currency} startSet={household.pantry_start != null} />
 

@@ -8,6 +8,7 @@
   --accent: #1f7a4d;
   --accent-fg: #ffffff;
   --surface: #f4f5f7;
+  --chart: #1f7a4d; /* chart marks; validated against the light surface */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -19,6 +20,7 @@
     --accent: #3fbf7f;
     --accent-fg: #0b0b0c;
     --surface: #17181b;
+    --chart: #34aa6e; /* a step deeper than the dark accent: passes the chart lightness band */
   }
 }
 
