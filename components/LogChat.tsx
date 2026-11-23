@@ -260,7 +260,7 @@ export function LogChat({
                   // eslint-disable-next-line @next/next/no-img-element -- signed, short-lived private link
                   <img src={m.image_url} alt="Photo you sent" className="max-h-56 max-w-[70%] rounded-2xl object-cover" />
                 ) : (
-                  <span className="rounded-2xl bg-surface px-3 py-2 text-sm text-muted">Photo</span>
+                  <span className="rounded-2xl bg-surface px-3 py-2 text-sm text-muted">Photo (photos are kept 90 days)</span>
                 ))}
               {m.content && (
                 <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-accent px-3 py-2 text-[var(--accent-fg)]">

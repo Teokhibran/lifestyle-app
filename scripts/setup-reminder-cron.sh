@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Schedules the reminder job: every 15 minutes the database calls the live app's /api/cron/reminders.
+# Schedules the database jobs that call the live app: /api/cron/reminders every 15 minutes and
+# /api/cron/cleanup (photos older than 90 days) once a day at 09:00 UTC (3 a.m. in Chicago).
 # The secret (CRON_SECRET in .env.local, same value as in Vercel) is kept in Supabase Vault, not in the job.
 # Safe to re-run: replaces the secret and the job. Usage: ./scripts/setup-reminder-cron.sh [app url]
 set -euo pipefail
@@ -12,13 +13,13 @@ APP="${1:-https://lifestyle-app-gules.vercel.app}"
 [ -n "$DB_URL" ] || { echo "SUPABASE_DB_URL missing in .env.local" >&2; exit 1; }
 [ -n "$SECRET" ] || { echo "CRON_SECRET missing in .env.local" >&2; exit 1; }
 
-psql "$DB_URL" -v ON_ERROR_STOP=1 -q -v secret="$SECRET" -v url="$APP/api/cron/reminders" <<'SQL'
+psql "$DB_URL" -v ON_ERROR_STOP=1 -q -v secret="$SECRET" -v url="$APP/api/cron/reminders" -v cleanup_url="$APP/api/cron/cleanup" <<'SQL'
 begin;
 select vault.update_secret(id, :'secret') from vault.secrets where name = 'lifestyle_cron_secret';
 select vault.create_secret(:'secret', 'lifestyle_cron_secret', 'Bearer token for /api/cron/reminders')
 where not exists (select 1 from vault.secrets where name = 'lifestyle_cron_secret');
 
-select cron.unschedule(jobid) from cron.job where jobname = 'lifestyle-reminders';
+select cron.unschedule(jobid) from cron.job where jobname in ('lifestyle-reminders', 'lifestyle-photo-cleanup');
 select cron.schedule(
   'lifestyle-reminders',
   '*/15 * * * *',
@@ -35,7 +36,23 @@ select cron.schedule(
     :'url'
   )
 );
+select cron.schedule(
+  'lifestyle-photo-cleanup',
+  '0 9 * * *',
+  format(
+    $job$select net.http_post(
+      url := %L,
+      headers := jsonb_build_object(
+        'Content-Type', 'application/json',
+        'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'lifestyle_cron_secret')
+      ),
+      body := '{}'::jsonb,
+      timeout_milliseconds := 55000
+    )$job$,
+    :'cleanup_url'
+  )
+);
 commit;
-select jobname, schedule, active from cron.job where jobname = 'lifestyle-reminders';
+select jobname, schedule, active from cron.job where jobname like 'lifestyle-%' order by jobname;
 SQL
-echo "Reminder job scheduled for $APP (every 15 minutes)."
+echo "Scheduled for $APP: reminders every 15 minutes, photo cleanup daily."
