@@ -22,8 +22,32 @@ describe("dueReminders", () => {
   });
 
   it("respects switches and custom times", () => {
-    const r = { weigh_in: { on: false, time: "07:30" }, start_week: { on: true, day: "sun" as const, time: "09:00" }, cook: { on: true, time: "18:00" } };
+    const r = { weigh_in: { on: false, day: "sat" as const, time: "07:30" }, food_log: { on: false, time: "20:30" }, start_week: { on: true, day: "sun" as const, time: "09:00" }, cook: { on: true, time: "18:00" } };
     expect(dueReminders({ ...base, reminders: r, now: { date: "2026-11-22", weekday: "sun", time: "09:10" } }).map((d) => d.kind)).toEqual(["start_week"]);
+  });
+});
+
+describe("weekly weigh-in and the evening food reminder", () => {
+  it("weigh-in only on its day", () => {
+    const fri = { date: "2026-11-20", weekday: "fri" as const, time: "07:45" };
+    expect(dueReminders({ ...base, now: fri }).map((d) => d.kind)).not.toContain("weigh_in");
+    expect(dueReminders({ ...base, now: { ...sat, time: "07:45" } }).map((d) => d.kind)).toContain("weigh_in");
+  });
+
+  it("food reminder every evening with today's totals, skipped once dinner is logged", () => {
+    const eve = { date: "2026-11-24", weekday: "tue" as const, time: "20:35" };
+    const food = { dinnerLogged: false, kcal: 1265.4, protein_g: 99.1, kcalTarget: 1900, proteinTarget: 140 };
+    expect(dueReminders({ ...base, now: eve, food })).toEqual([
+      { kind: "food_log", title: "Log today's food", body: "So far: 1265 of 1900 kcal, 99 of 140 g protein. Add what you ate.", url: "/log" },
+    ]);
+    expect(dueReminders({ ...base, now: eve, food: { ...food, dinnerLogged: true } })).toEqual([]);
+    expect(dueReminders({ ...base, now: eve, food: { ...food, kcal: null } })[0].body).toBe("Nothing logged yet today. Add what you ate.");
+    expect(dueReminders({ ...base, now: { ...eve, time: "20:10" }, food })).toEqual([]);
+  });
+
+  it("old saved settings without a weigh-in day still work (Saturday)", () => {
+    const old = { weigh_in: { on: true, time: "07:30" } } as never;
+    expect(dueReminders({ ...base, reminders: old, now: { ...sat, time: "07:40" } }).map((d) => d.kind)).toContain("weigh_in");
   });
 });
 

@@ -151,11 +151,32 @@ export function RemindersForm({ initial, cookDays }: { initial: Reminders; cookD
       </div>
 
       {row(
-        "Morning weigh-in",
-        "Skipped on days you've already logged your weight.",
+        "Log today's food",
+        "Every evening, with today's totals so far. Skipped once dinner is logged.",
+        r.food_log.on,
+        () => save({ ...r, food_log: { ...r.food_log, on: !r.food_log.on } }),
+        time(r.food_log.time, (v) => save({ ...r, food_log: { ...r.food_log, time: v } }), "Food reminder time"),
+      )}
+      {row(
+        "Weekly weigh-in",
+        "Once a week, after the bathroom and before eating. Skipped if you already weighed in that day.",
         r.weigh_in.on,
         () => save({ ...r, weigh_in: { ...r.weigh_in, on: !r.weigh_in.on } }),
-        time(r.weigh_in.time, (v) => save({ ...r, weigh_in: { ...r.weigh_in, time: v } }), "Weigh-in time"),
+        <>
+          <select
+            value={r.weigh_in.day}
+            onChange={(e) => save({ ...r, weigh_in: { ...r.weigh_in, day: e.target.value as Reminders["weigh_in"]["day"] } })}
+            aria-label="Weigh-in day"
+            className="field flex-1"
+          >
+            {DAYS.map(([k, label]) => (
+              <option key={k} value={k}>
+                {label}
+              </option>
+            ))}
+          </select>
+          {time(r.weigh_in.time, (v) => save({ ...r, weigh_in: { ...r.weigh_in, time: v } }), "Weigh-in time")}
+        </>,
       )}
       {row(
         "Plan the week",

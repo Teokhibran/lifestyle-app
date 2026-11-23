@@ -11,7 +11,15 @@ export default async function RemindersPage() {
   const { settings } = await getSettings(supabase);
   return (
     <SubScreen title="Reminders">
-      <RemindersForm initial={{ ...DEFAULT_REMINDERS, ...(settings.reminders ?? {}) }} cookDays={settings.cook_days ?? []} />
+      <RemindersForm
+        initial={{
+          ...DEFAULT_REMINDERS,
+          ...(settings.reminders ?? {}),
+          weigh_in: { ...DEFAULT_REMINDERS.weigh_in, ...(settings.reminders?.weigh_in ?? {}) },
+          food_log: { ...DEFAULT_REMINDERS.food_log, ...(settings.reminders?.food_log ?? {}) },
+        }}
+        cookDays={settings.cook_days ?? []}
+      />
     </SubScreen>
   );
 }

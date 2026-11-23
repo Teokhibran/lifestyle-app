@@ -41,7 +41,8 @@ export default async function SettingsPage() {
       href: "/settings/reminders",
       title: "Reminders",
       detail: [
-        s.reminders?.weigh_in?.on ? `weigh-in ${s.reminders.weigh_in.time}` : null,
+        s.reminders?.food_log?.on ? `food ${s.reminders.food_log.time}` : null,
+        s.reminders?.weigh_in?.on ? `weigh-in ${s.reminders.weigh_in.day ?? "sat"}` : null,
         s.reminders?.start_week?.on ? `plan ${s.reminders.start_week.day} ${s.reminders.start_week.time}` : null,
         s.reminders?.cook?.on ? "cook days" : null,
       ]

@@ -102,7 +102,8 @@ export const settingsPatch = z
     cook_days: z.array(z.enum(WEEKDAY_KEYS)),
     reminders: z
       .object({
-        weigh_in: z.object({ on: z.boolean(), time: hhmm }),
+        weigh_in: z.object({ on: z.boolean(), day: z.enum(WEEKDAY_KEYS), time: hhmm }),
+        food_log: z.object({ on: z.boolean(), time: hhmm }),
         start_week: z.object({ on: z.boolean(), day: z.enum(WEEKDAY_KEYS), time: hhmm }),
         cook: z.object({ on: z.boolean(), time: hhmm }),
       })

@@ -2,14 +2,16 @@
 import { WEEKDAY_KEYS, type WeekdayKey } from "./dates";
 
 export type Reminders = {
-  weigh_in: { on: boolean; time: string };
+  weigh_in: { on: boolean; day: WeekdayKey; time: string }; // weekly
+  food_log: { on: boolean; time: string }; // daily
   start_week: { on: boolean; day: WeekdayKey; time: string };
   cook: { on: boolean; time: string };
 };
 export type ReminderKind = keyof Reminders;
 
 export const DEFAULT_REMINDERS: Reminders = {
-  weigh_in: { on: true, time: "07:30" },
+  weigh_in: { on: true, day: "sat", time: "07:30" },
+  food_log: { on: true, time: "20:30" },
   start_week: { on: true, day: "sat", time: "10:00" },
   cook: { on: true, time: "16:00" },
 };
@@ -56,18 +58,31 @@ export function dueReminders(input: {
   sentToday: Set<string>;
   weighedToday: boolean;
   recipes?: string[]; // this week's recipes for the cook day text
+  /** today's food so far, for the evening reminder; dinnerLogged skips it */
+  food?: { dinnerLogged: boolean; kcal: number | null; protein_g: number | null; kcalTarget: number | null; proteinTarget: number | null };
 }): Due[] {
   const r = { ...DEFAULT_REMINDERS, ...(input.reminders ?? {}) };
+  // Saved before the weekly change: weigh-in had no day.
+  r.weigh_in = { ...DEFAULT_REMINDERS.weigh_in, ...r.weigh_in };
+  r.food_log = { ...DEFAULT_REMINDERS.food_log, ...r.food_log };
   const out: Due[] = [];
   const due = (k: ReminderKind, at: string) => r[k].on && !input.sentToday.has(k) && inWindow(input.now.time, at);
 
-  if (due("weigh_in", r.weigh_in.time) && !input.weighedToday)
+  if (input.now.weekday === r.weigh_in.day && due("weigh_in", r.weigh_in.time) && !input.weighedToday)
     out.push({
       kind: "weigh_in",
-      title: "Morning weigh-in",
+      title: "Weekly weigh-in",
       body: "After the bathroom, before eating. Type the number in the Log.",
       url: "/log",
     });
+  if (due("food_log", r.food_log.time) && !input.food?.dinnerLogged) {
+    const f = input.food;
+    const so =
+      f && f.kcal != null
+        ? `So far: ${Math.round(f.kcal)}${f.kcalTarget ? ` of ${f.kcalTarget}` : ""} kcal, ${Math.round(f.protein_g ?? 0)}${f.proteinTarget ? ` of ${f.proteinTarget}` : ""} g protein. `
+        : "Nothing logged yet today. ";
+    out.push({ kind: "food_log", title: "Log today's food", body: `${so}Add what you ate.`, url: "/log" });
+  }
   if (input.now.weekday === r.start_week.day && due("start_week", r.start_week.time))
     out.push({
       kind: "start_week",
