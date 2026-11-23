@@ -26,6 +26,26 @@ const MODE_HINT: Record<PlanMode, string> = {
   wrap: "Say go, or add anything the numbers can't see (leftovers, how the week felt).",
   blueprint: "Say go. Claude asks up to 6 questions, then proposes changes for you to approve.",
 };
+const START: Record<PlanMode, { title: (week: string | null) => string; text: string; button: string; go: string }> = {
+  start_week: {
+    title: (w) => `Plan the ${w ? w.replace(/^Week/, "week") : "week"}`,
+    text: "A photo of your fridge or pantry lets the plan use up what's left. You get training by day, 2-3 batch recipes and a grocery list within your budget.",
+    button: "Plan without a photo",
+    go: "Go. No stock photo this time.",
+  },
+  wrap: {
+    title: (w) => `Wrap the ${w ? w.replace(/^Week/, "week") : "week"}`,
+    text: "A short summary from the app's numbers: calories and protein, spend, weight, sessions, and one change for next week.",
+    button: "Wrap the week",
+    go: "Go.",
+  },
+  blueprint: {
+    title: () => "Review targets and program",
+    text: "Claude asks up to 6 questions, then proposes changes. Nothing changes until you approve them on the Plan tab.",
+    button: "Start the review",
+    go: "Go.",
+  },
+};
 const SAVED_LINK: Record<string, string> = { plan: "Plan saved", wrap: "Wrap saved", proposal: "Proposal ready to review" };
 type Retry = { text: string; imagePath: string | null; preview: string | null };
 
@@ -237,7 +257,36 @@ export function LogChat({
   return (
     <>
       <div className="flex flex-col gap-3 pb-28">
-        {mode && (
+        {mode && messages.length === 0 && !busy ? (
+          // A fresh planning screen: say what happens and start it with one tap.
+          <div className="flex flex-col gap-3 rounded-xl border-2 border-accent p-4">
+            <div>
+              <h2 className="text-lg font-semibold">{START[mode].title(weekText)}</h2>
+              <p className="text-sm text-muted">{START[mode].text}</p>
+            </div>
+            {photo ? (
+              <p className="text-sm">Photo added below. Add busy days or meals out in the note if you like, then tap Send.</p>
+            ) : (
+              <>
+                {mode === "start_week" && (
+                  <button type="button" onClick={() => fileRef.current?.click()} className="btn-primary">
+                    Add fridge or pantry photo
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => send(START[mode].go)}
+                  className={mode === "start_week" ? "btn-secondary" : "btn-primary"}
+                >
+                  {START[mode].button}
+                </button>
+              </>
+            )}
+            <Link href="/plan" onClick={() => setMode(null)} className="self-start text-sm text-muted">
+              Cancel
+            </Link>
+          </div>
+        ) : mode ? (
           <div className="flex items-start gap-2 rounded-xl border border-accent px-3 py-2">
             <span className="min-w-0 flex-1 text-sm">
               <strong>{MODE_LABEL[mode]}</strong>
@@ -248,8 +297,8 @@ export function LogChat({
               ✕
             </Link>
           </div>
-        )}
-        {messages.length === 0 && !busy && (
+        ) : null}
+        {!mode && messages.length === 0 && !busy && (
           <p className="text-muted">Type what you ate, lifted or weigh. Or send a photo of a receipt or a meal.</p>
         )}
         {messages.map((m) =>

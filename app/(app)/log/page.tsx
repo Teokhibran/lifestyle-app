@@ -9,6 +9,8 @@ import { requireSession } from "@/lib/server/session";
 
 export const metadata = { title: "Log" };
 
+const TITLES = { start_week: "Start week", wrap: "Wrap", blueprint: "Blueprint" } as const;
+
 export default async function LogPage({ searchParams }: PageProps<"/log">) {
   const { supabase, userId } = await requireSession();
   const { settings } = await getSettings(supabase);
@@ -27,12 +29,15 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
 
   const { data, error } = await supabase
     .from("messages")
-    .select("id, role, content, entry_ids, created_at, image_path")
+    .select("id, role, content, entry_ids, created_at, image_path, mode")
     .eq("user_id", userId)
     .eq("date", date)
     .order("created_at");
   if (error) throw new Error(error.message);
-  const rows = (data ?? []) as ChatMessage[];
+  // Planning gets its own screen: only that mode's messages (a Start week chat started today), not the food log.
+  const rows = ((data ?? []) as Array<ChatMessage & { mode: string }>).filter((m) =>
+    mode ? m.mode === mode || (mode === "start_week" && m.mode === "stock_check") : m.mode === "log" || !m.mode,
+  );
   const urls = await signedUrls(
     supabase,
     rows.map((m) => m.image_path).filter((p): p is string => !!p),
@@ -40,8 +45,8 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
   const initial = rows.map((m) => (m.image_path ? { ...m, image_url: urls[m.image_path] } : m));
 
   return (
-    <Screen title="Log">
-      <DateNav date={date} today={today} basePath="/log" />
+    <Screen title={mode ? TITLES[mode] : "Log"}>
+      {mode ? null : <DateNav date={date} today={today} basePath="/log" />}
       <LogChat
         key={`${date}-${mode ?? "log"}-${week}`}
         date={date}
