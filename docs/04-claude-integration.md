@@ -162,3 +162,38 @@ Images are sent as base64 in the Messages API `image` block; resize client-side 
 - Store `usage.input_tokens/output_tokens` on each message.
 - Settings shows this month's token totals and an estimated cost.
 - Cap context: today's entries, last 20 messages of the week, 60 saved foods, blueprint sections trimmed to 1,500 words total.
+
+---
+
+# v2 additions (recipes)
+
+**Budget rule (Teo, Nov 29):** everything stays on `ANTHROPIC_MODEL` (Haiku) under `CLAUDE_SPEND_CAP_USD` (3). New calls go through the same usage tracking and cap check as the Log. No web search tool. Fill my week, Ate it, grocery lists, swaps, XP and quests are code, not Claude. When the cap is reached: recipe imports still save what code could read (JSON-LD, manual) with `numbers_pending = true`; Claude steps say "Claude is paused until <1st of next month>".
+
+## New modes (in `runChat` or a small `runRecipe` helper next to it)
+`recipe_extract`, `recipe_nutrition`, `recipe_ideas`. Each sends only its own tool plus nothing else; effort `low`; `max_tokens` as in DECISIONS.
+
+## Recipe import pipeline (`lib/recipes/import.ts`)
+1. **Fetch** (code): page HTML (10 s timeout) → JSON-LD `Recipe` if present (`lib/recipes/jsonld.ts`) → else readable text via `@mozilla/readability` + `jsdom`, cut to 8k chars. YouTube: title, description, thumbnail, transcript (`youtube-transcript`), cut to 8k. TikTok/Instagram: oEmbed caption + thumbnail; no ingredient-looking lines → status `needs_media`. Video: ≤ 8 frames from the phone. Photo: as receipts.
+2. **Extract** (Haiku, only when step 1 didn't give structured data): tool `save_recipe_draft` → title, servings, ingredients (grams when stated, else qty_text + estimated grams with `approx`), steps with timers, tags.
+3. **Units and rules** (code): `lib/recipes/units.ts` (cups/tbsp/pieces → grams), `lib/recipes/rules.ts` (per-person flags and swaps from settings + blueprint rules).
+4. **Nutrition**: ingredients matched to saved foods use their numbers; the rest go to Haiku in one `recipe_nutrition` call (tool `ingredient_nutrition`: per 100 g for each name). Server sums per serving and cost per serving from the price list.
+5. Draft → preview → Save.
+
+## Tools
+### save_recipe_draft
+```json
+{ "title":"", "servings":4, "prep_min":10, "cook_min":30, "tags":["batch","high-protein"],
+  "ingredients":[{"name":"chicken breast","grams":800,"qty_text":"1.75 lb","approx":false}],
+  "steps":[{"n":1,"text":"Heat 1 tbsp oil in a large pan on medium-high.","timer_sec":null}],
+  "notes":"" }
+```
+### ingredient_nutrition
+`{ items: [{ name, per_100g: {kcal, protein_g, carbs_g, fat_g, fiber_g, sugar_g, sat_fat_g, sodium_mg, ...} }] }`. Nulls allowed; never 0 for unknown.
+### recipe_ideas (mode `recipe_ideas`)
+Input in the prompt: the request, the person's rules, gap to target, budget per serving, pantry/leftover names, the 30 most-used cookbook titles (to avoid repeats). Output: 3 `save_recipe_draft`-shaped drafts **with** per-serving estimates. Nothing is saved until the person keeps one.
+
+## Game hooks in replies
+Claude never awards XP. Tool results from the server add `game: { xp, quests: [{title, progress}] }`; the system prompt gets one line: "End with one short line of game progress from the tool results, if any (e.g. '+50 XP · protein quest 70%'). No hype words."
+
+## Start week (updated)
+`save_plan` keeps the training plan. Its `cooking` and `groceries` fields are no longer written by Claude for v2 weeks: after the stock check, the server updates pantry/leftovers from the marks, runs Fill my week (code) and links to the board.

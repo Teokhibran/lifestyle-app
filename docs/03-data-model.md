@@ -156,3 +156,84 @@ Seed from the current blueprint.md sections (07-migration).
 - `week_spend(week_start)`: sum of cost for the household's grocery rows + every member's `source = out` food rows in the week, converted to base currency.
 - `week_weight_avg(week_start)`: average of weight rows.
 - Both implemented in `lib/totals.ts` with unit tests; SQL views optional.
+
+---
+
+# v2 additions (game, cookbook, plan board)
+
+Same conventions: `id`, `created_at`, `updated_at` trigger, RLS with `is_allowed()`, and a `grant ... to authenticated` for every new table (see DECISIONS). Two kinds of ownership:
+- **Personal** (`user_id = auth.uid()`): game state, XP, quests, streaks, achievements, habits, plan slots, recipe ratings.
+- **Household** (`household_id = my_household_id()`, set by a trigger like `entries_set_household()`): recipes, imports, cook batches, leftovers, pantry items, grocery lists, bosses, shop items, purchases. Both members can read and write.
+Partner info for the game goes through a `security definer` function `household_players()` that returns only `(user_id, display_name, level, title, avatar, streaks, boss_damage)`, never food or weight.
+
+## settings (new columns)
+`display_name text`, `max_loss_kg_week numeric default 0.7`, `theme text default 'dark'` (dark / system), `show_game_to_partner boolean default true`, `game_sounds boolean default false`.
+
+## recipes (household)
+| column | type | notes |
+|---|---|---|
+| household_id | uuid | |
+| added_by | uuid | user |
+| title | text | |
+| photo_path / photo_url | text null | Storage bucket `recipes` (private) or external thumbnail URL |
+| source_type | text | link, youtube, tiktok, instagram, video, photo, claude, manual, log, seed |
+| source_url | text null | always kept |
+| servings | numeric | |
+| prep_min, cook_min | int null | |
+| tags | text[] | |
+| ingredients | jsonb | `[{name, grams, qty_text, est_price, currency, approx, food_id?}]` |
+| steps | jsonb | `[{n, text, timer_sec}]` |
+| per_serving | jsonb | row-schema nutrient keys + `cost`, `currency` |
+| numbers_pending | boolean | true when nutrition waits for Claude (cap reached) |
+| times_cooked | int default 0 | |
+| archived | boolean | |
+
+## recipe_ratings (personal)
+`recipe_id, user_id, rating 1-5, is_favourite, notes, my_version jsonb null` (the person's saved swaps, e.g. rice → sweet potato).
+
+## recipe_imports (household; job log)
+`input_type, input jsonb (url or storage paths), status (queued/fetching/extracting/adapting/done/failed/needs_media), step_text, recipe_draft jsonb, recipe_id, error, cost_usd`. The import screen polls it.
+
+## meal_plan_slots (personal)
+| column | type | notes |
+|---|---|---|
+| user_id | uuid | |
+| week_start, date | date | |
+| slot | text | breakfast, lunch, dinner, snack |
+| position | int default 0 | two items in one slot |
+| kind | text | recipe, free_food, eat_out, leftover, custom |
+| recipe_id | uuid null | |
+| servings | numeric default 1 | |
+| batch_id | uuid null | cook_batches |
+| label | text null | "Campus lunch", "Halal Guys 1/3" |
+| est | jsonb | kcal, protein_g, cost for non-recipe slots |
+| locked | boolean | kept on Reshuffle |
+| eaten_entry_id | uuid null | set by "Ate it" |
+
+## cook_batches (household)
+`week_start, recipe_id, cook_date, portions_planned, portions_made, cooked_by, cooked_at`.
+
+## leftovers (household)
+`recipe_id, label, portions_left, cooked_on date, batch_id`.
+
+## pantry_items (household)
+`name, state (full/some/low/gone), source (receipt/stock_check/grocery_tick/manual)`. Separate from the money-based `household_pantry()`; both stay.
+
+## grocery_lists (household)
+`week_start (unique per household), items jsonb [{name, amount_text, grams, est_price, store, checked, checked_by, from_users[], recipe_ids[]}], total, budget, locked_at`. New weeks use this; `plans.groceries` stays for old weeks.
+
+## Game tables
+| table | owner | columns |
+|---|---|---|
+| game_state | personal (1 row) | level, xp_total, xp_into_level, coins, title, avatar jsonb, stats jsonb `{str,end,nut,dis,chef,gold}`, stats_updated_at, last_closed_date |
+| game_config | personal (1 row) | xp_table jsonb, level_curve jsonb, titles jsonb |
+| xp_events | personal | at, date, kind, xp, coins, ref_table, ref_id, note. **Unique (user_id, kind, ref_id, date)**. |
+| streaks | personal | kind (log, protein, training, habit:<id>), current, best, shields, last_date |
+| quests | personal | date, key, title, target jsonb, progress, done_at, xp, coins |
+| achievements | global, read-only | key, title, description, hint, icon, xp, coins, rule jsonb |
+| user_achievements | personal | achievement_key, unlocked_at |
+| day_reports | personal | date, xp, quests_done, rings jsonb, line, seen_at |
+| habits / habit_logs | personal | name, icon, schedule jsonb, xp, stat_key, check_type, target_number / habit_id, date, value |
+| bosses | household | week_start (unique per household), name, damage jsonb `{training, protein, kcal, budget, data}`, by_user jsonb (counts per member), result (win/lose/null), settled_at, loot jsonb |
+| shop_items | household | title, icon, price_coins, added_by, active |
+| purchases | household | shop_item_id, user_id, at, coins |

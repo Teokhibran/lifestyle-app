@@ -61,3 +61,13 @@ Get a key at https://console.anthropic.com/settings/keys, then run `./scripts/se
 
 ## Reminders (push)
 Keys live in `.env.local` and Vercel: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`. `./scripts/setup-reminder-cron.sh` schedules the database jobs (pg_cron + pg_net): `/api/cron/reminders` every 15 minutes and `/api/cron/cleanup` (photos older than 90 days) daily at 09:00 UTC; the secret is kept in Supabase Vault. Re-run it if `CRON_SECRET` or the app URL changes. Each person turns notifications on in Settings → Reminders, from the Home Screen app.
+
+## iOS Shortcut "Save to Lifestyle" (v2, for importing recipes from any app)
+1. Shortcuts app → **+** → name it "Save to Lifestyle".
+2. Settings (i) → turn on **Show in Share Sheet**; accepted types: URLs and Text.
+3. Actions: **Get URLs from Input** → **URL Encode** → **Text**: `https://lifestyle-app-gules.vercel.app/api/import-share?url=` + the encoded URL → **Open URLs**.
+4. Test: TikTok / YouTube / Safari → Share → Save to Lifestyle → the import screen opens with the link.
+If it opens in Safari instead of the Home Screen app, that's an iOS limit; it still works once signed in there too.
+
+## Game job (v2)
+`./scripts/setup-reminder-cron.sh` also schedules `lifestyle-game` hourly → `/api/cron/game` (re-run the script after Phase 8 deploys).
