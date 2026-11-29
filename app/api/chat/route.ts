@@ -17,13 +17,14 @@ const body = z
   .object({
     text: z.string().trim().max(4000).default(""),
     imagePath: z.string().max(300).nullable().optional(),
+    imagePaths: z.array(z.string().max(300)).max(6).optional(), // several photos in one message
     date: z.string().refine(isIsoDate, "Bad date"),
     mode: z.enum(["log", "stock_check", "start_week", "wrap", "blueprint"]).default("log"),
     weekStart: z.string().refine(isIsoDate, "Bad week").nullable().optional(),
     // Set by the phone; a resend with the same id returns the first reply (offline queue, double taps).
     clientId: z.string().uuid().nullable().optional(),
   })
-  .refine((b) => b.text || b.imagePath, "Type something or add a photo");
+  .refine((b) => b.text || b.imagePath || b.imagePaths?.length, "Type something or add a photo");
 
 const MEDIA = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" } as const;
 
@@ -36,7 +37,8 @@ export const POST = handle(async (req: Request) => {
   // stock_check is the first step of Start week.
   const mode = parsed.data.mode === "stock_check" ? "start_week" : parsed.data.mode;
   const modeWeek = parsed.data.weekStart ? weekStart(parsed.data.weekStart) : undefined;
-  const imagePath = parsed.data.imagePath || null;
+  const imagePaths = [...new Set([parsed.data.imagePath, ...(parsed.data.imagePaths ?? [])].filter((p): p is string => !!p))].slice(0, 6);
+  const imagePath = imagePaths[0] ?? null;
   const clientId = parsed.data.clientId || null;
 
   if (clientId) {
@@ -62,14 +64,13 @@ export const POST = handle(async (req: Request) => {
   }
 
   // Photos live in the user's own folder (Storage RLS also enforces this).
-  let image: { data: string; mediaType: (typeof MEDIA)[keyof typeof MEDIA] } | null = null;
-  if (imagePath) {
-    const ext = imagePath.split(".").pop()?.toLowerCase() as keyof typeof MEDIA | undefined;
-    if (!imagePath.startsWith(`${userId}/`) || imagePath.includes("..") || !ext || !MEDIA[ext])
-      throw new HttpError(400, "Bad image path");
-    const { data: blob, error } = await supabase.storage.from("receipts").download(imagePath);
+  const images: Array<{ data: string; mediaType: (typeof MEDIA)[keyof typeof MEDIA] }> = [];
+  for (const path of imagePaths) {
+    const ext = path.split(".").pop()?.toLowerCase() as keyof typeof MEDIA | undefined;
+    if (!path.startsWith(`${userId}/`) || path.includes("..") || !ext || !MEDIA[ext]) throw new HttpError(400, "Bad image path");
+    const { data: blob, error } = await supabase.storage.from("receipts").download(path);
     if (error || !blob) throw new HttpError(404, "Photo not found. Try adding it again.");
-    image = { data: Buffer.from(await blob.arrayBuffer()).toString("base64"), mediaType: MEDIA[ext] };
+    images.push({ data: Buffer.from(await blob.arrayBuffer()).toString("base64"), mediaType: MEDIA[ext] });
   }
 
   const since = new Date(Date.now() - 3600_000).toISOString();
@@ -96,7 +97,7 @@ export const POST = handle(async (req: Request) => {
   const week_start = weekStart(date);
   const { data: userMsg, error: uErr } = await supabase
     .from("messages")
-    .insert({ user_id: userId, week_start, date, role: "user", content: text, image_path: imagePath, mode, client_id: clientId })
+    .insert({ user_id: userId, week_start, date, role: "user", content: text, image_path: imagePath, image_paths: imagePaths.length ? imagePaths : null, mode, client_id: clientId })
     .select("*")
     .single();
   // Two sends of the same message at once: the second one waits for the first.
@@ -105,7 +106,7 @@ export const POST = handle(async (req: Request) => {
 
   let result;
   try {
-    result = await runChat({ db: supabase, userId, text, date, messageId: userMsg.id, image, mode, modeWeek });
+    result = await runChat({ db: supabase, userId, text, date, messageId: userMsg.id, images, mode, modeWeek });
   } catch (e) {
     console.error("chat failed", e);
     const msg = claudeErrorMessage(e, "Something went wrong talking to Claude. Try again.");
@@ -141,7 +142,7 @@ export const POST = handle(async (req: Request) => {
   const game = await afterWrite(userId, { entryIds: result.entryIds, workoutId: result.workoutId });
 
   return Response.json({
-    userMessage: { ...userMsg, image_url: await signedUrl(supabase, imagePath) },
+    userMessage: { ...userMsg, image_url: await signedUrl(supabase, imagePath), image_urls: await Promise.all(imagePaths.map((p) => signedUrl(supabase, p))) },
     message: reply,
     pending: result.pending,
     saved: result.saved,

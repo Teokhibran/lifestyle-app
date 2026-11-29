@@ -17,6 +17,8 @@ export type ChatMessage = {
   created_at?: string;
   image_path?: string | null;
   image_url?: string | null; // signed link (1 hour) or a local preview
+  image_urls?: Array<string | null>; // several photos in one message
+  image_paths?: string[] | null;
   failed?: boolean;
   queued?: boolean; // waiting on the phone for a connection
   game?: GameLine | null; // XP this message earned (shown live, not stored)
@@ -51,7 +53,17 @@ const START: Record<PlanMode, { title: (week: string | null) => string; text: st
   },
 };
 const SAVED_LINK: Record<string, string> = { plan: "Plan saved", wrap: "Wrap saved", proposal: "Proposal ready to review" };
-type Retry = { text: string; imagePath: string | null; preview: string | null };
+type Retry = { text: string; imagePaths: string[]; previews: string[] };
+const MAX_PHOTOS = 6;
+const blobsOf = (q: Queued): Blob[] => (q.images?.length ? q.images : q.image ? [q.image] : []);
+const pathsOf = (q: Queued): string[] => (q.imagePaths?.length ? [...q.imagePaths] : q.imagePath ? [q.imagePath] : []);
+const bubble = (q: Queued): ChatMessage => ({
+  id: q.id,
+  role: "user",
+  content: q.text,
+  image_urls: blobsOf(q).map((b) => URL.createObjectURL(b)),
+  queued: true,
+});
 
 // The Log conversation for one day, with the composer pinned above the tab bar.
 export function LogChat({
@@ -75,9 +87,9 @@ export function LogChat({
   const [fight, setFight] = useState(false);
   // A photo picked from the + sheet (camera / receipt) arrives attached, ready to send.
   const [text, setText] = useState(() => peekPendingPhoto()?.note || prefill || "");
-  const [photo, setPhoto] = useState<Photo | null>(() => {
+  const [photos, setPhotos] = useState<Photo[]>(() => {
     const p = peekPendingPhoto();
-    return p ? { file: p.file, preview: URL.createObjectURL(p.file) } : null;
+    return p ? p.files.slice(0, MAX_PHOTOS).map((file) => ({ file, preview: URL.createObjectURL(file) })) : [];
   });
   useEffect(() => clearPendingPhoto(), []);
   const [busy, setBusy] = useState<null | "upload" | "claude">(null);
@@ -100,12 +112,17 @@ export function LogChat({
   }, [text]);
 
   function pick(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
+    const files = [...(e.target.files ?? [])];
     e.target.value = ""; // allow picking the same photo again
-    if (!file) return;
-    if (!file.type.startsWith("image/")) return setError("That isn't a photo.");
+    if (!files.length) return;
+    const imgs = files.filter((f) => f.type.startsWith("image/"));
+    if (!imgs.length) return setError("That isn't a photo.");
     setError(null);
-    setPhoto({ file, preview: URL.createObjectURL(file) });
+    setPhotos((cur) => {
+      const next = [...cur, ...imgs.map((file) => ({ file, preview: URL.createObjectURL(file) }))];
+      if (next.length > MAX_PHOTOS) setError(`Up to ${MAX_PHOTOS} photos per message; the first ${MAX_PHOTOS} are kept.`);
+      return next.slice(0, MAX_PHOTOS);
+    });
   }
 
   // Every message goes through the outbox: sent right away when online, kept on the phone when not,
@@ -116,21 +133,14 @@ export function LogChat({
   const later = useRef<number | null>(null);
   const [online, setOnline] = useState(true);
 
-  const bubble = (q: Queued): ChatMessage => ({
-    id: q.id,
-    role: "user",
-    content: q.text,
-    image_url: q.image ? URL.createObjectURL(q.image) : null,
-    queued: true,
-  });
 
   function showAnswer(q: Queued, j: { userMessage: ChatMessage; message: ChatMessage; saved?: string | null; game?: GameLine | null }) {
     if (q.date !== dateRef.current) return; // shows up when that day is opened
     setMessages((m) => {
       if (m.some((x) => x.id === j.message.id)) return m.filter((x) => x.id !== q.id);
-      const preview = m.find((x) => x.id === q.id)?.image_url ?? null;
+      const local = m.find((x) => x.id === q.id)?.image_urls;
       const rest = m.filter((x) => x.id !== q.id);
-      return [...rest, { ...j.userMessage, image_url: preview ?? j.userMessage.image_url }, { ...j.message, game: j.game ?? null }];
+      return [...rest, { ...j.userMessage, image_urls: local?.length ? local : j.userMessage.image_urls }, { ...j.message, game: j.game ?? null }];
     });
     // A plan, wrap or proposal ends the planning mode; a question keeps it going.
     if (q.mode !== "log" && j.saved && modeRef.current) {
@@ -140,41 +150,42 @@ export function LogChat({
     }
   }
 
-  function showFailed(q: Queued, message: string, imagePath: string | null) {
+  function showFailed(q: Queued, message: string, imagePaths: string[]) {
     if (q.date !== dateRef.current) return;
     setMessages((m) => m.map((x) => (x.id === q.id ? { ...x, queued: false, failed: true } : x)));
-    const preview = q.image ? URL.createObjectURL(q.image) : null;
-    setRetry({ text: q.text, imagePath, preview });
+    setRetry({ text: q.text, imagePaths, previews: blobsOf(q).map((b) => URL.createObjectURL(b)) });
     setError(message);
   }
 
   /** Try to deliver one waiting message. "offline": stop for now; "busy": the server is still on it. */
   async function deliver(q: Queued): Promise<"offline" | "busy" | "done"> {
-    let imagePath = q.imagePath;
-    if (q.image && !imagePath) {
+    // Upload the photos not uploaded yet (one at a time; each path is saved so a resend skips it).
+    const blobs = blobsOf(q);
+    const imagePaths = pathsOf(q);
+    for (let i = imagePaths.length; i < blobs.length; i++) {
       const form = new FormData();
-      form.append("file", new File([q.image], "photo.jpg", { type: "image/jpeg" }));
+      form.append("file", new File([blobs[i]], "photo.jpg", { type: "image/jpeg" }));
       const up = await tryFetch("/api/upload", { method: "POST", body: form });
       if (up === "offline") return "offline";
       const uj = await up.json().catch(() => null);
       if (!up.ok || !uj?.path) {
         await dequeue(q.id);
-        showFailed(q, uj?.error ?? "Couldn't upload the photo.", null);
+        showFailed(q, uj?.error ?? "Couldn't upload the photo.", []);
         return "done";
       }
-      imagePath = uj.path as string;
-      await update(q.id, { imagePath });
+      imagePaths.push(uj.path as string);
+      await update(q.id, { imagePaths: [...imagePaths], images: blobs, image: null, imagePath: null });
     }
     const res = await tryFetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: q.text, imagePath, date: q.date, mode: q.mode, weekStart: q.weekStart, clientId: q.id }),
+      body: JSON.stringify({ text: q.text, imagePaths, date: q.date, mode: q.mode, weekStart: q.weekStart, clientId: q.id }),
     });
     if (res === "offline") return "offline";
     if (res.status === 409) return "busy";
     const j = await res.json().catch(() => null);
     await dequeue(q.id);
-    if (!res.ok || !j?.message) showFailed(q, j?.error ?? "Couldn't send.", imagePath);
+    if (!res.ok || !j?.message) showFailed(q, j?.error ?? "Couldn't send.", imagePaths);
     else showAnswer(q, j);
     return "done";
   }
@@ -230,8 +241,8 @@ export function LogChat({
 
   async function send(body: string, again?: Retry) {
     const t = body.trim();
-    const pic = again ? null : photo;
-    if ((!t && !pic && !again?.imagePath) || busy) return;
+    const pics = again ? [] : photos;
+    if ((!t && !pics.length && !again?.imagePaths.length) || busy) return;
     setError(null);
     setRetry(null);
 
@@ -242,21 +253,23 @@ export function LogChat({
       mode: mode ?? "log",
       weekStart: mode ? week : null,
       image: null,
-      imagePath: again?.imagePath ?? null,
+      imagePath: null,
+      images: [],
+      imagePaths: again?.imagePaths ?? [],
       createdAt: Date.now(),
     };
-    if (pic) {
+    for (const pic of pics) {
       const small = await resizeImage(pic.file).catch(() => null);
-      if (!small) return setError("Couldn't read that photo. Try another one.");
-      q.image = small;
+      if (!small) return setError("Couldn't read one of the photos. Try another one.");
+      q.images!.push(small);
     }
-    const preview = again?.preview ?? pic?.preview ?? null;
-    setMessages((m) => [...m, { id: q.id, role: "user", content: t, image_url: preview }]);
+    const previews = again?.previews ?? pics.map((p) => p.preview);
+    setMessages((m) => [...m, { id: q.id, role: "user", content: t, image_urls: previews }]);
     setText("");
-    setPhoto(null);
+    setPhotos([]);
     await enqueue(q);
 
-    setBusy(pic ? "upload" : "claude");
+    setBusy(pics.length ? "upload" : "claude");
     const r = await deliver(q);
     setBusy(null);
     if (r === "offline") {
@@ -277,7 +290,7 @@ export function LogChat({
               <h2 className="text-lg font-semibold">{START[mode].title(weekText)}</h2>
               <p className="text-sm text-muted">{START[mode].text}</p>
             </div>
-            {photo ? (
+            {photos.length ? (
               <p className="text-sm">Photo added below. Add busy days or meals out in the note if you like, then tap Send.</p>
             ) : (
               <>
@@ -317,13 +330,19 @@ export function LogChat({
         {messages.map((m) =>
           m.role === "user" ? (
             <div key={m.id} className={`flex flex-col items-end gap-1 ${m.failed || m.queued ? "opacity-60" : ""}`}>
-              {(m.image_url || m.image_path) &&
-                (m.image_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- signed, short-lived private link
-                  <img src={m.image_url} alt="Photo you sent" className="max-h-56 max-w-[70%] rounded-2xl object-cover" />
-                ) : (
-                  <span className="rounded-2xl bg-surface px-3 py-2 text-sm text-muted">Photo (photos are kept 90 days)</span>
-                ))}
+              {(() => {
+                const urls = (m.image_urls?.length ? m.image_urls : m.image_url ? [m.image_url] : []).filter((u): u is string => !!u);
+                if (urls.length)
+                  return (
+                    <div className={`flex max-w-[85%] flex-wrap justify-end gap-1.5 ${urls.length > 1 ? "" : ""}`}>
+                      {urls.map((u, k) => (
+                        // eslint-disable-next-line @next/next/no-img-element -- signed, short-lived private link or local preview
+                        <img key={k} src={u} alt={`Photo ${k + 1} you sent`} className={`rounded-2xl object-cover ${urls.length > 1 ? "h-28 w-24" : "max-h-56 max-w-full"}`} />
+                      ))}
+                    </div>
+                  );
+                return m.image_path ? <span className="rounded-2xl bg-surface px-3 py-2 text-sm text-muted">Photo (photos are kept 90 days)</span> : null;
+              })()}
               {m.content && (
                 <p className="max-w-[85%] whitespace-pre-wrap rounded-[20px] rounded-br-md bg-accent px-4 py-2.5 text-[var(--accent-fg)]">
                   {m.content}
@@ -354,7 +373,7 @@ export function LogChat({
         {busy && (
           <div className="flex items-center gap-2 self-start rounded-2xl bg-surface px-4 py-3" aria-label="Working">
             {busy === "upload" ? (
-              <span className="text-sm text-muted">Uploading photo…</span>
+              <span className="text-sm text-muted">Uploading photos…</span>
             ) : (
               [0, 150, 300].map((d) => (
                 <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-muted" style={{ animationDelay: `${d}ms` }} />
@@ -396,23 +415,36 @@ export function LogChat({
               <strong>Offline.</strong> <span className="text-muted">Messages wait on this phone and send by themselves when you&apos;re back online.</span>
             </p>
           )}
-          {photo && (
-            <div className="flex items-center gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element -- local preview */}
-              <img src={photo.preview} alt="Photo to send" className="h-14 w-14 rounded-lg object-cover" />
-              <span className="flex-1 text-sm text-muted">Add a note (optional), e.g. &quot;for next week&quot;</span>
-              <button
-                type="button"
-                onClick={() => setPhoto(null)}
-                className="min-h-11 min-w-11 text-muted"
-                aria-label="Remove photo"
-              >
-                ✕
-              </button>
+          {photos.length > 0 && (
+            <div className="flex flex-col gap-1.5">
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {photos.map((p, k) => (
+                  <div key={p.preview} className="relative shrink-0">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- local preview */}
+                    <img src={p.preview} alt={k ? `Photo ${k + 1} to send` : "Photo to send"} className="h-16 w-14 rounded-lg object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setPhotos((ps) => ps.filter((x) => x.preview !== p.preview))}
+                      className="absolute -top-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-foreground text-xs text-background"
+                      aria-label={`Remove photo ${k + 1}`}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+                {photos.length < MAX_PHOTOS && (
+                  <button type="button" onClick={() => fileRef.current?.click()} className="flex h-16 w-14 shrink-0 items-center justify-center rounded-lg border-2 border-dashed border-line text-xl text-muted" aria-label="Add another photo">
+                    +
+                  </button>
+                )}
+              </div>
+              <span className="text-sm text-muted">
+                {photos.length > 1 ? `${photos.length} photos, sent as one message. ` : ""}Add a note (optional), e.g. &quot;yesterday&quot;
+              </span>
             </div>
           )}
           <div className="flex items-end gap-2">
-            <input ref={fileRef} type="file" accept="image/*" onChange={pick} className="hidden" aria-hidden tabIndex={-1} />
+            <input ref={fileRef} type="file" accept="image/*" multiple onChange={pick} className="hidden" aria-hidden tabIndex={-1} />
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
@@ -436,11 +468,11 @@ export function LogChat({
                 }
               }}
               rows={1}
-              placeholder={photo ? "Note…" : mode ? "Type here, or say go" : "2 eggs, toast, banana…"}
+              placeholder={photos.length ? "Note…" : mode ? "Type here, or say go" : "2 eggs, toast, banana…"}
               aria-label="Message"
               className="field min-w-0 flex-1 resize-none py-3 leading-6"
             />
-            <button type="submit" disabled={!!busy || (!text.trim() && !photo)} className="btn-primary min-w-16">
+            <button type="submit" disabled={!!busy || (!text.trim() && !photos.length)} className="btn-primary min-w-16">
               Send
             </button>
           </div>

@@ -29,7 +29,7 @@ export function QuickSheet({ open, onClose, today }: { open: boolean; onClose: (
     { label: "Log food", sub: "Type what you ate", Icon: Utensils, color: "text-kcal-ink", href: "/log" },
     { label: "Photo", sub: "Meal or label", Icon: Camera, color: "text-kcal-ink", photo: "camera" },
     { label: "Weigh-in", sub: "kg, no Claude", Icon: Scale, color: "text-water-ink", href: "/today?add=weight" },
-    { label: "Workout screenshot", sub: "Hevy or any app", Icon: ImageUp, color: "text-train-ink", photo: "workout" },
+    { label: "Workout screenshot", sub: "One or more, any app", Icon: ImageUp, color: "text-train-ink", photo: "workout" },
     { label: "Set logger", sub: "Log sets as you go", Icon: Dumbbell, color: "text-train-ink", href: `/train/${today}` },
     { label: "Receipt", sub: "Groceries or eating out", Icon: Receipt, color: "text-gold-ink", photo: "receipt" },
     { label: "Import recipe", sub: "Link, video or photo", Icon: BookOpen, color: "text-protein-ink", href: "/cookbook/import" },
@@ -46,10 +46,10 @@ export function QuickSheet({ open, onClose, today }: { open: boolean; onClose: (
         aria-hidden
         tabIndex={-1}
         onChange={(e) => {
-          const file = e.target.files?.[0];
+          const files = [...(e.target.files ?? [])].slice(0, 6);
           e.target.value = "";
-          if (!file) return;
-          setPendingPhoto({ file, note: kind.current === "receipt" ? "Receipt" : kind.current === "workout" ? "Workout screenshot" : "" });
+          if (!files.length) return;
+          setPendingPhoto({ files, note: kind.current === "receipt" ? "Receipt" : kind.current === "workout" ? "Workout screenshot" : "" });
           onClose();
           router.push("/log");
         }}
@@ -106,8 +106,13 @@ export function QuickSheet({ open, onClose, today }: { open: boolean; onClose: (
                           className={cls}
                           onClick={() => {
                             kind.current = it.photo;
-                            if (it.photo === "camera") fileRef.current?.setAttribute("capture", "environment");
-                            else fileRef.current?.removeAttribute("capture");
+                            if (it.photo === "camera") {
+                              fileRef.current?.setAttribute("capture", "environment");
+                              fileRef.current?.removeAttribute("multiple");
+                            } else {
+                              fileRef.current?.removeAttribute("capture");
+                              fileRef.current?.setAttribute("multiple", "");
+                            }
                             fileRef.current?.click();
                           }}
                         >

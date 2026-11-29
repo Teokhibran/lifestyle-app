@@ -1,6 +1,6 @@
-// A photo picked from the + sheet (camera or receipt), handed to the Log on the next screen.
+// Photos picked from the + sheet (camera, receipt, workout screenshots), handed to the Log on the next screen.
 // Lives in memory only: client-side navigation keeps it, a reload drops it (the user just picks again).
-export type PendingPhoto = { file: File; note: string };
+export type PendingPhoto = { files: File[]; note: string };
 
 let pending: PendingPhoto | null = null;
 

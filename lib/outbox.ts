@@ -7,8 +7,10 @@ export type Queued = {
   date: string;
   mode: string;
   weekStart: string | null;
-  image: Blob | null; // already resized
-  imagePath: string | null; // set once the photo is uploaded
+  image: Blob | null; // one photo (older queued messages)
+  imagePath: string | null;
+  images?: Blob[]; // already resized
+  imagePaths?: string[]; // filled in as each photo is uploaded
   createdAt: number;
 };
 

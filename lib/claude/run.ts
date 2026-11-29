@@ -35,12 +35,13 @@ export async function runChat(opts: {
   date: string;
   messageId: string | null;
   /** a photo already downloaded from Storage */
-  image?: { data: string; mediaType: "image/jpeg" | "image/png" | "image/webp" } | null;
+  images?: Array<{ data: string; mediaType: "image/jpeg" | "image/png" | "image/webp" }>;
   mode?: ChatMode;
   /** the week a planning mode is about (Sunday) */
   modeWeek?: string;
 }): Promise<ChatResult> {
-  const { db, userId, text, date, messageId, image } = opts;
+  const { db, userId, text, date, messageId } = opts;
+  const images = opts.images ?? [];
   const mode = opts.mode ?? "log";
   const ctx = await loadContext(db, userId, date, messageId);
   const base = buildSystem(ctx);
@@ -51,11 +52,11 @@ export async function runChat(opts: {
 
   // Earlier messages this week as plain text, oldest first, starting with the user.
   const history = ctx.history.slice(ctx.history.findIndex((m) => m.role === "user"));
-  // A photo goes before its text, as the API recommends.
-  const current: Msg["content"] = image
+  // Photos go before the text, as the API recommends. Several photos = one message (e.g. a long workout).
+  const current: Msg["content"] = images.length
     ? [
-        { type: "image", source: { type: "base64", media_type: image.mediaType, data: image.data } },
-        { type: "text", text: text || "(photo, no text)" },
+        ...images.map((image) => ({ type: "image" as const, source: { type: "base64" as const, media_type: image.mediaType, data: image.data } })),
+        { type: "text", text: (text || "(photo, no text)") + (images.length > 1 ? `\n(${images.length} photos of the same thing, in order: read them together and log it once.)` : "") },
       ]
     : text;
   const messages: Msg[] = [

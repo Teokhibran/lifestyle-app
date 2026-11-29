@@ -86,7 +86,7 @@ export function BottomTabs({ today }: { today: string }) {
           const file = e.target.files?.[0];
           e.target.value = "";
           if (!file) return;
-          setPendingPhoto({ file, note: "" });
+          setPendingPhoto({ files: [file], note: "" });
           router.push("/log");
         }}
       />

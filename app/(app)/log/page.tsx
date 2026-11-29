@@ -29,7 +29,7 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
 
   const { data, error } = await supabase
     .from("messages")
-    .select("id, role, content, entry_ids, created_at, image_path, mode")
+    .select("id, role, content, entry_ids, created_at, image_path, image_paths, mode")
     .eq("user_id", userId)
     .eq("date", date)
     .order("created_at");
@@ -40,9 +40,11 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
   );
   const urls = await signedUrls(
     supabase,
-    rows.map((m) => m.image_path).filter((p): p is string => !!p),
+    rows.flatMap((m) => (m.image_paths?.length ? m.image_paths : m.image_path ? [m.image_path] : [])),
   );
-  const initial = rows.map((m) => (m.image_path ? { ...m, image_url: urls[m.image_path] } : m));
+  const initial = rows.map((m) =>
+    m.image_path ? { ...m, image_url: urls[m.image_path], image_urls: (m.image_paths?.length ? m.image_paths : [m.image_path]).map((p) => urls[p] ?? null) } : m,
+  );
 
   return (
     <Screen title={mode ? TITLES[mode] : "Log"}>
