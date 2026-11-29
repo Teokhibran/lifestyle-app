@@ -65,3 +65,10 @@ lib/
 supabase/migrations/
 docs/
 ```
+
+## v2 additions
+- New packages: `framer-motion`, `canvas-confetti`, `lucide-react`, `@mozilla/readability`, `jsdom`, `youtube-transcript`. Charts stay on the existing `LineChart`/`Sparkline` components. Fonts via `next/font/google` (Space Grotesk, Inter).
+- Storage bucket `recipes` (private, household folder, signed URLs; external thumbnails can stay as URLs). Video frames are made on the phone (HTML `<video>` + `<canvas>`), never uploaded as video.
+- Jobs: no new Vercel cron (Hobby allows one a day). `/api/cron/game` is called hourly by pg_cron through the existing `scripts/setup-reminder-cron.sh` (same Vault secret).
+- Claude: still Haiku under the $3 household cap; no web search. New calls only for recipe extraction, ingredient nutrition and recipe ideas. Planner, grocery list, swaps and the whole game are code.
+- Game logic in `lib/game/` runs server-side next to the data writes, with an idempotency key per event.

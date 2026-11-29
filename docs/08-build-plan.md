@@ -57,3 +57,61 @@ Checks:
 
 ## Definition of done for the whole v1
 He can delete the Claude project's weekly chats and run a full week (Sat start week → daily logs → Sat wrap) only from the phone app, with the same quality of estimates and replies as today.
+
+---
+
+# v2 build plan (from Nov 29)
+v1 is done (Phases 0-6 above). v2 adds the game, the cookbook and the plan board on top, for both people. Read `00-whats-new-v2.md`, `10-gamification.md`, `11-recipes-and-planning.md`, the v2 sections at the end of 03/04/05, `06-ui.md` and `mockup/` first. One phase per session; each ends with a deploy and a test on the iPhone (both accounts where it matters).
+
+## Phase 7: new look and navigation
+Build: dark palette and fonts (Space Grotesk + Inter via `next/font`) from 06; new bottom bar Home · Plan · (+) · Cookbook · Train with the quick sheet; a Home screen with the rings and "Next up" (real data, game parts as placeholders); restyle Log, Today, Train, Plan, Settings; Settings → Look (dark / follow iPhone); theme colour, manifest and icons updated. No schema change except the new `settings` columns.
+Checks:
+- [ ] Home Screen app opens dark, status bar strip matches, nothing cut off at the bottom (DECISIONS iPhone notes).
+- [ ] Every v1 screen and old URL still works (Log modes, Today calendar, Progress, Settings pages, push links).
+- [ ] Looks like the mockup on an iPhone.
+
+## Phase 8: game core
+Build: game tables and `household_players()`; `lib/game/*` with tests; awards wired into entries, weight, receipts, workouts (idempotent; outbox resends safe); Home hero card, XP bar, streaks, quests, chest, XP pop, level-up; Day report; `/api/cron/game` + hourly job in `scripts/setup-reminder-cron.sh`; Profile (avatar, stats hex, achievements, heatmap, link to Progress); Settings → Game; reply line with game progress; 20:30 reminder mentions the protein quest.
+Checks:
+- [ ] Logging a meal shows +10 XP; resending the same message (outbox) doesn't double-award.
+- [ ] Protein target completes the quest; 3 quests open the chest.
+- [ ] Next morning shows yesterday's Day report (both accounts, each their own).
+- [ ] A rest day doesn't break the training streak; a day under the floor gets no calorie XP.
+- [ ] Partner chip shows level only; no food or weight is reachable through game APIs (check with the other account).
+
+## Phase 9: training, game-ified
+Build: Train session → Start → set logger (prefilled targets, per-side weights, rest timer) saving through `/api/workouts`; PR detection + gold flash; lift levels; STR stat; workout XP.
+Checks:
+- [ ] A full Push session logged in the set logger shows next targets like the Log does (bench → 99).
+- [ ] A PR gives XP and shows on Current numbers / Progress.
+
+## Phase 10: cookbook
+Build: recipe tables, bucket `recipes`, import pipeline (JSON-LD, readable text, YouTube transcript, TikTok/Instagram oEmbed, photos, video frames), units and rules tables, nutrition from saved foods + one Haiku call, preview + save, Cookbook grid, recipe page (per-person swaps, servings scaling), Ideas (Haiku), Cooking mode, cooked → leftovers, `scripts/seed-recipes.py` for Teo's rotation, `/api/import-share` + Shortcut help, `numbers_pending` at the cap.
+Checks:
+- [ ] A recipe site with JSON-LD imports with no Claude call for the structure (Usage shows only the small nutrition call or none).
+- [ ] A YouTube link imports from the transcript; guessed amounts marked approx.
+- [ ] A TikTok link with a full caption imports; one without asks for a screen recording, and that works.
+- [ ] A recipe with rice shows Teo's swap but not his wife's (unless her rules say so).
+- [ ] Share → Shortcut → import screen opens with the link.
+- [ ] Month's Claude spend still under $3 after 10 imports.
+
+## Phase 11: plan board
+Build: `meal_plan_slots`, `cook_batches`, `leftovers`, `pantry_items`, `grocery_lists`; board UI (day strip, slots, picker sorted by fit, batches across both boards, free food and eat-out cards, locks); `lib/plan/fill.ts` (code) + Reshuffle; Suggest (code) + New idea (Haiku); household grocery list with ticks → pantry and Cheaper swaps; Ate it / Ate it, but…; Start week saves into the board; Next up and Leftovers on Home; cook-day reminder lists the batch recipes from the board.
+Checks:
+- [ ] Fill my week on an empty board: every day in kcal range and protein within 15 g, leftovers used first, no Claude call.
+- [ ] Locked slots survive Reshuffle.
+- [ ] Both boards feed one grocery list; total vs $100 updates as cards move.
+- [ ] Ate it logs the row for the person who tapped, fills the ring, takes a leftover portion.
+
+## Phase 12: boss, shop, habits, wrap
+Build: household boss (damage from both people, names, settle at wrap or Sunday's job, loot); Wrap boss-fight screen before the 6-line summary; shop (household items, personal coins, shared history); habits as quests and streaks; achievements full starter set incl. Team Kill.
+Checks:
+- [ ] A sample week with both people's data drains the boss by the right amounts; second person's Wrap shows the settled result.
+- [ ] Buying a reward subtracts the buyer's coins only.
+- [ ] A custom habit appears as a quest and keeps a streak.
+
+## Later (v2 polish)
+Sound pack, avatar gear art, Barcelona switch (EUR, kg, Europe/Madrid, cron hour), weekly couple challenge picker for the boss.
+
+## Definition of done (v2)
+A full week runs from the phone for both: Saturday wrap (boss result) and plan (board + household grocery list), shopping from the list, Sunday cooking mode, daily Ate it and Log messages, gym in the set logger, and Claude spend still under $3 a month.

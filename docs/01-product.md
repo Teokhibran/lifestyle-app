@@ -63,3 +63,9 @@ Shows settings, program and blueprint sections with the last 4 weeks of data as 
 
 ## Tone and reply rules (apply everywhere Claude speaks)
 Short, plain words, phone-sized. No fancy phrasing. Table, then totals, then at most one line of advice. Guess portions and mark with "~" rather than asking. Be honest when protein, budget or training is off track.
+
+---
+
+# v2 (Nov 29): game, cookbook, plan board
+The app should feel like a game, not a log book. For both people: each has a level, XP, stats, streaks, daily quests and badges; the weekly boss and the reward shop are shared by the household. A household cookbook fills from links, YouTube/TikTok/Instagram videos, photos and ideas, adapted to each person's rules. Each person plans their week on a board by picking recipes (or "Fill my week", which is code); one household grocery list comes out of both boards. "Ate it" logs a planned meal in one tap. Claude stays on Haiku under the $3 cap; everything that can be code is code.
+Details: `10-gamification.md`, `11-recipes-and-planning.md`, `06-ui.md`, `mockup/`. Build order: v2 part of `08-build-plan.md`.

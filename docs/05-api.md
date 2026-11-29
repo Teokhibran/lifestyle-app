@@ -38,3 +38,36 @@ All routes require a session cookie (Supabase). Return JSON. Errors: `{ error: s
 - `weekSpend` includes grocery rows and `source = out` food, converts currencies.
 - `progression`: top-of-range → add step; two misses → hold; third → drop 10%.
 - `csv` round-trip equals input.
+
+---
+
+# v2 additions
+All behind the existing session + allow-list checks. Household routes resolve `my_household_id()` on the server.
+
+| Method, path | Body | Returns | Notes |
+|---|---|---|---|
+| POST `/api/recipes/import` | `{ url? , imagePaths?: string[], text? }` | `{ importId }` | Starts the job; frames are uploaded first via `/api/upload` (new folder `recipes/`). |
+| GET `/api/recipes/import/:id` | | `{ status, stepText, draft?, error? }` | Poll every 1.5 s. |
+| GET `/api/recipes?q=&tags=&sort=fits|rating|recent&date=` · POST · PATCH `/:id` · DELETE `/:id` | | | Household cookbook. `sort=fits` needs `date` (uses that person's gap). |
+| PUT `/api/recipes/:id/rating` | `{ rating?, is_favourite?, my_version? }` | | Personal. |
+| POST `/api/recipes/ideas` | `{ text, date? }` | `{ drafts[] }` | Haiku. |
+| POST `/api/recipes/:id/cooked` | `{ portions_made, batch_id? }` | `{ leftovers, game }` | |
+| GET `/api/board/:weekStart` | | `{ slots, batches, dayTotals, grocery, budget }` | Personal board + household grocery. |
+| POST `/api/board/slots` · PATCH/DELETE `/api/board/slots/:id` | slot fields | `{ slot, dayTotals, grocery }` | |
+| POST `/api/board/:weekStart/fill` | `{ reshuffleSeed? }` | `{ slots, batches, dayTotals, grocery }` | Code only. |
+| GET `/api/board/slots/:id/suggest` | | `{ options[] }` | Code ranking. |
+| POST `/api/board/slots/:id/eaten` | `{ servings?, adjustText? }` | `{ entry, totals, game }` | No Claude unless `adjustText` (then it forwards to `/api/chat`). |
+| POST `/api/board/:weekStart/lock` | | `{ grocery, game }` | |
+| GET/PATCH `/api/grocery/:weekStart` | items | | Household. Ticks → pantry. |
+| POST `/api/grocery/:weekStart/swaps` | | `{ swaps[] }` | Code. |
+| GET/PATCH `/api/pantry` · GET/PATCH `/api/leftovers` | | | Household. |
+| GET `/api/game` | | `{ me: {state, streaks, quests, dayReport?}, boss, partner? }` | Home in one call; `partner` from `household_players()` if they allow it. |
+| GET `/api/game/achievements` · GET/PATCH `/api/game/config` | | | |
+| GET/POST/PATCH `/api/shop` · POST `/api/shop/:id/buy` | | `{ coins }` | Household items, personal coins. |
+| GET/POST/PATCH `/api/habits` · POST `/api/habits/:id/log` | `{ date, value? }` | `{ game }` | |
+| POST `/api/cron/game` | | | Hourly from pg_cron (Bearer secret, like `/api/cron/reminders`); closes each person's day at ~03:00 local. |
+| GET `/api/import-share?url=` | | redirect `/cookbook/import?url=` | iOS Shortcut target. |
+
+New `lib/` modules (with tests): `lib/game/{award,levels,quests,streaks,stats,boss,achievements}.ts`, `lib/recipes/{import,jsonld,youtube,oembed,units,rules,nutrition}.ts`, `lib/plan/{fill,groceries,leftovers,swaps}.ts`.
+
+Tests to add: level curve; XP caps and dedupe (same event twice = one award, outbox resend included); calorie floor per person; streaks with rest days and shields; quest completion; boss damage from a sample household week (two members, one over budget); JSON-LD parsing on 3 saved HTML fixtures; units table; pork/rice rules; Fill my week hits range ± protein on a fixture cookbook and is deterministic per seed; grocery aggregation across two boards minus pantry; Ate it totals.

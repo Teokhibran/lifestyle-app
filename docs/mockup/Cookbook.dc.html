@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cookbook</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0D1A}
+a{color:#C084FC}a:hover{color:#E9D5FF}
+.card{background:#151830;border:1px solid #2A2F55;border-radius:20px;padding:16px}
+.g{font-family:'Space Grotesk',sans-serif}
+.m{color:#9CA0C8}
+.bar{height:8px;background:#2A2F55;border-radius:99px;overflow:hidden}
+.bar>div{height:100%;border-radius:99px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#9CA0C8;text-decoration:none;min-width:56px;padding-top:6px}
+.chip{font-size:13px;padding:8px 12px;border-radius:99px;border:1px solid #2A2F55;background:#151830;color:#F2F3FF;white-space:nowrap}
+.imp{display:flex;flex-direction:column;align-items:center;gap:6px;background:#151830;border:1px solid #2A2F55;border-radius:16px;padding:12px 4px;color:#F2F3FF;font-size:12px;text-decoration:none;min-height:44px}
+.rc{background:#151830;border:1px solid #2A2F55;border-radius:18px;overflow:hidden;color:#F2F3FF;text-decoration:none;display:flex;flex-direction:column}
+.ph{height:96px;display:flex;align-items:center;justify-content:center;position:relative}
+.src{position:absolute;top:8px;left:8px;font-size:11px;padding:3px 7px;border-radius:8px;background:#0B0D1A;color:#F2F3FF}
+</style>
+</helmet>
+<div style="width:390px;height:1320px;box-sizing:border-box;position:relative;background:#0B0D1A;color:#F2F3FF;font-family:Inter,sans-serif;font-size:14px;overflow:hidden">
+<div style="padding:20px 16px 110px;display:flex;flex-direction:column;gap:12px">
+
+<div style="display:flex;justify-content:space-between;align-items:baseline"><div class="g" style="font-size:24px;font-weight:700">Cookbook</div><div class="m" style="font-size:12px">23 recipes · Recipe Hunter 23/25</div></div>
+
+<label style="display:flex;align-items:center;gap:8px;background:#151830;border:1px solid #2A2F55;border-radius:14px;padding:0 12px;height:48px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9CA0C8" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<input placeholder="Search recipes or ingredients" aria-label="Search recipes" style="flex:1;background:none;border:0;color:#F2F3FF;font-size:16px;outline:none">
+</label>
+
+<div style="display:flex;gap:8px;overflow:hidden">
+<span class="chip" style="background:#8B5CF6;border-color:#8B5CF6">High protein</span><span class="chip">Batch</span><span class="chip">Under $3</span><span class="chip">Breakfast</span><span class="chip">Quick</span>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+<a href="Recipe.dc.html" class="imp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C084FC" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"></path><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"></path></svg>Paste link</a>
+<a href="Recipe.dc.html" class="imp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F43F5E" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"></rect><path d="m16 10 5-3v10l-5-3"></path></svg>Video</a>
+<a href="Recipe.dc.html" class="imp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>Photo</a>
+<a href="Recipe.dc.html" class="imp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FACC15" stroke-width="2" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"></path></svg>Ask</a>
+</div>
+
+<div class="card" style="display:flex;flex-direction:column;gap:8px;padding:14px;border-color:#8B5CF6">
+<div style="display:flex;justify-content:space-between"><span class="g" style="font-weight:600">Reading TikTok recipe…</span><span class="m" style="font-size:12px">step 3 of 4</span></div>
+<div class="bar"><div style="width:70%;background:#8B5CF6"></div></div>
+<div class="m" style="font-size:12px">Caption read · ingredients found · adapting to your rules (no pork, no rice)</div>
+</div>
+
+<div class="g" style="font-size:16px;font-weight:600;padding-top:4px">Fits today · 44 g protein to go</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+
+<a href="Recipe.dc.html" class="rc"><div class="ph" style="background:#3A2A20"><span class="src">Mine</span><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FB923C" stroke-width="1.6" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"></path></svg></div>
+<div style="padding:10px;display:flex;flex-direction:column;gap:4px"><div class="g" style="font-weight:600;font-size:14px">Chicken bean chili</div><div class="m" style="font-size:12px">615 kcal · 53 g · $2.45</div><div style="font-size:12px;color:#FACC15">★★★★★ · cooked 4×</div></div></a>
+
+<a href="Recipe.dc.html" class="rc"><div class="ph" style="background:#2A3520"><span class="src">YouTube</span><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#A3E635" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M8 12h8M12 8v8"></path></svg></div>
+<div style="padding:10px;display:flex;flex-direction:column;gap:4px"><div class="g" style="font-weight:600;font-size:14px">Gochujang chicken bowl</div><div class="m" style="font-size:12px">640 kcal · 55 g · $2.70</div><div style="font-size:12px;color:#FACC15">★★★★☆ · cooked 2×</div></div></a>
+
+<a href="Recipe.dc.html" class="rc"><div class="ph" style="background:#173540"><span class="src">Photo</span><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="1.6" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="3"></rect><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"></path></svg></div>
+<div style="padding:10px;display:flex;flex-direction:column;gap:4px"><div class="g" style="font-weight:600;font-size:14px">Egg muffins (12)</div><div class="m" style="font-size:12px">90 kcal · 8 g · $0.35</div><div style="font-size:12px;color:#FACC15">★★★★☆ · cooked 3×</div></div></a>
+
+<a href="Recipe.dc.html" class="rc"><div class="ph" style="background:#2E2140"><span class="src">TikTok</span><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C084FC" stroke-width="1.6" aria-hidden="true"><path d="M4 14c4 0 4-6 8-6s4 6 8 6"></path><path d="M4 18h16"></path></svg></div>
+<div style="padding:10px;display:flex;flex-direction:column;gap:4px"><div class="g" style="font-weight:600;font-size:14px">Beef burger bowl</div><div class="m" style="font-size:12px">590 kcal · 47 g · $2.90</div><div style="font-size:12px;color:#9CA0C8">New · not cooked yet</div></div></a>
+
+<a href="Recipe.dc.html" class="rc"><div class="ph" style="background:#3A1A26"><span class="src">Link</span><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#F43F5E" stroke-width="1.6" aria-hidden="true"><path d="M5 12c0-4 3-7 7-7s7 3 7 7-3 7-7 7"></path><path d="M5 12h9"></path></svg></div>
+<div style="padding:10px;display:flex;flex-direction:column;gap:4px"><div class="g" style="font-weight:600;font-size:14px">Chicken broccoli fritters</div><div class="m" style="font-size:12px">420 kcal · 44 g · $1.90</div><div style="font-size:12px;color:#FACC15">★★★☆☆ · cooked 1×</div></div></a>
+
+<a href="Recipe.dc.html" class="rc"><div class="ph" style="background:#33301A"><span class="src">Claude</span><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FACC15" stroke-width="1.6" aria-hidden="true"><path d="M6 20h12M8 16h8l1-8H7z"></path></svg></div>
+<div style="padding:10px;display:flex;flex-direction:column;gap:4px"><div class="g" style="font-weight:600;font-size:14px">Chia yogurt pudding</div><div class="m" style="font-size:12px">300 kcal · 25 g · $1.10</div><div style="font-size:12px;color:#FACC15">★★★★☆ · cooked 2×</div></div></a>
+</div>
+</div>
+
+<nav style="position:absolute;left:0;right:0;bottom:0;height:84px;background:#151830;border-top:1px solid #2A2F55;display:flex;justify-content:space-around;align-items:flex-start;padding-top:6px">
+<a href="Main.dc.html" class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11 12 4l9 7v9H3z"></path></svg>Home</a>
+<a href="Plan.dc.html" class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Plan</a>
+<button aria-label="Quick add" style="width:60px;height:60px;margin-top:-22px;border-radius:20px;border:0;background:#8B5CF6;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+<a href="Cookbook.dc.html" class="tab" style="color:#C084FC"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"></path><path d="M8 9h8M8 13h6"></path></svg>Cookbook</a>
+<a href="Train.dc.html" class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"></path></svg>Train</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1320}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

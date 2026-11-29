@@ -1,6 +1,6 @@
 # CLAUDE.md — lifestyle-app
 
-Personal food, training, groceries and budget tracker for two users (Teo and his wife), each with their own data. Phone-first web app installed as a PWA on iPhone. Spec lives in `docs/`; read `docs/08-build-plan.md` to see which phase we are on.
+Personal food, training, groceries and budget tracker for two users (Teo and his wife), each with their own data. Phone-first web app installed as a PWA on iPhone. Spec lives in `docs/`; read `docs/08-build-plan.md` to see which phase we are on. v1 (Phases 0-6) is done; v2 (Phases 7-12: game, cookbook, plan board) starts from `docs/00-whats-new-v2.md`.
 
 ## Stack
 - Next.js (App Router) + TypeScript + Tailwind. Server code in route handlers under `app/api/`.
@@ -19,6 +19,14 @@ Personal food, training, groceries and budget tracker for two users (Teo and his
 - UI fits an iPhone screen: one column, bottom tab bar, large tap targets, no horizontal scroll except inside tables.
 - Prefer boring, well-known libraries. No state management library; React state + server actions/route handlers is enough.
 - Write a migration for every schema change. Never edit an applied migration.
+
+## v2 rules (game, cookbook, plan board)
+- Look: match `docs/mockup/` and the tokens in `docs/06-ui.md`. Dark first. Animations with framer-motion; respect reduced motion. Keep the iPhone shell decisions in DECISIONS (status bar `default`, version reload, outbox).
+- XP, coins, streaks, quests and boss damage are written only by `lib/game/*` on the server, next to the data write that earned them, with an idempotency key. Never trust the client or Claude for awards.
+- Game rules in `docs/10-gamification.md` are part of the spec: calorie floor `max(1200, target − 400)`, no bonus beyond `max_loss_kg_week`, rest days never break streaks.
+- Privacy between the two people: the game, boss and partner chip never expose the other person's food rows, nutrients or weight. Partner data only via `household_players()`.
+- Household-owned: recipes, imports, cook batches, leftovers, pantry items, grocery lists, bosses, shop. Personal: game state, quests, streaks, achievements, habits, plan slots, ratings.
+- Claude stays on Haiku under the $3 cap. Fill my week, Ate it, grocery lists, swaps and the game are plain code. Recipe imports keep `source_url` and list every change.
 
 ## Commands
 - `npm run dev` local, `npm run build` must pass before committing, `npm run lint`, `npm run typecheck`.
