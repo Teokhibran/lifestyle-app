@@ -8,7 +8,7 @@ import { GEAR } from "@/lib/game/levels";
 // Profile → customise: preset, shirt colour, unlocked gear.
 export function AvatarEditor({ look, level }: { look: AvatarLook; level: number }) {
   const router = useRouter();
-  const [v, setV] = useState<Required<AvatarLook>>({ preset: look.preset ?? 0, color: look.color ?? AVATAR_COLORS[0], gear: look.gear ?? ["headband"] });
+  const [v, setV] = useState<{ preset: number; color: string; gear: string[] }>({ preset: look.preset ?? 0, color: look.color ?? AVATAR_COLORS[0], gear: look.gear ?? ["headband"] });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -50,7 +50,7 @@ export function AvatarEditor({ look, level }: { look: AvatarLook; level: number 
         <fieldset className="flex flex-col gap-2">
           <legend className="pb-1 text-sm text-muted">Gear</legend>
           <div className="grid grid-cols-2 gap-2">
-            {GEAR.map((g) => {
+            {[...GEAR, ...(look.loot ?? []).map((l) => ({ key: l, label: `${l.charAt(0).toUpperCase()}${l.slice(1)} (boss loot)`, level: 1 }))].map((g) => {
               const locked = level < g.level;
               const on = v.gear.includes(g.key);
               return (

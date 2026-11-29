@@ -1,7 +1,9 @@
-import { Beef, CalendarCheck, Coins, Dumbbell, Flame, Gift, Leaf, Scale, Shield, Swords, Target, Utensils } from "lucide-react";
+import { Beef, CalendarCheck, Coins, Dumbbell, Flame, Gift, Leaf, Scale, Shield, Target, Utensils } from "lucide-react";
 import Link from "next/link";
 import { Bar } from "@/components/home/Bar";
+import { BossCard } from "@/components/game/BossCard";
 import { DayReport } from "@/components/game/DayReport";
+import { HabitQuest } from "@/components/game/HabitQuest";
 import { LevelUp } from "@/components/game/LevelUp";
 import { PartnerChip } from "@/components/game/PartnerChip";
 import { HeroCard } from "@/components/home/HeroCard";
@@ -50,7 +52,8 @@ export default async function HomePage() {
   ]);
 
   const me = game.me;
-  const doneCount = me.quests.filter((q) => q.done).length;
+  const core = me.quests.filter((q) => !q.habitId);
+  const doneCount = core.filter((q) => q.done).length;
   const name = displayName(settings.display_name, email);
   const t = day.totals;
   const kcalTarget = settings.kcal;
@@ -89,7 +92,7 @@ export default async function HomePage() {
             {me.streaks.log?.current ?? 0}
             {(me.streaks.log?.shields ?? 0) > 0 && <Shield className="h-4 w-4 text-water-ink" aria-label="shield" />}
           </Link>
-          <Link href="/profile" className="num flex items-center gap-1 text-gold-ink" aria-label={`${me.coins} coins`}>
+          <Link href="/shop" className="num flex items-center gap-1 text-gold-ink" aria-label={`${me.coins} coins`}>
             <Coins className="h-5 w-5" strokeWidth={2.5} aria-hidden />
             {me.coins}
           </Link>
@@ -150,12 +153,13 @@ export default async function HomePage() {
       <div className="flex items-baseline justify-between">
         <h2 className="text-lg">Daily quests</h2>
         <span className="flex items-center gap-1 text-[13px] text-muted">
-          {doneCount} / {me.quests.length}
-          <Gift className={`h-4 w-4 ${doneCount === me.quests.length && me.quests.length ? "text-gold-ink" : ""}`} aria-hidden />
-          {doneCount === me.quests.length && me.quests.length ? "chest opened +50 XP" : "chest +50 XP"}
+          {doneCount} / {core.length}
+          <Gift className={`h-4 w-4 ${doneCount === core.length && core.length ? "text-gold-ink" : ""}`} aria-hidden />
+          {doneCount === core.length && core.length ? "chest opened +50 XP" : "chest +50 XP"}
         </span>
       </div>
       {me.quests.map((q) => {
+        if (q.habitId) return <HabitQuest key={q.key} id={q.habitId} title={q.title} xp={q.xp} done={q.done} checkType={q.checkType} target={q.target} />;
         const look = QUEST_LOOK[q.key] ?? QUEST_LOOK.meals;
         return <QuestCard key={q.key} title={q.title} share={q.progress} xp={q.xp} Icon={look.Icon} t={look.t} />;
       })}
@@ -222,15 +226,7 @@ export default async function HomePage() {
         </div>
       )}
 
-      <div className="card card-boss flex items-center gap-3 p-4">
-        <div className="tile bg-kcal-tint">
-          <Swords className="h-6 w-6 text-kcal-ink" strokeWidth={2.5} aria-hidden />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="text-[13px] text-muted">Team boss</div>
-          <div className="text-[17px] font-black">Arrives with the game update</div>
-        </div>
-      </div>
+      {game.boss && <BossCard boss={game.boss} meId={userId} partnerName={game.partner?.display_name ?? null} currency={settings.currency} />}
 
       {(leftovers.data ?? []).length > 0 && (
         <div className="flex flex-wrap items-center gap-2" aria-label="Leftovers in the fridge">

@@ -115,9 +115,9 @@ Checks:
 ## Phase 12: boss, shop, habits, wrap
 Build: household boss (damage from both people, names, settle at wrap or Sunday's job, loot); Wrap boss-fight screen before the 6-line summary; shop (household items, personal coins, shared history); habits as quests and streaks; achievements full starter set incl. Team Kill.
 Checks:
-- [ ] A sample week with both people's data drains the boss by the right amounts; second person's Wrap shows the settled result.
-- [ ] Buying a reward subtracts the buyer's coins only.
-- [ ] A custom habit appears as a quest and keeps a streak.
+- [x] A sample week with both people's data drains the boss by the right amounts (unit test: two members, one week over budget). (to test) Second person's Wrap shows the settled result.
+- [ ] (to test) Buying a reward subtracts the buyer's coins only. (Server spends only the buyer's `game_state.coins`, with a conditional update; refusing when short was checked locally.)
+- [x] A custom habit appears as a quest and keeps a streak. (Checked locally: shows as a quest, pays once a day when the target is met; streak kept at the day close.) (to test) on the iPhone.
 
 ## Later (v2 polish)
 Sound pack, avatar gear art, Barcelona switch (EUR, kg, Europe/Madrid, cron hour), weekly couple challenge picker for the boss.

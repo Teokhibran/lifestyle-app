@@ -15,9 +15,10 @@ export const PATCH = handle(async (req: Request) => {
   const p = body.safeParse(await req.json().catch(() => null));
   if (!p.success) throw new HttpError(400, "Bad avatar");
   const db = adminClient();
-  const { data: st } = await db.from("game_state").select("level").eq("user_id", userId).single();
-  const allowed = new Set(gearFor(st?.level ?? 1));
-  const avatar = { ...p.data, gear: p.data.gear.filter((g) => allowed.has(g)) };
+  const { data: st } = await db.from("game_state").select("level, avatar").eq("user_id", userId).single();
+  const loot = ((st?.avatar ?? {}) as { loot?: string[] }).loot ?? [];
+  const allowed = new Set([...gearFor(st?.level ?? 1), ...loot]);
+  const avatar = { ...p.data, gear: p.data.gear.filter((g) => allowed.has(g)), loot };
   const { error } = await db.from("game_state").update({ avatar }).eq("user_id", userId);
   if (error) throw new HttpError(400, error.message);
   return Response.json({ avatar });

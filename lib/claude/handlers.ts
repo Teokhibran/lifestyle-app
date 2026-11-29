@@ -1,5 +1,6 @@
 // Runs Claude's tool calls against the database, as the signed-in user (RLS on).
 import { fillBoard, pantryFromStock } from "@/lib/plan/server";
+import { bossFor } from "@/lib/game/boss-server";
 import { z } from "zod";
 import { addDays, groceryDate, isIsoDate, shortDate, weekStart } from "@/lib/dates";
 import { NUTRIENT_KEYS, type Entry } from "@/lib/entries";
@@ -434,7 +435,9 @@ const HANDLERS: Handlers = {
     if (!run.wrap) throw new Error("save_week_summary only works in Wrap mode");
     await saveWeekSummary(run.db, run.ctx.userId, start, run.wrap.stats, input);
     run.saved = "wrap";
-    return { saved: true, week_start: start };
+    // v2: the wrap settles the household boss for that week (once; the second person sees the result).
+    const boss = await bossFor(run.ctx.userId, start, true).catch((e) => (console.error("boss settle", e), null));
+    return { saved: true, week_start: start, ...(boss ? { boss: { name: boss.name, damage_pct: boss.pct, result: boss.result } } : {}) };
   },
 
   async propose_settings(run, input) {

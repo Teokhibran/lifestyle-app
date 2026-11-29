@@ -1,6 +1,6 @@
 // Friendly flat cartoon avatar (docs/06, look B). Presets change skin and hair; colour is the shirt.
 // Gear (headband, belt, gloves, cape) unlocks with levels (docs/10).
-export type AvatarLook = { preset?: number; color?: string; gear?: string[] };
+export type AvatarLook = { preset?: number; color?: string; gear?: string[]; loot?: string[] };
 
 const SKIN = ["#F2C9A0", "#E0AC7E", "#C68642", "#8D5524", "#FFDBAC", "#D9A066"];
 const HAIR = ["#3B2A20", "#1E2033", "#6B4226", "#2B1B10", "#B5651D", "#4A3020"];
@@ -22,6 +22,10 @@ export function Avatar({ size = 76, look = {}, tile = "var(--accent-tint)" }: { 
         <circle cx="32.5" cy="22" r="1.8" fill="#1E2033" />
         <path d="M23 28q5 4 10 0" stroke="#1E2033" strokeWidth="2" fill="none" strokeLinecap="round" />
         {gear.has("headband") && <rect x="15" y="13" width="26" height="6" rx="3" fill="#F43F5E" />}
+        {gear.has("crown") && <path d="M18 9l3 4 4-6 3 6 4-6 3 6 3-4v5H18z" fill="#FACC15" />}
+        {gear.has("sunglasses") && <rect x="20" y="19" width="16" height="5" rx="2.5" fill="#1E2033" />}
+        {gear.has("medal") && <circle cx="28" cy="46" r="4" fill="#FACC15" stroke="#A16207" strokeWidth="1.5" />}
+        {gear.has("star badge") && <path d="M40 42l1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5z" fill="#FACC15" />}
         {gear.has("gloves") && (
           <>
             <circle cx="11" cy="52" r="4" fill="#FACC15" />

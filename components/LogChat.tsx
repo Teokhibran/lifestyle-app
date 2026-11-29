@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Markdown } from "./Markdown";
 import { XpLine, type GameLine } from "./game/XpLine";
+import { BossFight } from "./game/BossFight";
 import { resizeImage } from "@/lib/image";
 import { dequeue, enqueue, queued, tryFetch, update, type Queued } from "@/lib/outbox";
 import { clearPendingPhoto, peekPendingPhoto } from "@/lib/pending-photo";
@@ -71,6 +72,7 @@ export function LogChat({
   const [messages, setMessages] = useState<ChatMessage[]>(initial);
   const [mode, setMode] = useState<PlanMode | null>(startMode);
   const [saved, setSaved] = useState<string | null>(null);
+  const [fight, setFight] = useState(false);
   // A photo picked from the + sheet (camera / receipt) arrives attached, ready to send.
   const [text, setText] = useState(() => peekPendingPhoto()?.note || prefill || "");
   const [photo, setPhoto] = useState<Photo | null>(() => {
@@ -133,6 +135,7 @@ export function LogChat({
     // A plan, wrap or proposal ends the planning mode; a question keeps it going.
     if (q.mode !== "log" && j.saved && modeRef.current) {
       setSaved(j.saved);
+      if (j.saved === "wrap") setFight(true);
       setMode(null);
     }
   }
@@ -342,6 +345,7 @@ export function LogChat({
             </div>
           ),
         )}
+        {fight && week && <BossFight week={week} onClose={() => setFight(false)} />}
         {saved && (
           <Link href={week ? `/plan?week=${week}` : "/plan"} className="btn-primary flex items-center justify-center">
             {SAVED_LINK[saved] ?? "Saved"} · Open Plan ›

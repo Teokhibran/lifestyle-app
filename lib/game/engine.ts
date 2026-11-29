@@ -7,8 +7,9 @@ import type { Entry } from "@/lib/entries";
 import { dayTotals, isFoodRow, toBase } from "@/lib/totals";
 import { isUnlocked, type AchievementRule, type Counts } from "./achievements";
 import { isPR, topSet, type Top } from "./lifts";
+import { habitDone, isDue, type Habit } from "./habits";
 import { award, type Admin, type LevelInfo, type Paid } from "./award";
-import { allMeals, fiberHit, kcalState, proteinHit, reportLine, streakResults, type DayFacts, type Targets } from "./day";
+import { allMeals, fiberHit, kcalState, proteinHit, reportLine, streakResults, trained, type DayFacts, type Targets } from "./day";
 import { pickQuests, questProgress, type QuestKey } from "./quests";
 import { computeStats } from "./stats";
 import { addWeeklyShield, nextStreak, streakFromHistory, type DayResult, type Streak } from "./streaks";
@@ -29,7 +30,7 @@ export type GameSettings = {
   goal_weight_kg: number | null;
 };
 export type Ctx = { db: Admin; userId: string; s: GameSettings; table: XpTable; today: string; targets: Targets };
-export type QuestView = { key: QuestKey; title: string; progress: number; done: boolean; xp: number };
+export type QuestView = { key: QuestKey | `habit:${string}`; title: string; progress: number; done: boolean; xp: number; habitId?: string; checkType?: string; target?: number | null };
 export type GameDelta = { xp: number; coins: number; paid: Paid[]; quests: QuestView[]; level: LevelInfo | null };
 
 const SETTINGS_COLS =
@@ -166,7 +167,45 @@ export async function syncQuests(c: Ctx, date: string, facts?: DayFacts): Promis
     const p = await award(c.db, c.userId, { kind: "chest", refId: "day", date, refTable: "quests" }, c.table);
     if (p) paid.push(p);
   }
+  // Custom habits due today show as extra quests (they don't count toward the chest).
+  views.push(...(await habitQuests(c, date)));
   return { quests: views, paid };
+}
+
+async function habitWeek(c: Ctx, date: string) {
+  const [{ data: habits }, { data: logs }] = await Promise.all([
+    c.db.from("habits").select("*").eq("user_id", c.userId).eq("active", true).order("created_at"),
+    c.db.from("habit_logs").select("habit_id, date, value").eq("user_id", c.userId).gte("date", weekStart(date)).lte("date", addDays(weekStart(date), 6)),
+  ]);
+  return { habits: (habits ?? []) as Habit[], logs: logs ?? [] };
+}
+
+export async function habitQuests(c: Ctx, date: string): Promise<QuestView[]> {
+  const { habits, logs } = await habitWeek(c, date);
+  return habits.flatMap((h) => {
+    const before = logs.filter((l) => l.habit_id === h.id && l.date < date).length;
+    const today = logs.find((l) => l.habit_id === h.id && l.date === date);
+    if (!isDue(h, date, before) && !today) return [];
+    const done = habitDone(h, today?.value, !!today);
+    const progress = done ? 1 : h.check_type === "number" && h.target_number ? Math.min(0.99, (today?.value ?? 0) / h.target_number) : 0;
+    return [{ key: `habit:${h.id}` as const, title: h.name, progress, done, xp: h.xp, habitId: h.id, checkType: h.check_type, target: h.target_number }];
+  });
+}
+
+/** Habit streaks at the day close: due and done = hit, due and not done = miss, not due = neutral. */
+async function closeHabits(c: Ctx, date: string) {
+  const { habits, logs } = await habitWeek(c, date);
+  for (const h of habits) {
+    const before = logs.filter((l) => l.habit_id === h.id && l.date < date).length;
+    const today = logs.find((l) => l.habit_id === h.id && l.date === date);
+    const result: DayResult = !isDue(h, date, before) ? (today ? "hit" : "skip") : habitDone(h, today?.value, !!today) ? "hit" : "miss";
+    const kind = `habit:${h.id}`;
+    const { data: prev } = await c.db.from("streaks").select("*").eq("user_id", c.userId).eq("kind", kind).maybeSingle();
+    const p = (prev ?? { current: 0, best: 0, shields: 0, last_date: null }) as Streak;
+    if (p.last_date && p.last_date >= date) continue;
+    const n = nextStreak(p, result, date);
+    await c.db.from("streaks").upsert({ user_id: c.userId, kind, current: n.current, best: n.best, shields: n.shields, last_date: date }, { onConflict: "user_id,kind" });
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -346,6 +385,11 @@ export async function closeDay(c: Ctx, date: string): Promise<boolean> {
     { onConflict: "user_id,date", ignoreDuplicates: true },
   );
 
+  await closeHabits(c, date).catch((e) => console.error("game habits", e));
+  // Boss: refresh the household's damage; after Saturday the week settles if nobody wrapped it.
+  await import("./boss-server")
+    .then(async (b) => (weekdayKey(date) === "sat" ? b.settleBoss(c, weekStart(date)) : b.computeBoss(c, weekStart(date))))
+    .catch((e) => console.error("game boss", e));
   await recomputeStats(c, date).catch((e) => console.error("game stats", e));
   await checkAchievements(c).catch((e) => console.error("game achievements", e));
   return true;
@@ -355,7 +399,7 @@ export async function closeDay(c: Ctx, date: string): Promise<boolean> {
 // Stats and achievements
 // ---------------------------------------------------------------------------
 
-async function householdOf(c: Ctx): Promise<{ id: string; budget: number | null; members: string[] } | null> {
+export async function householdOf(c: Ctx): Promise<{ id: string; budget: number | null; members: string[] } | null> {
   const { data: m } = await c.db.from("household_members").select("household_id").eq("user_id", c.userId).maybeSingle();
   if (!m) return null;
   const [{ data: hh }, { data: members }] = await Promise.all([
@@ -482,6 +526,18 @@ async function weightCounts(c: Ctx) {
   };
 }
 
+/** Finished weeks (last 12) where every planned legs/lower day had a done session. */
+async function legWeeks(c: Ctx): Promise<number> {
+  const thisWeek = weekStart(c.today);
+  const facts = await rangeFacts(c, addDays(thisWeek, -84), addDays(thisWeek, -1));
+  let n = 0;
+  for (let w = 0; w < 12; w++) {
+    const days = facts.slice(w * 7, w * 7 + 7).filter((f) => f.planned === "legs" || f.planned === "lower");
+    if (days.length && days.every(trained)) n++;
+  }
+  return n;
+}
+
 /** Unlocks what the counts allow; each unlock pays the badge's XP and coins once. */
 export async function checkAchievements(c: Ctx): Promise<Paid[]> {
   const [{ data: all }, { data: mine }] = await Promise.all([
@@ -522,7 +578,7 @@ export async function checkAchievements(c: Ctx): Promise<Paid[]> {
     cooked,
     budgetWeeks: hhw.budget == null ? 0 : hhw.weeks.filter((w) => w.spend > 0 && w.spend <= hhw.budget!).length,
     bosses,
-    legWeeks: 0,
+    legWeeks: open.some((a) => a.key === "leg_day_survivor") ? await legWeeks(c) : 0,
     cities: 0,
   };
   const paid: Paid[] = [];
