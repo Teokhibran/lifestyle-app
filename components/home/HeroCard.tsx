@@ -1,30 +1,45 @@
 import Link from "next/link";
-import { Avatar } from "./Avatar";
-import { levelFromXp, titleFor } from "@/lib/game/levels";
+import { Avatar, type AvatarLook } from "./Avatar";
 import { fmt } from "@/lib/format";
 
-// Name, title, level, XP and coins. Phase 7: everyone starts at level 1 with 0 XP until the game
-// core (Phase 8) writes game_state.
-export function HeroCard({ name, xp = 0, coins = 0 }: { name: string; xp?: number; coins?: number }) {
-  const { level, into, span } = levelFromXp(xp);
+// Purple hero card (look B): avatar, name, title, LV pill, yellow XP bar. Taps through to Profile.
+export function HeroCard({
+  name,
+  level = 1,
+  title = "Rookie",
+  into = 0,
+  span = 707,
+  avatar,
+  href = "/profile",
+}: {
+  name: string;
+  level?: number;
+  title?: string;
+  into?: number;
+  span?: number;
+  avatar?: AvatarLook;
+  href?: string;
+}) {
   return (
-    <Link href="/settings" aria-label="Your profile and settings" className="card card-active flex items-center gap-4 p-4">
-      <div className="relative shrink-0">
-        <Avatar />
-        <span className="num absolute -right-2 -bottom-2 rounded-[10px] bg-xp px-1.5 py-0.5 text-xs font-bold text-white">Lv {level}</span>
-      </div>
+    <Link
+      href={href}
+      aria-label={`${name}, level ${level}. Open profile`}
+      className="card press flex items-center gap-3.5 p-4 text-white"
+      style={{ background: "var(--hero-bg)", borderColor: "var(--hero-edge)" }}
+    >
+      <Avatar look={avatar} tile="#EDE9FE" />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <span className="num truncate text-xl font-bold">{name}</span>
-        <span className="text-sm text-xp-2">{titleFor(level)}</span>
-        <div className="h-2 overflow-hidden rounded-full bg-line">
-          <div className="h-full rounded-full bg-gradient-to-r from-xp to-xp-2" style={{ width: `${(into / span) * 100}%` }} />
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="truncate text-[22px] font-black">{name}</span>
+          <span className="num shrink-0 rounded-[10px] bg-[#FACC15] px-2 py-0.5 text-[13px] text-[#422006]">LV {level}</span>
         </div>
-        <div className="flex justify-between text-xs text-muted">
-          <span className="num">
-            {fmt(into)} / {fmt(span)} XP
-          </span>
-          <span className="num text-gold">{fmt(coins)} coins</span>
+        <span className="text-sm text-[#EDE9FE]">{title}</span>
+        <div className="h-3.5 overflow-hidden rounded-full bg-[#4C1D95]">
+          <div className="h-full rounded-full bg-[#FACC15]" style={{ width: `${Math.min(100, (into / Math.max(1, span)) * 100)}%` }} />
         </div>
+        <span className="num text-xs font-bold text-[#EDE9FE]">
+          {fmt(into)} / {fmt(span)} XP to level {level + 1}
+        </span>
       </div>
     </Link>
   );

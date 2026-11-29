@@ -32,7 +32,7 @@ export function BottomTabs({ today }: { today: string }) {
         <Link
           href={t.href}
           aria-current={active ? "page" : undefined}
-          className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] ${active ? "text-link" : "text-muted"}`}
+          className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-extrabold ${active ? "text-link" : "text-muted"}`}
         >
           <t.Icon className="h-[22px] w-[22px]" strokeWidth={2} aria-hidden />
           {t.label}
@@ -43,7 +43,7 @@ export function BottomTabs({ today }: { today: string }) {
 
   return (
     <>
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card pb-safe">
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-line bg-card pb-safe">
         <ul className="mx-auto flex h-16 max-w-[640px] items-start pt-1">
           {LEFT.map(tab)}
           <li className="flex flex-1 justify-center">
@@ -51,7 +51,7 @@ export function BottomTabs({ today }: { today: string }) {
               type="button"
               aria-label="Quick add (hold for camera)"
               aria-expanded={open}
-              className="-mt-6 flex h-[60px] w-[60px] items-center justify-center rounded-[20px] bg-xp text-white shadow-[0_6px_24px_-6px_var(--xp)] active:scale-95"
+              className="-mt-5 flex h-[60px] w-[60px] items-center justify-center rounded-[20px] border-b-[5px] border-accent-edge bg-accent text-white transition-transform active:translate-y-0.5 active:border-b-[3px]"
               onPointerDown={() => {
                 longPress.current = false;
                 pressed.current = window.setTimeout(() => (longPress.current = true), 500);

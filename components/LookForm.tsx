@@ -1,13 +1,14 @@
 "use client";
 
-import { Moon, Smartphone } from "lucide-react";
+import { Moon, Smartphone, Sun } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Theme } from "@/lib/settings";
 
 const OPTIONS: Array<{ value: Theme; title: string; sub: string; Icon: typeof Moon }> = [
-  { value: "dark", title: "Dark", sub: "The game look, always", Icon: Moon },
-  { value: "system", title: "Follow iPhone", sub: "Light when your phone is light", Icon: Smartphone },
+  { value: "bright", title: "Bright", sub: "Bright and playful (default)", Icon: Sun },
+  { value: "dark", title: "Dark", sub: "The dark game look", Icon: Moon },
+  { value: "system", title: "Follow iPhone", sub: "Bright or dark with your phone", Icon: Smartphone },
 ];
 
 // Settings → Look: theme and the name shown on Home.
@@ -56,7 +57,7 @@ export function LookForm({ theme: start, name: startName }: { theme: Theme; name
                 setTheme(o.value);
                 if (!(await save({ theme: o.value }))) setTheme(prev);
               }}
-              className="h-5 w-5 accent-[var(--xp)]"
+              className="h-5 w-5 accent-[var(--accent)]"
             />
             <o.Icon className="h-5 w-5 text-muted" aria-hidden />
             <span className="flex flex-col">

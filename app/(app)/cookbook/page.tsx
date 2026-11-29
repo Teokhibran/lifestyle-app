@@ -8,7 +8,7 @@ export default function CookbookPage() {
   return (
     <Screen title="Cookbook">
       <div className="card flex flex-col items-center gap-3 p-6 text-center">
-        <BookOpen className="h-10 w-10 text-protein" aria-hidden />
+        <BookOpen className="h-10 w-10 text-protein-ink" aria-hidden />
         <p className="num text-lg font-semibold">Your shared cookbook is coming</p>
         <p className="text-sm text-muted">
           Save recipes from links, YouTube, TikTok, Instagram, photos or ideas, with your swaps and a cooking mode. Until then,

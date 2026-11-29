@@ -37,10 +37,14 @@ export type Settings = {
   game_sounds: boolean;
 };
 
-export const THEMES = ["dark", "system"] as const;
+export const THEMES = ["bright", "dark", "system"] as const;
 export type Theme = (typeof THEMES)[number];
 /** Cookie mirror of settings.theme so the root layout can paint the right palette without a DB read. */
 export const THEME_COOKIE = "theme";
+
+export function asTheme(v: unknown): Theme {
+  return v === "dark" || v === "system" ? v : "bright";
+}
 
 export type Household = { id: string; weekly_budget: number | null; pantry_start: number | null };
 
@@ -69,7 +73,7 @@ export const DEFAULT_SETTINGS: Omit<Settings, "id" | "user_id"> = {
   reminders: DEFAULT_REMINDERS,
   display_name: null,
   max_loss_kg_week: 0.7,
-  theme: "dark",
+  theme: "bright",
   show_game_to_partner: true,
   game_sounds: false,
 };

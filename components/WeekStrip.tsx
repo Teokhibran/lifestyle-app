@@ -4,9 +4,9 @@ import type { DayState, TrainDay } from "@/lib/server/training";
 
 // Done ✓, skipped ✕, moved ↻ (docs/06); upcoming / missed as a dot.
 function StateMark({ state }: { state: DayState }) {
-  if (state === "done") return <Check className="h-3.5 w-3.5 text-protein" strokeWidth={3} aria-hidden />;
-  if (state === "skipped") return <X className="h-3.5 w-3.5 text-train" strokeWidth={3} aria-hidden />;
-  if (state === "moved") return <RotateCw className="h-3.5 w-3.5 text-gold" strokeWidth={3} aria-hidden />;
+  if (state === "done") return <Check className="h-3.5 w-3.5 text-protein-ink" strokeWidth={3} aria-hidden />;
+  if (state === "skipped") return <X className="h-3.5 w-3.5 text-train-ink" strokeWidth={3} aria-hidden />;
+  if (state === "moved") return <RotateCw className="h-3.5 w-3.5 text-gold-ink" strokeWidth={3} aria-hidden />;
   if (state === "missed") return <span className="h-2 w-2 rounded-full bg-train/40" aria-hidden />;
   if (state === "upcoming") return <span className="h-2 w-2 rounded-full border border-muted" aria-hidden />;
   return null;

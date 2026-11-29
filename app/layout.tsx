@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Nunito } from "next/font/google";
 import { cookies } from "next/headers";
 import { RegisterServiceWorker } from "@/components/RegisterServiceWorker";
-import { THEME_COOKIE, type Theme } from "@/lib/settings";
+import { THEME_COOKIE, asTheme, type Theme } from "@/lib/settings";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const grotesk = Space_Grotesk({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-grotesk", display: "swap" });
+const nunito = Nunito({ subsets: ["latin"], weight: ["600", "700", "800", "900"], variable: "--font-nunito", display: "swap" });
 
 const DARK_BG = "#0B0D1A";
+const BRIGHT_BG = "#F4F5FA";
 
 export const metadata: Metadata = {
   title: { default: "Lifestyle", template: "%s · Lifestyle" },
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 async function theme(): Promise<Theme> {
-  return (await cookies()).get(THEME_COOKIE)?.value === "system" ? "system" : "dark";
+  return asTheme((await cookies()).get(THEME_COOKIE)?.value);
 }
 
 export async function generateViewport(): Promise<Viewport> {
@@ -34,16 +34,18 @@ export async function generateViewport(): Promise<Viewport> {
     themeColor:
       t === "system"
         ? [
-            { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+            { media: "(prefers-color-scheme: light)", color: BRIGHT_BG },
             { media: "(prefers-color-scheme: dark)", color: DARK_BG },
           ]
-        : DARK_BG,
+        : t === "dark"
+          ? DARK_BG
+          : BRIGHT_BG,
   };
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme={await theme()} className={`h-full antialiased ${inter.variable} ${grotesk.variable}`}>
+    <html lang="en" data-theme={await theme()} className={`h-full antialiased ${nunito.variable}`}>
       <body className="flex min-h-full flex-col">
         {children}
         <RegisterServiceWorker />

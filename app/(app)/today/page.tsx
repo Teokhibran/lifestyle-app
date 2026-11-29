@@ -44,15 +44,15 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         />
         <div className="flex flex-col gap-2 text-xs text-muted">
           <div>
-            <div className={`num text-lg font-bold ${kcalOver ? "text-danger" : "text-kcal"}`}>{fmt(t.kcal ?? 0)}</div>
+            <div className={`num text-lg font-bold ${kcalOver ? "text-danger" : "text-kcal-ink"}`}>{fmt(t.kcal ?? 0)}</div>
             <div>of {fmt(s.kcal)} kcal</div>
           </div>
           <div>
-            <div className="num text-lg font-bold text-protein">{fmt(t.protein_g ?? 0)} g</div>
+            <div className="num text-lg font-bold text-protein-ink">{fmt(t.protein_g ?? 0)} g</div>
             <div>of {fmt(s.protein_g)} g protein</div>
           </div>
           <div>
-            <div className="num text-lg font-bold text-water">{fmt(t.fiber_g ?? 0)} g</div>
+            <div className="num text-lg font-bold text-water-ink">{fmt(t.fiber_g ?? 0)} g</div>
             <div>of {fmt(fiberTarget)} g fiber</div>
           </div>
         </div>

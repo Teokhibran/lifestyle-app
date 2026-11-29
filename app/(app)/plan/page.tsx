@@ -88,7 +88,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
       <div className="card grid grid-cols-3 gap-2 p-3">
         <div className="flex flex-col gap-1">
           <span className="text-[11px] text-muted">Food spend</span>
-          <span className="num text-lg font-bold text-gold">{money(spend.total, cur)}</span>
+          <span className="num text-lg font-bold text-gold-ink">{money(spend.total, cur)}</span>
           {budget != null && <span className="text-[11px] text-muted">of {money(budget, cur)}</span>}
           {budget != null && (
             <div className="h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
@@ -98,12 +98,12 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
         </div>
         <div className="flex flex-col gap-1">
           <span className="text-[11px] text-muted">Avg kcal</span>
-          <span className="num text-lg font-bold text-kcal">{avgKcal == null ? "–" : fmt(avgKcal)}</span>
+          <span className="num text-lg font-bold text-kcal-ink">{avgKcal == null ? "–" : fmt(avgKcal)}</span>
           <span className="text-[11px] text-muted">of {fmt(settings.kcal)}</span>
         </div>
         <div className="flex flex-col gap-1">
           <span className="text-[11px] text-muted">Avg protein</span>
-          <span className="num text-lg font-bold text-protein">{avgProtein == null ? "–" : `${fmt(avgProtein)} g`}</span>
+          <span className="num text-lg font-bold text-protein-ink">{avgProtein == null ? "–" : `${fmt(avgProtein)} g`}</span>
           <span className="text-[11px] text-muted">of {fmt(settings.protein_g)} g</span>
         </div>
       </div>

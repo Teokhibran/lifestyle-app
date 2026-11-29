@@ -1,8 +1,8 @@
-import { Dumbbell, Settings as Gear, Swords, Utensils } from "lucide-react";
+import { Beef, Coins, Dumbbell, Flame, Scale, Swords, Target, Utensils } from "lucide-react";
 import Link from "next/link";
+import { Bar } from "@/components/home/Bar";
 import { HeroCard } from "@/components/home/HeroCard";
 import { QuestCard } from "@/components/home/QuestCard";
-import { Rings } from "@/components/home/Rings";
 import { cap } from "@/components/WeekStrip";
 import { dayLabel, todayIn, weekdayKey, weekStart } from "@/lib/dates";
 import { fmt } from "@/lib/format";
@@ -17,8 +17,7 @@ export const metadata = { title: "Home" };
 
 const MEAL_LABEL = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner" } as const;
 
-// Home (HQ), docs/06. Real data: rings, next meal, today's session. Game parts (level, quests' XP,
-// boss) are placeholders until Phase 8 and 12.
+// Home (HQ), docs/06 look B.
 export default async function HomePage() {
   const { supabase, userId, email } = await requireSession();
   const { settings } = await getSettings(supabase);
@@ -38,7 +37,6 @@ export default async function HomePage() {
   const range = kcalTarget ? kcalRange(kcalTarget) : null;
   const own = day.entries.filter((e) => e.user_id === userId);
 
-  // Training today.
   const days = trainDays(start, today, settings.schedule ?? {}, workouts);
   const todayTrain = days.find((d) => d.date === today)!;
   const planned = todayTrain.planned;
@@ -48,7 +46,6 @@ export default async function HomePage() {
   const first = exercises[0];
   const firstTarget = first ? targets.latest.find((x) => x.exercise_id === first.id) : undefined;
 
-  // Next meal: the next unlogged main meal; a recipe from this week's plan as the idea.
   const meal = nextMeal(own, hourIn(settings.timezone));
   const cookToday = plan?.cooking?.find((r) => r.cook_day === weekdayKey(today));
   const idea = meal && meal !== "breakfast" ? (cookToday ?? plan?.cooking?.[0]) : undefined;
@@ -58,135 +55,114 @@ export default async function HomePage() {
   const kcalIn = range != null && t.kcal != null && t.kcal >= range.low && t.kcal <= range.high;
 
   return (
-    <section className="flex flex-col gap-3 px-4 pt-4">
-      <div className="flex items-center justify-between">
-        <span className="num text-sm text-muted">{dayLabel(today)}</span>
-        <Link href="/settings" aria-label="Settings" className="-mr-2 flex min-h-11 min-w-11 items-center justify-center text-muted">
-          <Gear className="h-[22px] w-[22px]" aria-hidden />
-        </Link>
-      </div>
+    <section className="flex flex-col gap-3.5 px-4 pt-4">
       <h1 className="sr-only">Home</h1>
-
-      <HeroCard name={name} />
-
-      <div className="grid grid-cols-3 gap-2" aria-label="Streaks (start with the game update)">
-        {[
-          ["log streak", "text-kcal"],
-          ["protein streak", "text-protein"],
-          ["training streak", "text-train"],
-        ].map(([label, color]) => (
-          <div key={label} className="card px-2 py-2.5 text-center">
-            <div className={`num text-[22px] font-bold ${color}`}>–</div>
-            <div className="text-[11px] text-muted">{label}</div>
-          </div>
-        ))}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <span className="num flex items-center gap-1 text-kcal-ink" aria-label="Log streak">
+            <Flame className="h-5 w-5" strokeWidth={2.5} aria-hidden />–
+          </span>
+          <span className="num flex items-center gap-1 text-gold-ink" aria-label="Coins">
+            <Coins className="h-5 w-5" strokeWidth={2.5} aria-hidden />0
+          </span>
+        </div>
+        <span className="text-[13px] text-muted">{dayLabel(today)}</span>
       </div>
 
-      <Link href="/today" aria-label="Today's details" className="card flex items-center gap-4 p-4">
-        <Rings
-          label={`Today: ${fmt(t.kcal)} of ${fmt(kcalTarget)} kcal, ${fmt(t.protein_g)} of ${fmt(settings.protein_g)} g protein, training ${isRest ? "rest day" : trainedToday ? "done" : "not done yet"}`}
-          rings={[
-            { label: "kcal", share: share(t.kcal, kcalTarget), color: "var(--kcal)", over: kcalOver },
-            { label: "protein", share: share(t.protein_g, settings.protein_g), color: "var(--protein)" },
-            { label: "training", share: isRest || trainedToday ? 1 : 0, color: isRest ? "var(--water)" : "var(--train)" },
-          ]}
+      <HeroCard name={name} href="/settings" />
+
+      <Link href="/today" aria-label="Today's details" className="card press flex flex-col gap-3 p-4">
+        <span className="text-lg font-black">Today</span>
+        <Bar
+          label="Calories"
+          value={`${fmt(t.kcal ?? 0)} / ${fmt(kcalTarget)}`}
+          share={share(t.kcal, kcalTarget)}
+          fill="var(--kcal)"
+          ink="var(--kcal-ink)"
+          over={kcalOver}
         />
-        <div className="flex min-w-0 flex-col gap-2.5">
-          <div>
-            <div className={`num text-xl font-bold ${kcalOver ? "text-danger" : "text-kcal"}`}>
-              {fmt(t.kcal ?? 0)}
-              <span className="text-sm font-medium text-muted"> / {fmt(kcalTarget)}</span>
-            </div>
-            <div className="text-xs text-muted">kcal{range ? ` · range ${fmt(range.low)}-${fmt(range.high)}` : ""}</div>
-          </div>
-          <div>
-            <div className="num text-xl font-bold text-protein">
-              {fmt(t.protein_g ?? 0)}
-              <span className="text-sm font-medium text-muted"> / {fmt(settings.protein_g)} g</span>
-            </div>
-            <div className="text-xs text-muted">protein</div>
-          </div>
-          <div>
-            <div className={`num text-xl font-bold ${isRest ? "text-water" : "text-train"}`}>
-              {isRest ? "Rest" : trainedToday ? "Done" : cap(planned)}
-            </div>
-            <div className="text-xs text-muted">{isRest ? "rest day" : trainedToday ? "training" : "training today"}</div>
-          </div>
-        </div>
+        <Bar
+          label="Protein"
+          value={`${fmt(t.protein_g ?? 0)} / ${fmt(settings.protein_g)} g`}
+          share={share(t.protein_g, settings.protein_g)}
+          fill="var(--protein)"
+          ink="var(--protein-ink)"
+        />
+        <Bar
+          label="Training"
+          value={isRest ? "Rest day" : trainedToday ? `${cap(planned)} done` : `${cap(planned)} to do`}
+          share={isRest || trainedToday ? 1 : 0}
+          fill={isRest ? "var(--water)" : "var(--train)"}
+          ink={isRest ? "var(--water-ink)" : "var(--train-ink)"}
+        />
       </Link>
 
-      <div className="flex items-baseline justify-between px-0.5 pt-1">
-        <h2 className="text-base font-semibold">Daily quests</h2>
-        <span className="text-xs text-muted">XP starts with the game update</span>
+      <div className="flex items-baseline justify-between">
+        <h2 className="text-lg">Daily quests</h2>
+        <span className="text-[13px] text-muted">XP starts with the game update</span>
       </div>
       {settings.protein_g ? (
         <QuestCard
           title={`Hit ${fmt(settings.protein_g)} g protein`}
-          detail={`${fmt(t.protein_g ?? 0)} / ${fmt(settings.protein_g)} g`}
           share={share(t.protein_g, settings.protein_g)}
           xp={40}
-          color="var(--protein)"
+          Icon={Beef}
+          t="protein"
         />
       ) : null}
       {range ? (
         <QuestCard
-          title={`Stay in range (${fmt(range.low)}-${fmt(range.high)} kcal)`}
-          detail={kcalOver ? `${fmt(t.kcal)} kcal, over the range` : `${fmt(t.kcal ?? 0)} kcal so far`}
+          title={`Stay in range (${fmt(range.low)}-${fmt(range.high)})`}
+          detail={kcalOver ? `${fmt(t.kcal)} kcal, over the range` : undefined}
           share={kcalIn ? 1 : kcalOver ? 0 : share(t.kcal, range.low)}
           xp={40}
-          color="var(--kcal)"
+          Icon={Target}
+          t="kcal"
         />
       ) : null}
       {!isRest ? (
-        <QuestCard
-          title={`Finish ${cap(planned)} day`}
-          detail={exercises.length ? `${exercises.length} exercises` : "No exercises in the program"}
-          share={trainedToday ? 1 : 0}
-          xp={80}
-          color="var(--train)"
-        />
+        <QuestCard title={`Finish ${cap(planned)} day`} share={trainedToday ? 1 : 0} xp={80} Icon={Dumbbell} t="train" />
       ) : weighDay ? (
-        <QuestCard
-          title="Weigh in"
-          detail={day.weight.kg != null ? `${fmt(day.weight.kg, 1)} kg` : "Tap + then Weigh-in"}
-          share={day.weight.kg != null ? 1 : 0}
-          xp={15}
-          color="var(--water)"
-        />
+        <QuestCard title="Weigh in" share={day.weight.kg != null ? 1 : 0} xp={15} Icon={Scale} t="water" />
       ) : null}
 
-      <h2 className="px-0.5 pt-1 text-base font-semibold">Next up</h2>
+      <h2 className="text-lg">Next up</h2>
       {meal ? (
         <div className="card flex items-center gap-3 p-4">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[14px] bg-[color-mix(in_srgb,var(--kcal)_20%,transparent)]">
-            <Utensils className="h-7 w-7 text-kcal" aria-hidden />
+          <div className="tile bg-kcal-tint">
+            <Utensils className="h-6 w-6 text-kcal-ink" strokeWidth={2.5} aria-hidden />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-xs text-muted">{MEAL_LABEL[meal]}{idea ? " · from this week's plan" : ""}</div>
-            <div className="num truncate text-[15px] font-semibold">{idea ? idea.name : `Log ${meal}`}</div>
+            <div className="text-[13px] text-muted">
+              {MEAL_LABEL[meal]}
+              {idea ? " · from this week's plan" : ""}
+            </div>
+            <div className="truncate text-[17px] font-black">{idea ? idea.name : `Log ${meal}`}</div>
             {idea && (idea.kcal_per != null || idea.protein_per != null) && (
-              <div className="text-xs text-muted">
+              <div className="text-[13px] text-muted">
                 {fmt(idea.kcal_per)} kcal · {fmt(idea.protein_per)} g
               </div>
             )}
           </div>
-          <Link href="/log" className="btn-primary flex shrink-0 items-center bg-protein text-[#0B0D1A]">
+          <Link href="/log" className="btn-primary flex shrink-0 items-center bg-protein text-[#052E16]">
             Log
           </Link>
         </div>
       ) : (
-        <p className="card p-4 text-sm text-muted">All main meals logged today.</p>
+        <p className="card card-done p-4 text-muted">All main meals logged today.</p>
       )}
       {!isRest && (
         <div className="card flex items-center gap-3 p-4">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[14px] bg-[color-mix(in_srgb,var(--train)_20%,transparent)]">
-            <Dumbbell className="h-7 w-7 text-train" aria-hidden />
+          <div className="tile bg-train-tint">
+            <Dumbbell className="h-6 w-6 text-train-ink" strokeWidth={2.5} aria-hidden />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-xs text-muted">{trainedToday ? "Done today" : "Today"}</div>
-            <div className="num text-[15px] font-semibold">{cap(planned)}</div>
-            <div className="truncate text-xs text-muted">
-              {first ? `${first.name} ${firstTarget?.next_reps_text ?? `${first.sets ?? ""} x ${first.rep_min ?? ""}-${first.rep_max ?? ""}`}` : `${exercises.length} exercises`}
+            <div className="text-[13px] text-muted">{trainedToday ? "Done today" : "Today"}</div>
+            <div className="text-[17px] font-black">{cap(planned)} day</div>
+            <div className="truncate text-[13px] text-muted">
+              {first
+                ? `${first.name} ${firstTarget?.next_reps_text ?? `${first.sets ?? ""} x ${first.rep_min ?? ""}-${first.rep_max ?? ""}`}`
+                : `${exercises.length} exercises`}
             </div>
           </div>
           <Link href={`/train/${today}`} className="btn-primary flex shrink-0 items-center bg-train text-white">
@@ -195,12 +171,13 @@ export default async function HomePage() {
         </div>
       )}
 
-      <div className="card flex items-center gap-3 p-4 opacity-80">
-        <Swords className="h-6 w-6 shrink-0 text-train" aria-hidden />
+      <div className="card card-boss flex items-center gap-3 p-4">
+        <div className="tile bg-kcal-tint">
+          <Swords className="h-6 w-6 text-kcal-ink" strokeWidth={2.5} aria-hidden />
+        </div>
         <div className="min-w-0 flex-1">
-          <div className="text-xs text-muted">Weekly boss</div>
-          <div className="num font-semibold">Arrives with the game update</div>
-          <div className="text-xs text-muted">You both fight it with training, protein, calories, budget and weigh-ins.</div>
+          <div className="text-[13px] text-muted">Team boss</div>
+          <div className="text-[17px] font-black">Arrives with the game update</div>
         </div>
       </div>
 

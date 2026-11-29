@@ -1,6 +1,7 @@
 import { LookForm } from "@/components/LookForm";
 import { SubScreen } from "@/components/SubScreen";
 import { getSettings } from "@/lib/server/data";
+import { asTheme } from "@/lib/settings";
 import { requireSession } from "@/lib/server/session";
 
 export const metadata = { title: "Look" };
@@ -10,7 +11,7 @@ export default async function LookPage() {
   const { settings } = await getSettings(supabase);
   return (
     <SubScreen title="Look">
-      <LookForm theme={settings.theme === "system" ? "system" : "dark"} name={settings.display_name ?? ""} />
+      <LookForm theme={asTheme(settings.theme)} name={settings.display_name ?? ""} />
     </SubScreen>
   );
 }

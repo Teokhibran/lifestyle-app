@@ -26,12 +26,12 @@ export function QuickSheet({ open, onClose, today }: { open: boolean; onClose: (
   }, [open, onClose]);
 
   const items: Item[] = [
-    { label: "Log food", sub: "Type what you ate", Icon: Utensils, color: "text-kcal", href: "/log" },
-    { label: "Photo", sub: "Meal or label", Icon: Camera, color: "text-kcal", photo: "camera" },
-    { label: "Weigh-in", sub: "kg, no Claude", Icon: Scale, color: "text-water", href: "/today?add=weight" },
-    { label: "Log workout", sub: "Today's session", Icon: Dumbbell, color: "text-train", href: `/train/${today}` },
-    { label: "Receipt", sub: "Groceries or eating out", Icon: Receipt, color: "text-gold", photo: "receipt" },
-    { label: "Import recipe", sub: "Cookbook, coming soon", Icon: BookOpen, color: "text-protein", href: "/cookbook" },
+    { label: "Log food", sub: "Type what you ate", Icon: Utensils, color: "text-kcal-ink", href: "/log" },
+    { label: "Photo", sub: "Meal or label", Icon: Camera, color: "text-kcal-ink", photo: "camera" },
+    { label: "Weigh-in", sub: "kg, no Claude", Icon: Scale, color: "text-water-ink", href: "/today?add=weight" },
+    { label: "Log workout", sub: "Today's session", Icon: Dumbbell, color: "text-train-ink", href: `/train/${today}` },
+    { label: "Receipt", sub: "Groceries or eating out", Icon: Receipt, color: "text-gold-ink", photo: "receipt" },
+    { label: "Import recipe", sub: "Cookbook, coming soon", Icon: BookOpen, color: "text-protein-ink", href: "/cookbook" },
     { label: "Ask", sub: "Question for Claude", Icon: MessageCircle, color: "text-link", href: "/log" },
   ];
 
@@ -69,7 +69,7 @@ export function QuickSheet({ open, onClose, today }: { open: boolean; onClose: (
               role="dialog"
               aria-modal="true"
               aria-label="Quick add"
-              className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[640px] rounded-t-[24px] border-t border-line bg-card px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]"
+              className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[640px] rounded-t-[24px] border-t-2 border-line bg-background px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]"
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
@@ -87,12 +87,12 @@ export function QuickSheet({ open, onClose, today }: { open: boolean; onClose: (
                     <>
                       <it.Icon className={`h-6 w-6 shrink-0 ${it.color}`} aria-hidden />
                       <span className="flex min-w-0 flex-col text-left">
-                        <span className="font-display font-semibold">{it.label}</span>
+                        <span className="font-black">{it.label}</span>
                         <span className="truncate text-xs text-muted">{it.sub}</span>
                       </span>
                     </>
                   );
-                  const cls = "flex min-h-16 w-full items-center gap-3 rounded-2xl border border-line bg-card-2 px-3 py-2";
+                  const cls = "card press flex min-h-16 w-full items-center gap-3 px-3 py-2";
                   return (
                     <li key={it.label} className={it.label === "Ask" ? "col-span-2" : undefined}>
                       {"href" in it ? (

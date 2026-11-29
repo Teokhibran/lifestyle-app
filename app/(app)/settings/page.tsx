@@ -22,7 +22,7 @@ export default async function SettingsPage() {
     {
       href: "/settings/look",
       title: "Look",
-      detail: `${s.theme === "system" ? "Follow iPhone" : "Dark"}${s.display_name ? ` · ${s.display_name}` : ""}`,
+      detail: `${s.theme === "system" ? "Follow iPhone" : s.theme === "dark" ? "Dark" : "Bright"}${s.display_name ? ` · ${s.display_name}` : ""}`,
     },
     {
       href: "/settings/targets",

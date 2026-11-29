@@ -1,54 +1,150 @@
 @import "tailwindcss";
 
 /*
- * Palettes. Dark (the v2 game look, docs/06) is the default: <html data-theme="dark">.
- * Settings -> Look "Follow iPhone" sets data-theme="system": light palette when the phone is light.
+ * Themes (docs/06): <html data-theme="bright|dark|system">.
+ * bright = look B, the default. dark = the Phase 7 look. system = bright or dark by the iPhone setting.
  */
 :root {
+  --background: #f4f5fa;
+  --foreground: #1e2033;
+  --muted: #5b6075;
+  --line: #e3e5f0;
+  --accent: #6d28d9;
+  --accent-edge: #4c1d95;
+  --accent-tint: #ede9fe;
+  --accent-fg: #ffffff;
+  --link: #6d28d9;
+  --surface: #ffffff;
+  --surface-2: #f0f1f6;
+  --track: #e9eaf3;
+  --chart: #6d28d9;
+  --xp: #6d28d9;
+  --xp-2: #ede9fe;
+  /* Fills for bars, rings, tiles and buttons; -ink for text and thin lines on white (4.5:1). */
+  --kcal: #f97316;
+  --kcal-ink: #c2410c;
+  --kcal-tint: #ffedd5;
+  --protein: #22c55e;
+  --protein-ink: #15803d;
+  --protein-tint: #dcfce7;
+  --gold: #facc15;
+  --gold-ink: #a16207;
+  --gold-tint: #fef9c3;
+  --train: #e11d48;
+  --train-ink: #be123c;
+  --train-tint: #ffe4e6;
+  --water: #0ea5e9;
+  --water-ink: #0369a1;
+  --water-tint: #e0f2fe;
+  --danger: #dc2626;
+  --card-border: 2px;
+  --card-bottom: 5px;
+  --card-radius: 22px;
+  --hero-bg: #6d28d9;
+  --hero-edge: #5b21b6;
+  --done-bg: #f0fdf4;
+  --done-line: #86efac;
+  --boss-bg: #fff7ed;
+  --boss-line: #fdba74;
+  --boss-track: #fed7aa;
+  --busy-bg: #f5f3ff;
+  --busy-line: #c4b5fd;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
   --background: #0b0d1a;
   --foreground: #f2f3ff;
   --muted: #9ca0c8;
   --line: #2a2f55;
   --accent: #8b5cf6;
+  --accent-edge: #6d28d9;
+  --accent-tint: #2a2350;
   --accent-fg: #ffffff;
   --link: #c084fc;
-  --surface: #151830; /* cards */
-  --surface-2: #1e2240; /* raised / selected */
-  --chart: #34aa6e; /* chart marks; validated against dark surfaces */
-  /* Game colours */
+  --surface: #151830;
+  --surface-2: #1e2240;
+  --track: #2a2f55;
+  --chart: #34aa6e;
   --xp: #8b5cf6;
   --xp-2: #c084fc;
   --kcal: #fb923c;
+  --kcal-ink: #fb923c;
+  --kcal-tint: #3a2a20;
   --protein: #a3e635;
+  --protein-ink: #a3e635;
+  --protein-tint: #2a3520;
   --gold: #facc15;
+  --gold-ink: #facc15;
+  --gold-tint: #3a3418;
   --train: #f43f5e;
+  --train-ink: #f43f5e;
+  --train-tint: #3a1a26;
   --water: #22d3ee;
+  --water-ink: #22d3ee;
+  --water-tint: #173540;
   --danger: #f87171;
+  --card-border: 1px;
+  --card-bottom: 1px;
+  --card-radius: 20px;
+  --hero-bg: #1e2240;
+  --hero-edge: #8b5cf6;
+  --done-bg: #1a2a1e;
+  --done-line: #3f6b2a;
+  --boss-bg: #2a1d16;
+  --boss-line: #7a4a2a;
+  --boss-track: #3a2a20;
+  --busy-bg: #211c3d;
+  --busy-line: #4c3d8f;
   color-scheme: dark;
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
-    --background: #ffffff;
-    --foreground: #16181d;
-    --muted: #6b7280;
-    --line: #e5e7eb;
-    --accent: #6d28d9;
-    --accent-fg: #ffffff;
-    --link: #6d28d9;
-    --surface: #f4f5f7;
-    --surface-2: #eceef3;
-    --chart: #1f7a4d; /* validated against the light surface */
-    /* Deeper versions so text and thin marks stay readable on white */
-    --xp: #7c3aed;
-    --xp-2: #a855f7;
-    --kcal: #ea580c;
-    --protein: #4d7c0f;
-    --gold: #a16207;
-    --train: #e11d48;
-    --water: #0e7490;
-    --danger: #dc2626;
-    color-scheme: light;
+  --background: #0b0d1a;
+  --foreground: #f2f3ff;
+  --muted: #9ca0c8;
+  --line: #2a2f55;
+  --accent: #8b5cf6;
+  --accent-edge: #6d28d9;
+  --accent-tint: #2a2350;
+  --accent-fg: #ffffff;
+  --link: #c084fc;
+  --surface: #151830;
+  --surface-2: #1e2240;
+  --track: #2a2f55;
+  --chart: #34aa6e;
+  --xp: #8b5cf6;
+  --xp-2: #c084fc;
+  --kcal: #fb923c;
+  --kcal-ink: #fb923c;
+  --kcal-tint: #3a2a20;
+  --protein: #a3e635;
+  --protein-ink: #a3e635;
+  --protein-tint: #2a3520;
+  --gold: #facc15;
+  --gold-ink: #facc15;
+  --gold-tint: #3a3418;
+  --train: #f43f5e;
+  --train-ink: #f43f5e;
+  --train-tint: #3a1a26;
+  --water: #22d3ee;
+  --water-ink: #22d3ee;
+  --water-tint: #173540;
+  --danger: #f87171;
+  --card-border: 1px;
+  --card-bottom: 1px;
+  --card-radius: 20px;
+  --hero-bg: #1e2240;
+  --hero-edge: #8b5cf6;
+  --done-bg: #1a2a1e;
+  --done-line: #3f6b2a;
+  --boss-bg: #2a1d16;
+  --boss-line: #7a4a2a;
+  --boss-track: #3a2a20;
+  --busy-bg: #211c3d;
+  --busy-line: #4c3d8f;
+  color-scheme: dark;
   }
 }
 
@@ -77,29 +173,73 @@
   --color-xp: var(--xp);
   --color-xp-2: var(--xp-2);
   --color-kcal: var(--kcal);
+  --color-kcal-ink: var(--kcal-ink);
+  --color-kcal-tint: var(--kcal-tint);
   --color-protein: var(--protein);
+  --color-protein-ink: var(--protein-ink);
+  --color-protein-tint: var(--protein-tint);
   --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-gold-tint: var(--gold-tint);
   --color-train: var(--train);
+  --color-train-ink: var(--train-ink);
+  --color-train-tint: var(--train-tint);
   --color-water: var(--water);
+  --color-water-ink: var(--water-ink);
+  --color-water-tint: var(--water-tint);
+  --color-accent-tint: var(--accent-tint);
+  --color-accent-edge: var(--accent-edge);
+  --color-track: var(--track);
   --color-danger: var(--danger);
-  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-grotesk), var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-nunito), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-nunito), system-ui, sans-serif;
 }
 
-/* A card: 20px radius, 1px line border (docs/06). */
+/* A card (docs/06): bright = white, 2px border, 5px bottom edge ("chunky"), radius 22px. */
 @utility card {
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 20px;
+  border: var(--card-border) solid var(--line);
+  border-bottom-width: var(--card-bottom);
+  border-radius: var(--card-radius);
 }
-/* The active / featured card: raised colour with a soft inner glow. */
+/* The selected card. */
 @utility card-active {
-  background: var(--surface-2);
-  border-color: var(--xp);
-  box-shadow: inset 0 0 24px color-mix(in srgb, var(--xp) 22%, transparent);
+  background: var(--accent-tint);
+  border-color: var(--accent);
 }
-/* Space Grotesk with tabular figures, for numbers and headings. */
+/* State cards: done (green), boss (orange), work in progress (purple). */
+@utility card-done {
+  background: var(--done-bg);
+  border-color: var(--done-line);
+}
+@utility card-boss {
+  background: var(--boss-bg);
+  border-color: var(--boss-line);
+}
+@utility card-busy {
+  background: var(--busy-bg);
+  border-color: var(--busy-line);
+}
+/* Tappable cards press down 2px. */
+@utility press {
+  transition: transform 80ms ease;
+  &:active {
+    transform: translateY(2px);
+  }
+}
+/* 44px rounded icon tile in a tint colour. */
+@utility tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+/* Heavy weight with tabular figures, for numbers and headings. */
 @utility num {
+  font-weight: 900;
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
 }
@@ -123,6 +263,7 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  font-weight: 700;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -130,41 +271,55 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
+  font-weight: 900;
 }
 
 @layer components {
 /* Shared controls. 16px text stops iOS zooming into inputs; 48px height for thumbs. */
 .field {
   min-height: 3rem;
-  border-radius: 0.75rem;
-  border: 1px solid var(--line);
-  background: var(--surface);
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: var(--surface-2);
   padding: 0 1rem;
   font-size: 1rem;
+  font-weight: 700;
   outline: none;
 }
 .field:focus {
   border-color: var(--accent);
 }
+/* Chunky buttons (docs/06): uppercase, 4px darker bottom edge, press down 2px. */
 .btn-primary,
 .btn-secondary {
-  min-height: 3rem;
-  border-radius: 0.75rem;
+  min-height: 46px;
+  border-radius: 16px;
   padding: 0 1rem;
   font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 4px solid rgb(0 0 0 / 0.25);
+  transition: transform 80ms ease, border-bottom-width 80ms ease;
+}
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
 }
 .btn-primary {
   background: var(--accent);
   color: var(--accent-fg);
 }
-.btn-primary:disabled {
+.btn-primary:disabled,
+.btn-secondary:disabled {
   opacity: 0.6;
 }
 .btn-secondary {
-  border: 1px solid var(--line);
-  background: var(--surface-2);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-bottom-width: 4px;
 }
 }
 
