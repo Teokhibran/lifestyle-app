@@ -6,6 +6,7 @@ import { addDays, todayIn, weekdayKey, weekStart } from "@/lib/dates";
 import type { Entry } from "@/lib/entries";
 import { dayTotals, isFoodRow, toBase } from "@/lib/totals";
 import { isUnlocked, type AchievementRule, type Counts } from "./achievements";
+import { isPR, topSet, type Top } from "./lifts";
 import { award, type Admin, type LevelInfo, type Paid } from "./award";
 import { allMeals, fiberHit, kcalState, proteinHit, reportLine, streakResults, type DayFacts, type Targets } from "./day";
 import { pickQuests, questProgress, type QuestKey } from "./quests";
@@ -177,7 +178,7 @@ function sum(paid: Paid[], quests: QuestView[], levels: Array<LevelInfo | undefi
   return {
     xp: paid.reduce((a, p) => a + p.xp, 0),
     coins: paid.reduce((a, p) => a + p.coins, 0),
-    paid: paid.filter((p) => p.xp || p.coins),
+    paid: paid.filter((p) => p.xp || p.coins || p.note?.startsWith("PR:")),
     quests,
     level: lv.length ? { ...lv[lv.length - 1], levelUp: lv.some((l) => l.levelUp) } : null,
   };
@@ -209,6 +210,7 @@ export async function afterWrite(userId: string, w: { entryIds?: string[]; worko
       const { data: wo } = await c.db.from("workouts").select("id, date, status").eq("user_id", userId).eq("id", w.workoutId).maybeSingle();
       if (wo?.status === "done" && wo.date <= c.today) {
         await pay({ kind: "workout", refId: "day", date: wo.date, refTable: "workouts" });
+        for (const a of await liftAwards(c, wo.id, wo.date)) await pay(a);
         dates.add(wo.date);
       }
     }
@@ -227,6 +229,48 @@ export async function afterWrite(userId: string, w: { entryIds?: string[]; worko
     console.error("game afterWrite", e);
     return null;
   }
+}
+
+/** PRs (beat every earlier session of the same lift and version) and progressions earned in a workout. */
+async function liftAwards(c: Ctx, workoutId: string, date: string): Promise<Array<Parameters<typeof award>[2]>> {
+  type S = { exercise_id: string | null; exercise_name: string; weight: number | null; reps: number | null; is_warmup: boolean; workout_id: string; workouts: { date: string; status: string } };
+  const { data: mine } = await c.db.from("workout_sets").select("exercise_id, exercise_name, weight, reps, is_warmup").eq("workout_id", workoutId).eq("user_id", c.userId);
+  const ids = [...new Set((mine ?? []).map((m) => m.exercise_id).filter(Boolean))] as string[];
+  if (!ids.length) return [];
+  const [{ data: past }, { data: exs }, { data: targets }] = await Promise.all([
+    c.db
+      .from("workout_sets")
+      .select("exercise_id, exercise_name, weight, reps, is_warmup, workout_id, workouts!inner(date, status)")
+      .eq("user_id", c.userId)
+      .in("exercise_id", ids)
+      .eq("workouts.status", "done")
+      .neq("workout_id", workoutId),
+    c.db.from("exercises").select("id, name, assisted").in("id", ids),
+    c.db.from("exercise_targets").select("exercise_id, best_weight, next_weight").eq("workout_id", workoutId),
+  ]);
+  const ex = new Map((exs ?? []).map((e) => [e.id, e]));
+  const out: Array<Parameters<typeof award>[2]> = [];
+  const groups = new Map<string, typeof mine>();
+  for (const m of mine ?? []) if (m.exercise_id) groups.set(`${m.exercise_id}|${m.exercise_name.toLowerCase()}`, [...(groups.get(`${m.exercise_id}|${m.exercise_name.toLowerCase()}`) ?? []), m]);
+  for (const [key, sets] of groups) {
+    const [id, version] = key.split("|");
+    const assisted = !!ex.get(id)?.assisted;
+    const cur = topSet(sets ?? [], assisted);
+    const byWorkout = new Map<string, S[]>();
+    for (const p of (past ?? []) as unknown as S[]) {
+      if (p.exercise_id !== id || p.exercise_name.toLowerCase() !== version || p.workouts.date > date) continue;
+      byWorkout.set(p.workout_id, [...(byWorkout.get(p.workout_id) ?? []), p]);
+    }
+    const prev = [...byWorkout.values()].map((ss) => topSet(ss, assisted)).filter(Boolean) as Top[];
+    if (cur && isPR(prev, cur, assisted))
+      out.push({ kind: "pr", refId: id, date, refTable: "exercises", note: `PR: ${sets![0].exercise_name} ${cur.weight} x ${cur.reps}` });
+  }
+  for (const t of targets ?? []) {
+    if (t.best_weight == null || t.next_weight == null) continue;
+    const up = ex.get(t.exercise_id)?.assisted ? t.next_weight < t.best_weight : t.next_weight > t.best_weight;
+    if (up) out.push({ kind: "progression", refId: t.exercise_id, date, refTable: "exercises", note: `Progression: ${ex.get(t.exercise_id)?.name ?? "lift"}` });
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------

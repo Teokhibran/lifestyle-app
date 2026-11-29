@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DeleteWorkout, SessionActions } from "@/components/SessionActions";
+import { LiveSession, type LiveExercise } from "@/components/train/LiveSession";
+import { liftLevels } from "@/lib/server/lift-levels";
 import { cap } from "@/components/WeekStrip";
 import { dayLabel, isIsoDate, todayIn, weekdayKey, weekStart } from "@/lib/dates";
 import { setsText, type SetLog } from "@/lib/progression";
@@ -17,9 +19,10 @@ export default async function SessionPage({ params }: PageProps<"/train/[date]">
   if (!isIsoDate(date)) notFound();
   const { supabase, userId } = await requireSession();
   const { settings } = await getSettings(supabase);
-  const [program, targets, { data: logged, error }] = await Promise.all([
+  const [program, targets, levels, { data: logged, error }] = await Promise.all([
     loadProgram(supabase, userId),
     loadTargets(supabase, userId),
+    liftLevels(supabase, userId),
     supabase
       .from("workouts")
       .select("id, session_type, status, notes, workout_sets(exercise_name, exercise_id, set_no, weight, unit, reps, is_warmup)")
@@ -34,13 +37,32 @@ export default async function SessionPage({ params }: PageProps<"/train/[date]">
   const type = workouts.find((w) => w.status === "done")?.session_type ?? (planned === "rest" ? "rest" : planned);
   const exercises = program.filter((e) => e.session_type === type && e.active);
   const latest = (id: string) => targets.latest.filter((t) => t.exercise_id === id);
+  const today = todayIn(settings.timezone);
+  const live: LiveExercise[] = exercises.map((e) => {
+    const t = latest(e.id).find((x) => !x.exercise_name || x.exercise_name === e.name) ?? latest(e.id)[0];
+    const up = t?.next_weight != null && t.best_weight != null && (e.assisted ? t.next_weight < t.best_weight : t.next_weight > t.best_weight);
+    return {
+      id: e.id,
+      name: e.name,
+      sets: e.sets,
+      rep_min: e.rep_min,
+      rep_max: e.rep_max,
+      rep_note: e.rep_note,
+      step: e.step,
+      per_side: e.per_side,
+      assisted: e.assisted,
+      level: levels.get(e.id) ?? 1,
+      target: t ? { weight: t.next_weight ?? t.best_weight, reps: up ? e.rep_min : (t.best_reps ?? e.rep_min), text: t.next_reps_text } : null,
+    };
+  });
+  const canLog = type !== "rest" && date <= today && live.length > 0 && !workouts.some((w) => w.status === "done");
 
   return (
     <section className="flex flex-col gap-4 px-4 pt-2">
       <Link href={`/train?week=${weekStart(date)}`} className="-ml-1 flex min-h-11 items-center self-start px-1 text-link">
         ‹ Train
       </Link>
-      <h1 className="text-2xl font-semibold">
+      <h1 className="text-2xl">
         {dayLabel(date)} · {type === "rest" ? "Rest" : cap(type)}
       </h1>
       {planned !== "rest" && type !== planned && <p className="-mt-3 text-sm text-muted">Planned: {cap(planned)}</p>}
@@ -73,6 +95,8 @@ export default async function SessionPage({ params }: PageProps<"/train/[date]">
         );
       })}
 
+      {canLog && <LiveSession date={date} sessionType={type} exercises={live} />}
+
       {exercises.length > 0 && (
         <div className="flex flex-col gap-1">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">Plan</h2>
@@ -82,7 +106,9 @@ export default async function SessionPage({ params }: PageProps<"/train/[date]">
               return (
                 <li key={e.id} className="flex flex-col gap-0.5 px-3 py-2">
                   <span className="flex justify-between gap-3">
-                    <span>{e.name}</span>
+                    <span>
+                      {e.name} <span className="num text-xs text-link">Lv {levels.get(e.id) ?? 1}</span>
+                    </span>
                     <span className="shrink-0 text-sm text-muted">
                       {e.sets} x {e.rep_min}-{e.rep_max}
                       {e.rep_note ? ` ${e.rep_note}` : ""}
@@ -110,7 +136,7 @@ export default async function SessionPage({ params }: PageProps<"/train/[date]">
       <SessionActions
         date={date}
         sessionType={type === "rest" ? null : type}
-        isFuture={date > todayIn(settings.timezone)}
+        isFuture={date > today}
         exercises={program.filter((e) => e.active).map((e) => ({ name: e.name, session_type: e.session_type }))}
       />
     </section>

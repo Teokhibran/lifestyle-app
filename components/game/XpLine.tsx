@@ -9,6 +9,7 @@ export function gameText(g: GameLine): string | null {
   const parts: string[] = [];
   if (g.xp) parts.push(`+${g.xp} XP`);
   if (g.coins) parts.push(`+${g.coins} coins`);
+  for (const p of g.paid.filter((x) => x.note?.startsWith("PR:"))) parts.push(p.note!);
   const badge = g.paid.find((p) => p.note?.startsWith("Badge:"));
   if (badge) parts.push(badge.note!.replace("Badge: ", "badge: "));
   const q = g.quests.find((x) => !x.done && x.progress > 0 && /protein/i.test(x.title)) ?? g.quests.find((x) => !x.done && x.progress > 0);

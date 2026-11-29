@@ -91,8 +91,8 @@ Checks:
 ## Phase 9: training, game-ified
 Build: Train session → Start → set logger (prefilled targets, per-side weights, rest timer) saving through `/api/workouts`; PR detection + gold flash; lift levels; STR stat; workout XP.
 Checks:
-- [ ] A full Push session logged in the set logger shows next targets like the Log does (bench → 99).
-- [ ] A PR gives XP and shows on Current numbers / Progress.
+- [ ] (to test) A full Push session logged in the set logger shows next targets like the Log does (bench → 99). (Same `logWorkout` path as the Log and form; checked the logger renders with targets prefilled locally, nothing saved.)
+- [ ] (to test) A PR gives XP and shows on Current numbers / Progress. (Unit-tested PR rule; PRs show in gold on the Lifts page, the Current numbers page renamed.)
 
 ## Phase 10: cookbook
 Build: recipe tables, bucket `recipes`, import pipeline (JSON-LD, readable text, YouTube transcript, TikTok/Instagram oEmbed, photos, video frames), units and rules tables, nutrition from saved foods + one Haiku call, preview + save, Cookbook grid, recipe page (per-person swaps, servings scaling), Ideas (Haiku), Cooking mode, cooked → leftovers, `scripts/seed-recipes.py` for Teo's rotation, `/api/import-share` + Shortcut help, `numbers_pending` at the cap.

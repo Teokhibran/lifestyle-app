@@ -3,6 +3,7 @@ import { Screen } from "@/components/Screen";
 import { STATE_LABEL, WeekStrip, cap } from "@/components/WeekStrip";
 import { addDays, dayLabel, isIsoDate, todayIn, weekLabel, weekStart } from "@/lib/dates";
 import { getSettings } from "@/lib/server/data";
+import { STAT_HELP } from "@/lib/game/stats";
 import { requireSession } from "@/lib/server/session";
 import { loadProgram, loadTargets, trainDays, weekWorkouts } from "@/lib/server/training";
 
@@ -20,6 +21,8 @@ export default async function TrainPage({ searchParams }: PageProps<"/train">) {
     loadTargets(supabase, userId),
   ]);
   const days = trainDays(start, today, settings.schedule ?? {}, workouts);
+  const { data: gs } = await supabase.from("game_state").select("stats").eq("user_id", userId).maybeSingle();
+  const str = (gs?.stats as { str?: number } | null)?.str ?? 0;
   const done = days.filter((d) => d.state === "done").length;
   const planned = days.filter((d) => d.planned !== "rest").length;
 
@@ -54,6 +57,20 @@ export default async function TrainPage({ searchParams }: PageProps<"/train">) {
         </Link>
       </div>
 
+      <div className="card flex items-center gap-3 p-3.5">
+        <span className="tile bg-train-tint num text-train-ink">STR</span>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between">
+            <span className="font-black">Strength {str}</span>
+            <span className="text-xs text-muted">of 100</span>
+          </div>
+          <div className="my-1 h-2.5 overflow-hidden rounded-full bg-track">
+            <div className="h-full rounded-full bg-train" style={{ width: `${str}%` }} />
+          </div>
+          <p className="text-xs text-muted">{STAT_HELP.str}</p>
+        </div>
+      </div>
+
       <WeekStrip days={days} today={today} />
 
       <Link href={`/train/${focus.date}`} className={`card flex flex-col gap-2 p-4 ${focus.date === today && focusType !== "rest" ? "border-train" : ""}`}>
@@ -85,7 +102,7 @@ export default async function TrainPage({ searchParams }: PageProps<"/train">) {
       </Link>
       <div className="grid grid-cols-2 gap-2">
         <Link href="/train/numbers" className="btn-secondary flex items-center justify-center">
-          Current numbers
+          Lifts
         </Link>
         <Link href="/settings/program" className="btn-secondary flex items-center justify-center">
           Program
