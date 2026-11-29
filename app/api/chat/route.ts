@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { SPEND_CAP_USD } from "@/lib/claude/client";
 import { runChat } from "@/lib/claude/run";
+import { afterWrite } from "@/lib/game/engine";
 import { isIsoDate, todayIn, weekStart } from "@/lib/dates";
 import { getSettings } from "@/lib/server/data";
 import { HttpError, handle, requireSession } from "@/lib/server/session";
@@ -136,10 +137,14 @@ export const POST = handle(async (req: Request) => {
     .single();
   if (aErr) throw new Error(aErr.message);
 
+  // Game: pay for what this message logged (idempotent per row), shown as one line under the reply.
+  const game = await afterWrite(userId, { entryIds: result.entryIds, workoutId: result.workoutId });
+
   return Response.json({
     userMessage: { ...userMsg, image_url: await signedUrl(supabase, imagePath) },
     message: reply,
     pending: result.pending,
     saved: result.saved,
+    game,
   });
 });

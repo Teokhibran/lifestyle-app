@@ -38,10 +38,10 @@ describe("weekly weigh-in and the evening food reminder", () => {
     const eve = { date: "2026-11-24", weekday: "tue" as const, time: "20:35" };
     const food = { dinnerLogged: false, kcal: 1265.4, protein_g: 99.1, kcalTarget: 1900, proteinTarget: 140 };
     expect(dueReminders({ ...base, now: eve, food })).toEqual([
-      { kind: "food_log", title: "Log today's food", body: "So far: 1265 of 1900 kcal, 99 of 140 g protein. Add what you ate.", url: "/log" },
+      { kind: "food_log", title: "Log today's food", body: "So far: 1265 of 1900 kcal, 99 of 140 g protein. Protein quest 71%. Add what you ate.", url: "/log" },
     ]);
     expect(dueReminders({ ...base, now: eve, food: { ...food, dinnerLogged: true } })).toEqual([]);
-    expect(dueReminders({ ...base, now: eve, food: { ...food, kcal: null } })[0].body).toBe("Nothing logged yet today. Add what you ate.");
+    expect(dueReminders({ ...base, now: eve, food: { ...food, kcal: null } })[0].body).toBe("Nothing logged yet today. Protein quest 71%. Add what you ate.");
     expect(dueReminders({ ...base, now: { ...eve, time: "20:10" }, food })).toEqual([]);
   });
 

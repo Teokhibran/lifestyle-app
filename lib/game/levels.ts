@@ -23,3 +23,12 @@ export function titleFor(level: number): string {
 export function kcalRange(target: number): { low: number; high: number; floor: number } {
   return { low: target - 150, high: target + 100, floor: Math.max(1200, target - 400) };
 }
+
+/** Avatar gear unlocked by level (docs/10): headband, belt, gloves, cape. */
+export const GEAR: Array<{ key: string; label: string; level: number }> = [
+  { key: "headband", label: "Headband", level: 1 },
+  { key: "belt", label: "Belt", level: 5 },
+  { key: "gloves", label: "Gloves", level: 10 },
+  { key: "cape", label: "Cape", level: 15 },
+];
+export const gearFor = (level: number) => GEAR.filter((g) => level >= g.level).map((g) => g.key);

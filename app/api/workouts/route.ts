@@ -1,3 +1,4 @@
+import { afterWrite } from "@/lib/game/engine";
 import { logWorkout } from "@/lib/server/training";
 import { HttpError, handle, requireSession } from "@/lib/server/session";
 import { workoutInput } from "@/lib/workout-schema";
@@ -10,5 +11,6 @@ export const POST = handle(async (req: Request) => {
   if (parsed.data.status === "done" && !parsed.data.sets.some((s) => s.reps != null))
     throw new HttpError(400, "Add at least one set with reps");
   const res = await logWorkout(supabase, userId, parsed.data);
-  return Response.json(res);
+  const game = await afterWrite(userId, { workoutId: res.workout_id });
+  return Response.json({ ...res, game });
 });

@@ -23,3 +23,11 @@ export function hourIn(timeZone: string, now: Date = new Date()): number {
   const h = new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", hourCycle: "h23" }).format(now);
   return Number(h) % 24;
 }
+
+/** The name shown in the game: settings.display_name, else the first part of the email ("teo.k@…" → "Teo"). */
+export function displayName(saved: string | null | undefined, email: string): string {
+  const n = saved?.trim();
+  if (n) return n;
+  const first = email.split("@")[0].split(/[._+-]/)[0];
+  return first.charAt(0).toUpperCase() + first.slice(1);
+}

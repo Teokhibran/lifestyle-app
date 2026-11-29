@@ -81,7 +81,9 @@ export function dueReminders(input: {
       f && f.kcal != null
         ? `So far: ${Math.round(f.kcal)}${f.kcalTarget ? ` of ${f.kcalTarget}` : ""} kcal, ${Math.round(f.protein_g ?? 0)}${f.proteinTarget ? ` of ${f.proteinTarget}` : ""} g protein. `
         : "Nothing logged yet today. ";
-    out.push({ kind: "food_log", title: "Log today's food", body: `${so}Add what you ate.`, url: "/log" });
+    // Game (docs/10): mention the protein quest.
+    const quest = f?.proteinTarget ? `Protein quest ${Math.min(100, Math.round(((f.protein_g ?? 0) / f.proteinTarget) * 100))}%. ` : "";
+    out.push({ kind: "food_log", title: "Log today's food", body: `${so}${quest}Add what you ate.`, url: "/log" });
   }
   if (input.now.weekday === r.start_week.day && due("start_week", r.start_week.time))
     out.push({

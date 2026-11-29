@@ -1,3 +1,4 @@
+import { afterWrite } from "@/lib/game/engine";
 import { entryPatch, normalizeSource } from "@/lib/entry-schema";
 import { getDay } from "@/lib/server/data";
 import { HttpError, handle, requireSession } from "@/lib/server/session";
@@ -15,8 +16,8 @@ export const PATCH = handle(async (req: Request, ctx: RouteContext<"/api/entries
     .maybeSingle();
   if (error) throw new HttpError(400, error.message);
   if (!entry) throw new HttpError(404, "Not found");
-  const day = await getDay(supabase, userId, entry.date);
-  return Response.json({ entry, totals: day.totals });
+  const [day, game] = await Promise.all([getDay(supabase, userId, entry.date), afterWrite(userId, { entryIds: [entry.id] })]);
+  return Response.json({ entry, totals: day.totals, game });
 });
 
 export const DELETE = handle(async (_req: Request, ctx: RouteContext<"/api/entries/[id]">) => {

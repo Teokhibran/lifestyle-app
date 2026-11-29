@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Markdown } from "./Markdown";
+import { XpLine, type GameLine } from "./game/XpLine";
 import { resizeImage } from "@/lib/image";
 import { dequeue, enqueue, queued, tryFetch, update, type Queued } from "@/lib/outbox";
 import { clearPendingPhoto, peekPendingPhoto } from "@/lib/pending-photo";
@@ -17,6 +18,7 @@ export type ChatMessage = {
   image_url?: string | null; // signed link (1 hour) or a local preview
   failed?: boolean;
   queued?: boolean; // waiting on the phone for a connection
+  game?: GameLine | null; // XP this message earned (shown live, not stored)
 };
 
 type Photo = { file: File; preview: string };
@@ -118,13 +120,13 @@ export function LogChat({
     queued: true,
   });
 
-  function showAnswer(q: Queued, j: { userMessage: ChatMessage; message: ChatMessage; saved?: string | null }) {
+  function showAnswer(q: Queued, j: { userMessage: ChatMessage; message: ChatMessage; saved?: string | null; game?: GameLine | null }) {
     if (q.date !== dateRef.current) return; // shows up when that day is opened
     setMessages((m) => {
       if (m.some((x) => x.id === j.message.id)) return m.filter((x) => x.id !== q.id);
       const preview = m.find((x) => x.id === q.id)?.image_url ?? null;
       const rest = m.filter((x) => x.id !== q.id);
-      return [...rest, { ...j.userMessage, image_url: preview ?? j.userMessage.image_url }, j.message];
+      return [...rest, { ...j.userMessage, image_url: preview ?? j.userMessage.image_url }, { ...j.message, game: j.game ?? null }];
     });
     // A plan, wrap or proposal ends the planning mode; a question keeps it going.
     if (q.mode !== "log" && j.saved && modeRef.current) {
@@ -329,6 +331,7 @@ export function LogChat({
               <div className="card max-w-full rounded-bl-md px-4 py-3">
                 <Markdown>{m.content}</Markdown>
               </div>
+              {m.game && <XpLine game={m.game} />}
               {!!m.entry_ids?.length && (
                 <Link href={`/today?date=${date}`} className="self-start px-1 text-sm text-link">
                   Edit {m.entry_ids.length === 1 ? "row" : `${m.entry_ids.length} rows`}

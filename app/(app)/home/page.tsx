@@ -1,13 +1,18 @@
-import { Beef, Coins, Dumbbell, Flame, Scale, Swords, Target, Utensils } from "lucide-react";
+import { Beef, CalendarCheck, Coins, Dumbbell, Flame, Gift, Leaf, Scale, Shield, Swords, Target, Utensils } from "lucide-react";
 import Link from "next/link";
 import { Bar } from "@/components/home/Bar";
+import { DayReport } from "@/components/game/DayReport";
+import { LevelUp } from "@/components/game/LevelUp";
+import { PartnerChip } from "@/components/game/PartnerChip";
 import { HeroCard } from "@/components/home/HeroCard";
-import { QuestCard } from "@/components/home/QuestCard";
+import type { AvatarLook } from "@/components/home/Avatar";
+import { QuestCard, type Tone } from "@/components/home/QuestCard";
 import { cap } from "@/components/WeekStrip";
 import { dayLabel, todayIn, weekdayKey, weekStart } from "@/lib/dates";
 import { fmt } from "@/lib/format";
+import { loadGameHome } from "@/lib/game/home";
 import { kcalRange } from "@/lib/game/levels";
-import { hourIn, nextMeal, share } from "@/lib/home";
+import { displayName, hourIn, nextMeal, share } from "@/lib/home";
 import { getDay, getSettings } from "@/lib/server/data";
 import { loadPlan } from "@/lib/server/planning";
 import { requireSession } from "@/lib/server/session";
@@ -16,14 +21,24 @@ import { loadProgram, loadTargets, trainDays, weekWorkouts } from "@/lib/server/
 export const metadata = { title: "Home" };
 
 const MEAL_LABEL = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner" } as const;
+const QUEST_LOOK: Record<string, { Icon: typeof Beef; t: Tone }> = {
+  protein: { Icon: Beef, t: "protein" },
+  kcal: { Icon: Target, t: "kcal" },
+  session: { Icon: Dumbbell, t: "train" },
+  weigh_in: { Icon: Scale, t: "water" },
+  meals: { Icon: CalendarCheck, t: "accent" },
+  fiber: { Icon: Leaf, t: "protein" },
+};
 
 // Home (HQ), docs/06 look B.
 export default async function HomePage() {
-  const { supabase, userId, email } = await requireSession();
+  const session = await requireSession();
+  const { supabase, userId, email } = session;
   const { settings } = await getSettings(supabase);
   const today = todayIn(settings.timezone);
   const start = weekStart(today);
-  const [day, workouts, program, targets, plan] = await Promise.all([
+  const [game, day, workouts, program, targets, plan] = await Promise.all([
+    loadGameHome(session),
     getDay(supabase, userId, today),
     weekWorkouts(supabase, userId, start),
     loadProgram(supabase, userId),
@@ -31,7 +46,9 @@ export default async function HomePage() {
     loadPlan(supabase, userId, start),
   ]);
 
-  const name = settings.display_name?.trim() || cap(email.split("@")[0].split(/[._+-]/)[0]);
+  const me = game.me;
+  const doneCount = me.quests.filter((q) => q.done).length;
+  const name = displayName(settings.display_name, email);
   const t = day.totals;
   const kcalTarget = settings.kcal;
   const range = kcalTarget ? kcalRange(kcalTarget) : null;
@@ -50,26 +67,49 @@ export default async function HomePage() {
   const cookToday = plan?.cooking?.find((r) => r.cook_day === weekdayKey(today));
   const idea = meal && meal !== "breakfast" ? (cookToday ?? plan?.cooking?.[0]) : undefined;
 
-  const weighDay = settings.reminders?.weigh_in?.day === weekdayKey(today);
   const kcalOver = range != null && t.kcal != null && t.kcal > range.high;
-  const kcalIn = range != null && t.kcal != null && t.kcal >= range.low && t.kcal <= range.high;
 
   return (
     <section className="flex flex-col gap-3.5 px-4 pt-4">
       <h1 className="sr-only">Home</h1>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <span className="num flex items-center gap-1 text-kcal-ink" aria-label="Log streak">
-            <Flame className="h-5 w-5" strokeWidth={2.5} aria-hidden />–
-          </span>
-          <span className="num flex items-center gap-1 text-gold-ink" aria-label="Coins">
-            <Coins className="h-5 w-5" strokeWidth={2.5} aria-hidden />0
-          </span>
+          <Link href="/profile" className="num flex items-center gap-1 text-kcal-ink" aria-label={`Log streak ${me.streaks.log?.current ?? 0} days`}>
+            <Flame className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+            {me.streaks.log?.current ?? 0}
+            {(me.streaks.log?.shields ?? 0) > 0 && <Shield className="h-4 w-4 text-water-ink" aria-label="shield" />}
+          </Link>
+          <Link href="/profile" className="num flex items-center gap-1 text-gold-ink" aria-label={`${me.coins} coins`}>
+            <Coins className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+            {me.coins}
+          </Link>
         </div>
         <span className="text-[13px] text-muted">{dayLabel(today)}</span>
       </div>
 
-      <HeroCard name={name} href="/settings" />
+      <LevelUp level={me.level} seen={me.level_seen} title={me.title} today={today} />
+      {me.dayReport && <DayReport report={me.dayReport} />}
+      <HeroCard name={name} level={me.level} title={me.title} into={me.into} span={me.span} avatar={me.avatar as AvatarLook} />
+      <div className="grid grid-cols-3 gap-2 text-center" aria-label="Streaks">
+        {(
+          [
+            ["log", "log", "text-kcal-ink"],
+            ["protein", "protein", "text-protein-ink"],
+            ["training", "training", "text-train-ink"],
+          ] as const
+        ).map(([k, label, color]) => (
+          <div key={k} className="card px-2 py-2">
+            <div className={`num flex items-center justify-center gap-1 text-xl ${color}`}>
+              <Flame className="h-4 w-4" strokeWidth={2.5} aria-hidden />
+              {me.streaks[k]?.current ?? 0}
+            </div>
+            <div className="text-[11px] text-muted">
+              {label} streak{(me.streaks[k]?.shields ?? 0) > 0 ? " · shield" : ""}
+            </div>
+          </div>
+        ))}
+      </div>
+      {game.partner && <PartnerChip p={game.partner} />}
 
       <Link href="/today" aria-label="Today's details" className="card press flex flex-col gap-3 p-4">
         <span className="text-lg font-black">Today</span>
@@ -99,32 +139,16 @@ export default async function HomePage() {
 
       <div className="flex items-baseline justify-between">
         <h2 className="text-lg">Daily quests</h2>
-        <span className="text-[13px] text-muted">XP starts with the game update</span>
+        <span className="flex items-center gap-1 text-[13px] text-muted">
+          {doneCount} / {me.quests.length}
+          <Gift className={`h-4 w-4 ${doneCount === me.quests.length && me.quests.length ? "text-gold-ink" : ""}`} aria-hidden />
+          {doneCount === me.quests.length && me.quests.length ? "chest opened +50 XP" : "chest +50 XP"}
+        </span>
       </div>
-      {settings.protein_g ? (
-        <QuestCard
-          title={`Hit ${fmt(settings.protein_g)} g protein`}
-          share={share(t.protein_g, settings.protein_g)}
-          xp={40}
-          Icon={Beef}
-          t="protein"
-        />
-      ) : null}
-      {range ? (
-        <QuestCard
-          title={`Stay in range (${fmt(range.low)}-${fmt(range.high)})`}
-          detail={kcalOver ? `${fmt(t.kcal)} kcal, over the range` : undefined}
-          share={kcalIn ? 1 : kcalOver ? 0 : share(t.kcal, range.low)}
-          xp={40}
-          Icon={Target}
-          t="kcal"
-        />
-      ) : null}
-      {!isRest ? (
-        <QuestCard title={`Finish ${cap(planned)} day`} share={trainedToday ? 1 : 0} xp={80} Icon={Dumbbell} t="train" />
-      ) : weighDay ? (
-        <QuestCard title="Weigh in" share={day.weight.kg != null ? 1 : 0} xp={15} Icon={Scale} t="water" />
-      ) : null}
+      {me.quests.map((q) => {
+        const look = QUEST_LOOK[q.key] ?? QUEST_LOOK.meals;
+        return <QuestCard key={q.key} title={q.title} share={q.progress} xp={q.xp} Icon={look.Icon} t={look.t} />;
+      })}
 
       <h2 className="text-lg">Next up</h2>
       {meal ? (

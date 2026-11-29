@@ -24,6 +24,7 @@ export default async function SettingsPage() {
       title: "Look",
       detail: `${s.theme === "system" ? "Follow iPhone" : s.theme === "dark" ? "Dark" : "Bright"}${s.display_name ? ` · ${s.display_name}` : ""}`,
     },
+    { href: "/settings/game", title: "Game", detail: `XP values · ${s.show_game_to_partner === false ? "hidden from partner" : "level shown to partner"}` },
     {
       href: "/settings/targets",
       title: "Targets and budget",

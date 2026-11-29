@@ -4,6 +4,7 @@ import { entryCreate, normalizeSource } from "@/lib/entry-schema";
 import { entryFromFood } from "@/lib/food-schema";
 import { getDay, nextSeq } from "@/lib/server/data";
 import { HttpError, handle, requireSession } from "@/lib/server/session";
+import { afterWrite } from "@/lib/game/engine";
 
 // Quick-add from a saved food: no Claude call.
 const quickAdd = z
@@ -49,6 +50,6 @@ export const POST = handle(async (req: Request) => {
     .single();
   if (error) throw new HttpError(400, error.message);
   if (foodUse) await supabase.from("foods").update({ times_used: foodUse.times_used + 1 }).eq("id", foodUse.id);
-  const day = await getDay(supabase, userId, row.date);
-  return Response.json({ entry, totals: day.totals });
+  const [day, game] = await Promise.all([getDay(supabase, userId, row.date), afterWrite(userId, { entryIds: [entry.id] })]);
+  return Response.json({ entry, totals: day.totals, game });
 });

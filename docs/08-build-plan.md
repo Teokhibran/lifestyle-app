@@ -82,11 +82,11 @@ Checks:
 ## Phase 8: game core
 Build: game tables and `household_players()`; `lib/game/*` with tests; awards wired into entries, weight, receipts, workouts (idempotent; outbox resends safe); Home hero card, XP bar, streaks, quests, chest, XP pop, level-up; Day report; `/api/cron/game` + hourly job in `scripts/setup-reminder-cron.sh`; Profile (avatar, stats hex, achievements, heatmap, link to Progress); Settings → Game; reply line with game progress; 20:30 reminder mentions the protein quest.
 Checks:
-- [ ] Logging a meal shows +10 XP; resending the same message (outbox) doesn't double-award.
-- [ ] Protein target completes the quest; 3 quests open the chest.
-- [ ] Next morning shows yesterday's Day report (both accounts, each their own).
-- [ ] A rest day doesn't break the training streak; a day under the floor gets no calorie XP.
-- [ ] Partner chip shows level only; no food or weight is reachable through game APIs (check with the other account).
+- [x] Logging a meal shows +10 XP; resending the same message (outbox) doesn't double-award. (Checked locally: second award for the same row pays 0; the chat route already returns the first reply for a resend.) (to test) on the iPhone Log.
+- [ ] (to test) Protein target completes the quest; 3 quests open the chest. (Unit-tested.)
+- [ ] (to test) Next morning shows yesterday's Day report (both accounts, each their own). (Day close checked locally via /api/cron/game.)
+- [x] A rest day doesn't break the training streak; a day under the floor gets no calorie XP. (Unit tests.)
+- [ ] (to test) Partner chip shows level only; no food or weight is reachable through game APIs (check with the other account). (`household_players()` returns name, level, title, avatar, streak counts only; game tables are read-own-rows only.)
 
 ## Phase 9: training, game-ified
 Build: Train session → Start → set logger (prefilled targets, per-side weights, rest timer) saving through `/api/workouts`; PR detection + gold flash; lift levels; STR stat; workout XP.
