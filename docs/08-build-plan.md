@@ -107,10 +107,10 @@ Checks:
 ## Phase 11: plan board
 Build: `meal_plan_slots`, `cook_batches`, `leftovers`, `pantry_items`, `grocery_lists`; board UI (day strip, slots, picker sorted by fit, batches across both boards, free food and eat-out cards, locks); `lib/plan/fill.ts` (code) + Reshuffle; Suggest (code) + New idea (Haiku); household grocery list with ticks → pantry and Cheaper swaps; Ate it / Ate it, but…; Start week saves into the board; Next up and Leftovers on Home; cook-day reminder lists the batch recipes from the board.
 Checks:
-- [ ] Fill my week on an empty board: every day in kcal range and protein within 15 g, leftovers used first, no Claude call.
-- [ ] Locked slots survive Reshuffle.
-- [ ] Both boards feed one grocery list; total vs $100 updates as cards move.
-- [ ] Ate it logs the row for the person who tapped, fills the ring, takes a leftover portion.
+- [x] Fill my week on an empty board: every day in kcal range and protein within 15 g, leftovers used first, no Claude call. (Unit tests, and locally on Teo's real cookbook: 1,846-1,954 kcal and 154-158 g every day; test slots removed.)
+- [x] Locked slots survive Reshuffle. (Checked locally.)
+- [ ] (to test) Both boards feed one grocery list; total vs $100 updates as cards move. (Unit-tested aggregation across two boards; needs the second account.)
+- [ ] (to test) Ate it logs the row for the person who tapped, fills the ring, takes a leftover portion.
 
 ## Phase 12: boss, shop, habits, wrap
 Build: household boss (damage from both people, names, settle at wrap or Sunday's job, loot); Wrap boss-fight screen before the 6-line summary; shop (household items, personal coins, shared history); habits as quests and streaks; achievements full starter set incl. Team Kill.

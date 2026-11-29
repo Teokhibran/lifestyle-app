@@ -2,6 +2,9 @@ import Link from "next/link";
 import { GroceryChecklist, ProposalCard, RecipeCard } from "@/components/PlanWidgets";
 import { Markdown } from "@/components/Markdown";
 import { Screen } from "@/components/Screen";
+import { PlanBoard } from "@/components/plan/PlanBoard";
+import { loadBoard } from "@/lib/plan/server";
+import { weekDays, weekdayKey } from "@/lib/dates";
 import { cap } from "@/components/WeekStrip";
 import { addDays, isIsoDate, shortDate, todayIn, weekLabel, weekStart } from "@/lib/dates";
 import { fmt, money } from "@/lib/format";
@@ -19,11 +22,13 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   const { supabase, userId } = await requireSession();
   const { settings, household } = await getSettings(supabase);
   const today = todayIn(settings.timezone);
-  const param = (await searchParams).week;
+  const sp = await searchParams;
+  const param = sp.week;
   const week = typeof param === "string" && isIsoDate(param) ? weekStart(param) : planningWeek(today);
   const cur = settings.currency;
 
-  const [plan, summaries, proposal, spend, weekRows] = await Promise.all([
+  const [board, plan, summaries, proposal, spend, weekRows] = await Promise.all([
+    loadBoard(supabase, userId, week),
     loadPlan(supabase, userId, week),
     loadSummaries(supabase, userId, 12),
     pendingProposal(supabase, userId),
@@ -78,7 +83,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
         </Link>
         <div className="flex-1 text-center">
           <div className="num text-lg font-bold">{weekLabel(week)}</div>
-          <div className="text-xs text-muted">{plan ? "Plan saved" : "No plan yet"}</div>
+          <div className="text-xs text-muted">{board.slots.length ? `${board.slots.length} meals planned${board.slots.every((x) => x.locked) ? " · locked" : ""}` : "Nothing planned yet"}</div>
         </div>
         <Link href={`/plan?week=${addDays(week, 7)}`} aria-label="Next week" className="flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-card text-lg text-muted">
           ›
@@ -107,6 +112,21 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
           <span className="text-[11px] text-muted">of {fmt(settings.protein_g)} g</span>
         </div>
       </div>
+
+      <PlanBoard
+        week={week}
+        days={weekDays(week)}
+        today={today}
+        slots={board.slots}
+        recipes={board.recipes.map(({ ingredients, ...r }) => (void ingredients, r))}
+        leftovers={board.leftovers}
+        batches={board.batches}
+        targets={{ kcal: settings.kcal ?? 1900, protein: settings.protein_g ?? 140 }}
+        sessions={Object.fromEntries(weekDays(week).map((d) => [d, settings.schedule?.[weekdayKey(d)] ?? "rest"]))}
+        currency={cur}
+        addRecipe={typeof sp.add === "string" && /^[0-9a-f-]{36}$/.test(sp.add) ? sp.add : null}
+        locked={!!board.grocery?.locked_at && board.slots.length > 0 && board.slots.every((x) => x.locked)}
+      />
 
       {proposal && diff && <ProposalCard id={proposal.id} summary={proposal.summary_md} diff={diff} />}
 

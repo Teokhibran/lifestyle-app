@@ -59,7 +59,9 @@ export function LogChat({
   mode: startMode = null,
   week = null,
   weekText = null,
+  prefill = null,
 }: {
+  prefill?: string | null; // "Ate it, but…" from the plan board
   date: string;
   initial: ChatMessage[];
   mode?: PlanMode | null;
@@ -70,7 +72,7 @@ export function LogChat({
   const [mode, setMode] = useState<PlanMode | null>(startMode);
   const [saved, setSaved] = useState<string | null>(null);
   // A photo picked from the + sheet (camera / receipt) arrives attached, ready to send.
-  const [text, setText] = useState(() => peekPendingPhoto()?.note ?? "");
+  const [text, setText] = useState(() => peekPendingPhoto()?.note || prefill || "");
   const [photo, setPhoto] = useState<Photo | null>(() => {
     const p = peekPendingPhoto();
     return p ? { file: p.file, preview: URL.createObjectURL(p.file) } : null;

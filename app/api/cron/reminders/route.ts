@@ -29,17 +29,22 @@ export async function POST(req: Request) {
   for (const s of settings ?? []) {
     if (!allowed.has(s.user_id)) continue;
     const now = localNow(s.timezone);
-    const [subs, log, today, plan] = await Promise.all([
+    const [subs, log, today, plan, batches] = await Promise.all([
       db.from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("user_id", s.user_id),
       db.from("reminder_log").select("kind").eq("user_id", s.user_id).eq("local_date", now.date),
       db.from("entries").select("*").eq("user_id", s.user_id).eq("date", now.date),
       db.from("plans").select("cooking").eq("user_id", s.user_id).eq("week_start", weekStart(now.date)).maybeSingle(),
+      // v2: batches on the board cooked today (household).
+      db.from("household_members").select("household_id").eq("user_id", s.user_id).maybeSingle().then(async ({ data: hm }) =>
+        hm ? db.from("cook_batches").select("recipes(title)").eq("household_id", hm.household_id).eq("cook_date", now.date) : { data: [] },
+      ),
     ]);
     const rows = (today.data ?? []) as Entry[];
     const totals = dayTotals(rows, { base: s.currency, rates: s.rates ?? {} });
     const recipes = ((plan.data?.cooking ?? []) as Array<{ name: string; cook_day?: string }>)
       .filter((r) => !r.cook_day || r.cook_day === now.weekday)
-      .map((r) => r.name);
+      .map((r) => r.name)
+      .concat(((batches.data ?? []) as unknown as Array<{ recipes: { title: string } | null }>).map((b) => b.recipes?.title ?? "").filter(Boolean));
     const due = dueReminders({
       reminders: s.reminders as Reminders,
       cookDays: s.cook_days ?? [],

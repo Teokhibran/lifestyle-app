@@ -5,6 +5,7 @@ import { DayReport } from "@/components/game/DayReport";
 import { LevelUp } from "@/components/game/LevelUp";
 import { PartnerChip } from "@/components/game/PartnerChip";
 import { HeroCard } from "@/components/home/HeroCard";
+import { AteItButton } from "@/components/plan/AteItButton";
 import type { AvatarLook } from "@/components/home/Avatar";
 import { QuestCard, type Tone } from "@/components/home/QuestCard";
 import { cap } from "@/components/WeekStrip";
@@ -37,13 +38,15 @@ export default async function HomePage() {
   const { settings } = await getSettings(supabase);
   const today = todayIn(settings.timezone);
   const start = weekStart(today);
-  const [game, day, workouts, program, targets, plan] = await Promise.all([
+  const [game, day, workouts, program, targets, plan, todaySlots, leftovers] = await Promise.all([
     loadGameHome(session),
     getDay(supabase, userId, today),
     weekWorkouts(supabase, userId, start),
     loadProgram(supabase, userId),
     loadTargets(supabase, userId),
     loadPlan(supabase, userId, start),
+    supabase.from("meal_plan_slots").select("id, slot, kind, recipe_id, servings, label, est, eaten_entry_id, recipes(title, per_serving)").eq("user_id", userId).eq("date", today).is("eaten_entry_id", null),
+    supabase.from("leftovers").select("id, label, portions_left, cooked_on").gt("portions_left", 0).order("cooked_on"),
   ]);
 
   const me = game.me;
@@ -64,6 +67,13 @@ export default async function HomePage() {
   const firstTarget = first ? targets.latest.find((x) => x.exercise_id === first.id) : undefined;
 
   const meal = nextMeal(own, hourIn(settings.timezone));
+  type PlannedSlot = { id: string; slot: string; kind: string; servings: number; label: string | null; est: Record<string, number | null>; recipes: { title: string; per_serving: Record<string, number | null> } | null };
+  const order = ["breakfast", "lunch", "dinner", "snack"];
+  const open = ((todaySlots.data ?? []) as unknown as PlannedSlot[]).sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot));
+  const nextSlot = open.find((x) => order.indexOf(x.slot) >= order.indexOf(meal ?? "snack")) ?? open[0];
+  const pk = nextSlot ? (nextSlot.recipes ? (nextSlot.recipes.per_serving?.kcal ?? 0) * nextSlot.servings : nextSlot.est?.kcal) : null;
+  const pp = nextSlot ? (nextSlot.recipes ? (nextSlot.recipes.per_serving?.protein_g ?? 0) * nextSlot.servings : nextSlot.est?.protein_g) : null;
+  const ageDays = (d: string) => Math.round((new Date(`${today}T12:00:00Z`).getTime() - new Date(`${d}T12:00:00Z`).getTime()) / 864e5) + 1;
   const cookToday = plan?.cooking?.find((r) => r.cook_day === weekdayKey(today));
   const idea = meal && meal !== "breakfast" ? (cookToday ?? plan?.cooking?.[0]) : undefined;
 
@@ -151,7 +161,24 @@ export default async function HomePage() {
       })}
 
       <h2 className="text-lg">Next up</h2>
-      {meal ? (
+      {nextSlot ? (
+        <div className="card flex items-center gap-3 p-4">
+          <div className="tile bg-kcal-tint">
+            <Utensils className="h-6 w-6 text-kcal-ink" strokeWidth={2.5} aria-hidden />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[13px] text-muted capitalize">
+              {nextSlot.slot}
+              {nextSlot.kind === "leftover" ? " · leftover" : ""}
+            </div>
+            <div className="truncate text-[17px] font-black">{nextSlot.recipes?.title ?? nextSlot.label ?? "Planned meal"}</div>
+            <div className="text-[13px] text-muted">
+              {fmt(pk ?? null)} kcal · {fmt(pp ?? null)} g
+            </div>
+          </div>
+          <AteItButton slotId={nextSlot.id} />
+        </div>
+      ) : meal ? (
         <div className="card flex items-center gap-3 p-4">
           <div className="tile bg-kcal-tint">
             <Utensils className="h-6 w-6 text-kcal-ink" strokeWidth={2.5} aria-hidden />
@@ -204,6 +231,21 @@ export default async function HomePage() {
           <div className="text-[17px] font-black">Arrives with the game update</div>
         </div>
       </div>
+
+      {(leftovers.data ?? []).length > 0 && (
+        <div className="flex flex-wrap items-center gap-2" aria-label="Leftovers in the fridge">
+          <span className="text-[13px] text-muted">Fridge:</span>
+          {(leftovers.data ?? []).map((l) => {
+            const age = ageDays(l.cooked_on);
+            const c = age >= 4 ? "border-train text-train-ink" : age >= 3 ? "border-kcal text-kcal-ink" : "border-line";
+            return (
+              <span key={l.id} className={`rounded-full border-2 bg-card px-2.5 py-1 text-xs font-extrabold ${c}`}>
+                {l.label} ×{Number(l.portions_left)} · day {age}
+              </span>
+            );
+          })}
+        </div>
+      )}
 
       <div className="flex gap-2 pb-2">
         <Link href="/today" className="btn-secondary flex flex-1 items-center justify-center">

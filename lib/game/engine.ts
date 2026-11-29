@@ -500,7 +500,7 @@ export async function checkAchievements(c: Ctx): Promise<Paid[]> {
     c.db.from("streaks").select("kind, best").eq("user_id", c.userId),
     liftData(c),
     weightCounts(c),
-    safeCount(c.db.from("recipes").select("id", { count: "exact", head: true }).eq("added_by", c.userId)),
+    safeCount(c.db.from("recipes").select("id", { count: "exact", head: true }).eq("added_by", c.userId).neq("source_type", "seed")),
     safeCount(c.db.from("recipes").select("id", { count: "exact", head: true }).eq("added_by", c.userId).in("source_type", ["youtube", "tiktok", "instagram", "video"])),
     ev("cook"),
     householdWeeks(c, weekStart(c.today), 12),

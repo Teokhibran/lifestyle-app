@@ -54,6 +54,7 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
         mode={mode as PlanMode | null}
         week={mode ? week : null}
         weekText={mode ? weekLabel(week) : null}
+        prefill={!mode && typeof sp.prefill === "string" ? sp.prefill.slice(0, 300) : null}
       />
     </Screen>
   );

@@ -1,4 +1,5 @@
 // Runs Claude's tool calls against the database, as the signed-in user (RLS on).
+import { fillBoard, pantryFromStock } from "@/lib/plan/server";
 import { z } from "zod";
 import { addDays, groceryDate, isIsoDate, shortDate, weekStart } from "@/lib/dates";
 import { NUTRIENT_KEYS, type Entry } from "@/lib/entries";
@@ -417,7 +418,15 @@ const HANDLERS: Handlers = {
     const start = run.modeWeek ?? run.ctx.weekStart;
     const plan = await savePlan(run.db, run.ctx.userId, start, input, run.ctx.household);
     run.saved = "plan";
-    return { saved: true, week_start: start, grocery_total: plan.grocery_total, budget: plan.budget, currency: run.ctx.settings.currency };
+    // v2 (docs/11): stock marks update the pantry, then Fill my week (code) fills the board for that week.
+    let board_slots_added = 0;
+    try {
+      await pantryFromStock(run.db, (input.stock_check ?? []).map((m) => ({ item: m.item, state: m.state })));
+      board_slots_added = await fillBoard(run.db, run.ctx.userId, start);
+    } catch (e) {
+      console.error("board fill after save_plan", e);
+    }
+    return { saved: true, week_start: start, grocery_total: plan.grocery_total, budget: plan.budget, currency: run.ctx.settings.currency, board_slots_added };
   },
 
   async save_week_summary(run, input) {
