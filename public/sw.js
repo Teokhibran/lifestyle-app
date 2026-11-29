@@ -1,5 +1,5 @@
 // Caches the app shell only. Pages and API data always come from the network.
-const CACHE = "shell-v1";
+const CACHE = "shell-v2"; // v2: new icons
 const SHELL = ["/offline.html", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {

@@ -1,26 +1,66 @@
 @import "tailwindcss";
 
+/*
+ * Palettes. Dark (the v2 game look, docs/06) is the default: <html data-theme="dark">.
+ * Settings -> Look "Follow iPhone" sets data-theme="system": light palette when the phone is light.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #16181d;
-  --muted: #6b7280;
-  --line: #e5e7eb;
-  --accent: #1f7a4d;
+  --background: #0b0d1a;
+  --foreground: #f2f3ff;
+  --muted: #9ca0c8;
+  --line: #2a2f55;
+  --accent: #8b5cf6;
   --accent-fg: #ffffff;
-  --surface: #f4f5f7;
-  --chart: #1f7a4d; /* chart marks; validated against the light surface */
+  --link: #c084fc;
+  --surface: #151830; /* cards */
+  --surface-2: #1e2240; /* raised / selected */
+  --chart: #34aa6e; /* chart marks; validated against dark surfaces */
+  /* Game colours */
+  --xp: #8b5cf6;
+  --xp-2: #c084fc;
+  --kcal: #fb923c;
+  --protein: #a3e635;
+  --gold: #facc15;
+  --train: #f43f5e;
+  --water: #22d3ee;
+  --danger: #f87171;
+  color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0b0b0c;
-    --foreground: #ececee;
-    --muted: #9a9ca3;
-    --line: #26272b;
-    --accent: #3fbf7f;
-    --accent-fg: #0b0b0c;
-    --surface: #17181b;
-    --chart: #34aa6e; /* a step deeper than the dark accent: passes the chart lightness band */
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+    --background: #ffffff;
+    --foreground: #16181d;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #6d28d9;
+    --accent-fg: #ffffff;
+    --link: #6d28d9;
+    --surface: #f4f5f7;
+    --surface-2: #eceef3;
+    --chart: #1f7a4d; /* validated against the light surface */
+    /* Deeper versions so text and thin marks stay readable on white */
+    --xp: #7c3aed;
+    --xp-2: #a855f7;
+    --kcal: #ea580c;
+    --protein: #4d7c0f;
+    --gold: #a16207;
+    --train: #e11d48;
+    --water: #0e7490;
+    --danger: #dc2626;
+    color-scheme: light;
+  }
+}
+
+/* `dark:` follows the app's theme, not only the phone's setting. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where([data-theme="system"], [data-theme="system"] *) {
+      @slot;
+    }
   }
 }
 
@@ -30,8 +70,38 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-link: var(--link);
   --color-surface: var(--surface);
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-card: var(--surface);
+  --color-card-2: var(--surface-2);
+  --color-xp: var(--xp);
+  --color-xp-2: var(--xp-2);
+  --color-kcal: var(--kcal);
+  --color-protein: var(--protein);
+  --color-gold: var(--gold);
+  --color-train: var(--train);
+  --color-water: var(--water);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-grotesk), var(--font-inter), system-ui, sans-serif;
+}
+
+/* A card: 20px radius, 1px line border (docs/06). */
+@utility card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+/* The active / featured card: raised colour with a soft inner glow. */
+@utility card-active {
+  background: var(--surface-2);
+  border-color: var(--xp);
+  box-shadow: inset 0 0 24px color-mix(in srgb, var(--xp) 22%, transparent);
+}
+/* Space Grotesk with tabular figures, for numbers and headings. */
+@utility num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
 }
 
 @utility pt-safe {
@@ -40,9 +110,9 @@
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }
-/* Room for the bottom tab bar (56px) plus the home indicator. */
+/* Room for the bottom bar (64px, the raised + sticks up 20px) plus the home indicator. */
 @utility pb-tabs {
-  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
 }
 
 html {
@@ -56,6 +126,13 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+@layer components {
 /* Shared controls. 16px text stops iOS zooming into inputs; 48px height for thumbs. */
 .field {
   min-height: 3rem;
@@ -74,8 +151,9 @@ body {
   min-height: 3rem;
   border-radius: 0.75rem;
   padding: 0 1rem;
+  font-family: var(--font-display);
   font-size: 1rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 .btn-primary {
   background: var(--accent);
@@ -86,6 +164,8 @@ body {
 }
 .btn-secondary {
   border: 1px solid var(--line);
+  background: var(--surface-2);
+}
 }
 
 /* Claude replies in the Log */

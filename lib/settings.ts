@@ -29,7 +29,18 @@ export type Settings = {
   sessions_per_week: number | null;
   cook_days: string[];
   reminders: Reminders;
+  // v2
+  display_name: string | null;
+  max_loss_kg_week: number | null;
+  theme: Theme;
+  show_game_to_partner: boolean;
+  game_sounds: boolean;
 };
+
+export const THEMES = ["dark", "system"] as const;
+export type Theme = (typeof THEMES)[number];
+/** Cookie mirror of settings.theme so the root layout can paint the right palette without a DB read. */
+export const THEME_COOKIE = "theme";
 
 export type Household = { id: string; weekly_budget: number | null; pantry_start: number | null };
 
@@ -56,6 +67,11 @@ export const DEFAULT_SETTINGS: Omit<Settings, "id" | "user_id"> = {
   sessions_per_week: 5,
   cook_days: ["sun", "wed"],
   reminders: DEFAULT_REMINDERS,
+  display_name: null,
+  max_loss_kg_week: 0.7,
+  theme: "dark",
+  show_game_to_partner: true,
+  game_sounds: false,
 };
 
 const num = z.number().finite().nonnegative().nullable();
@@ -108,6 +124,11 @@ export const settingsPatch = z
         cook: z.object({ on: z.boolean(), time: hhmm }),
       })
       .strict(),
+    display_name: z.string().trim().max(40).nullable(),
+    max_loss_kg_week: z.number().finite().min(0.1).max(2).nullable(),
+    theme: z.enum(THEMES),
+    show_game_to_partner: z.boolean(),
+    game_sounds: z.boolean(),
     // Shared with the household.
     weekly_budget: num,
     pantry_start: z.number().finite().nullable(),
