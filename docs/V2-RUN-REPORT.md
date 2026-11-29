@@ -19,7 +19,7 @@ Checks I could run here are ticked in `docs/08-build-plan.md`; the ones that nee
 
 ## Before you test the preview
 1. **Claude on the preview.** `ANTHROPIC_API_KEY` is set for Production only in Vercel, so on the preview the Log, recipe reading and Ideas will say the key isn't working. Everything else works. To test Claude there, add the key to Preview (`npx vercel env add ANTHROPIC_API_KEY preview`) and redeploy the branch. Or test those parts after merging.
-2. **Hourly game job.** After merging, run `./scripts/setup-reminder-cron.sh` once. It adds the hourly `/api/cron/game` job. Until then, a day is still closed the first time you open Home the next morning.
+2. **Daily game job.** After merging, run `./scripts/setup-reminder-cron.sh` once. It adds a silent once-a-day `/api/cron/game` job (09:05 UTC) that closes yesterday for both of you. Until then, a day is still closed the first time you open Home the next morning.
 3. Your game starts at level 1 with 0 XP (no back-dated XP). Streaks start from the last 60 days of logs. Your wife hasn't opened the app since the household was made: she has no game row and no partner chip shows yet. Her first open creates both.
 
 ## What to test on the iPhone

@@ -7,8 +7,9 @@ import { adminClient } from "@/lib/supabase/admin";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-// POST /api/cron/game — hourly from pg_cron (docs/10). Closes each person's previous day once their
-// local time is 03:00-03:59 (Home also closes it on first open, whichever comes first). ?all=1 ignores the hour.
+// POST /api/cron/game — once a day from pg_cron with ?all=1 (09:05 UTC): closes each person's finished days.
+// Without ?all=1 it only acts for people whose local time is 03:00-03:59 (for an hourly schedule).
+// Home also closes the day on first open, whichever comes first; closing is idempotent.
 export async function POST(req: Request) {
   if (!authorized(req)) return Response.json({ error: "Not allowed" }, { status: 401 });
   const all = new URL(req.url).searchParams.get("all") === "1";
