@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { BookOpen, Camera, Dumbbell, MessageCircle, Receipt, Scale, Utensils, X } from "lucide-react";
+import { BookOpen, Camera, Dumbbell, ImageUp, MessageCircle, Receipt, Scale, Utensils, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -9,14 +9,14 @@ import { setPendingPhoto } from "@/lib/pending-photo";
 
 type Item = { label: string; sub: string; Icon: typeof Utensils; color: string } & (
   | { href: string }
-  | { photo: "camera" | "receipt" }
+  | { photo: "camera" | "receipt" | "workout" }
 );
 
 // The + sheet: the fast ways in. Everything still lands on the existing screens (Log, Today, Train).
 export function QuickSheet({ open, onClose, today }: { open: boolean; onClose: () => void; today: string }) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
-  const kind = useRef<"camera" | "receipt">("camera");
+  const kind = useRef<"camera" | "receipt" | "workout">("camera");
 
   useEffect(() => {
     if (!open) return;
@@ -29,9 +29,10 @@ export function QuickSheet({ open, onClose, today }: { open: boolean; onClose: (
     { label: "Log food", sub: "Type what you ate", Icon: Utensils, color: "text-kcal-ink", href: "/log" },
     { label: "Photo", sub: "Meal or label", Icon: Camera, color: "text-kcal-ink", photo: "camera" },
     { label: "Weigh-in", sub: "kg, no Claude", Icon: Scale, color: "text-water-ink", href: "/today?add=weight" },
-    { label: "Log workout", sub: "Today's session", Icon: Dumbbell, color: "text-train-ink", href: `/train/${today}` },
+    { label: "Workout screenshot", sub: "Hevy or any app", Icon: ImageUp, color: "text-train-ink", photo: "workout" },
+    { label: "Set logger", sub: "Log sets as you go", Icon: Dumbbell, color: "text-train-ink", href: `/train/${today}` },
     { label: "Receipt", sub: "Groceries or eating out", Icon: Receipt, color: "text-gold-ink", photo: "receipt" },
-    { label: "Import recipe", sub: "Cookbook, coming soon", Icon: BookOpen, color: "text-protein-ink", href: "/cookbook" },
+    { label: "Import recipe", sub: "Link, video or photo", Icon: BookOpen, color: "text-protein-ink", href: "/cookbook/import" },
     { label: "Ask", sub: "Question for Claude", Icon: MessageCircle, color: "text-link", href: "/log" },
   ];
 
@@ -48,7 +49,7 @@ export function QuickSheet({ open, onClose, today }: { open: boolean; onClose: (
           const file = e.target.files?.[0];
           e.target.value = "";
           if (!file) return;
-          setPendingPhoto({ file, note: kind.current === "receipt" ? "Receipt" : "" });
+          setPendingPhoto({ file, note: kind.current === "receipt" ? "Receipt" : kind.current === "workout" ? "Workout screenshot" : "" });
           onClose();
           router.push("/log");
         }}
@@ -94,7 +95,7 @@ export function QuickSheet({ open, onClose, today }: { open: boolean; onClose: (
                   );
                   const cls = "card press flex min-h-16 w-full items-center gap-3 px-3 py-2";
                   return (
-                    <li key={it.label} className={it.label === "Ask" ? "col-span-2" : undefined}>
+                    <li key={it.label}>
                       {"href" in it ? (
                         <Link href={it.href} className={cls} onClick={onClose}>
                           {inner}

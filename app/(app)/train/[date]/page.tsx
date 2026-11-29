@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DeleteWorkout, SessionActions } from "@/components/SessionActions";
 import { LiveSession, type LiveExercise } from "@/components/train/LiveSession";
+import { ScreenshotButton } from "@/components/train/ScreenshotButton";
 import { liftLevels } from "@/lib/server/lift-levels";
 import { cap } from "@/components/WeekStrip";
 import { dayLabel, isIsoDate, todayIn, weekdayKey, weekStart } from "@/lib/dates";
@@ -95,6 +96,7 @@ export default async function SessionPage({ params }: PageProps<"/train/[date]">
         );
       })}
 
+      {date <= today && <ScreenshotButton date={date} today={today} className={canLog || workouts.length ? "btn-secondary" : "btn-primary bg-train text-white"} />}
       {canLog && <LiveSession date={date} sessionType={type} exercises={live} />}
 
       {exercises.length > 0 && (
