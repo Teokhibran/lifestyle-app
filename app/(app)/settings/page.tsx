@@ -56,6 +56,7 @@ export default async function SettingsPage() {
         .join(" · ") || "off",
     },
     { href: "/settings/foods", title: "Saved foods", detail: `${foodCount} saved` },
+    { href: "/settings/shortcut", title: "Shortcut", detail: "Share sheet → Save to Lifestyle (recipe links)" },
     { href: "/settings/data", title: "Data", detail: "Import and export CSV" },
     {
       href: "/settings/usage",

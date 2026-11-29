@@ -97,12 +97,12 @@ Checks:
 ## Phase 10: cookbook
 Build: recipe tables, bucket `recipes`, import pipeline (JSON-LD, readable text, YouTube transcript, TikTok/Instagram oEmbed, photos, video frames), units and rules tables, nutrition from saved foods + one Haiku call, preview + save, Cookbook grid, recipe page (per-person swaps, servings scaling), Ideas (Haiku), Cooking mode, cooked → leftovers, `scripts/seed-recipes.py` for Teo's rotation, `/api/import-share` + Shortcut help, `numbers_pending` at the cap.
 Checks:
-- [ ] A recipe site with JSON-LD imports with no Claude call for the structure (Usage shows only the small nutrition call or none).
-- [ ] A YouTube link imports from the transcript; guessed amounts marked approx.
-- [ ] A TikTok link with a full caption imports; one without asks for a screen recording, and that works.
-- [ ] A recipe with rice shows Teo's swap but not his wife's (unless her rules say so).
-- [ ] Share → Shortcut → import screen opens with the link.
-- [ ] Month's Claude spend still under $3 after 10 imports.
+- [ ] (to test) A recipe site with JSON-LD imports with no Claude call for the structure (Usage shows only the small nutrition call or none). (JSON-LD parsing unit-tested on 3 fixtures; a live import of a page without JSON-LD worked with one Haiku call.)
+- [ ] (to test) A YouTube link imports from the transcript; guessed amounts marked approx.
+- [ ] (to test) A TikTok link with a full caption imports; one without asks for a screen recording, and that works.
+- [x] A recipe with rice shows Teo's swap but not his wife's (unless her rules say so). (Unit test; swaps come from each person's own blueprint rules.) (to test) on both phones.
+- [ ] (to test) Share → Shortcut → import screen opens with the link. (Setup steps in Settings → Shortcut.)
+- [ ] (to test) Month's Claude spend still under $3 after 10 imports. (Each import is at most 2 Haiku calls, counted in Usage under the cap.)
 
 ## Phase 11: plan board
 Build: `meal_plan_slots`, `cook_batches`, `leftovers`, `pantry_items`, `grocery_lists`; board UI (day strip, slots, picker sorted by fit, batches across both boards, free food and eat-out cards, locks); `lib/plan/fill.ts` (code) + Reshuffle; Suggest (code) + New idea (Haiku); household grocery list with ticks → pantry and Cheaper swaps; Ate it / Ate it, but…; Start week saves into the board; Next up and Leftovers on Home; cook-day reminder lists the batch recipes from the board.

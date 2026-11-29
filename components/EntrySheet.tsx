@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { MEALS, NUTRIENT_KEYS, NUTRIENT_LABELS, type Entry, type Meal } from "@/lib/entries";
 
@@ -91,6 +92,7 @@ export function EntrySheet({
   const [draft, setDraft] = useState<Draft>(() =>
     toDraft(entry ?? { currency: defaultCurrency, date, ...preset }),
   );
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -275,6 +277,23 @@ export function EntrySheet({
             {busy ? "Saving…" : "Save"}
           </button>
         </div>
+        {entry && entry.source === "home" && ["breakfast", "lunch", "dinner", "snack"].includes(entry.meal) && (
+          <button
+            type="button"
+            disabled={busy}
+            className="self-center text-sm text-link"
+            onClick={async () => {
+              setBusy(true);
+              const res = await fetch("/api/recipes/from-entry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ entry_id: entry.id }) }).catch(() => null);
+              const j = await res?.json().catch(() => null);
+              setBusy(false);
+              if (res?.ok) router.push(`/cookbook/${j.id}`);
+              else setError(j?.error ?? "Couldn't save the recipe.");
+            }}
+          >
+            Save as recipe
+          </button>
+        )}
       </div>
     </div>
   );

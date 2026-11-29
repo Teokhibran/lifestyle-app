@@ -15,7 +15,14 @@ export const POST = handle(async (req: Request) => {
   if (!ext) throw new HttpError(400, "Send a JPEG, PNG or WebP image");
   if (file.size > MAX_BYTES) throw new HttpError(413, "Image is too big (max 5 MB)");
 
-  const { settings } = await getSettings(supabase);
+  const { settings, household } = await getSettings(supabase);
+  // Recipe photos and video frames go to the household's folder in the recipes bucket (kept, not cleaned up).
+  if (form?.get("folder") === "recipes") {
+    const rpath = `${household.id}/${crypto.randomUUID()}.${ext}`;
+    const up = await supabase.storage.from("recipes").upload(rpath, file, { contentType: file.type, upsert: false });
+    if (up.error) throw new HttpError(400, up.error.message);
+    return Response.json({ path: rpath });
+  }
   const month = todayIn(settings.timezone).slice(0, 7);
   const path = `${userId}/${month}/${crypto.randomUUID()}.${ext}`;
   const { error } = await supabase.storage

@@ -325,3 +325,86 @@ export function toolsFor(mode: ChatMode): Tool[] {
   if (mode === "log") return TOOLS;
   return [PLANNING_TOOLS[mode], BY_NAME.get_history, BY_NAME.ask_user];
 }
+
+// ---------------------------------------------------------------------------
+// Recipes (docs/04 v2): one tool per call, forced.
+// ---------------------------------------------------------------------------
+const recipeDraft = {
+  type: "object",
+  properties: {
+    title: { type: "string" },
+    servings: { type: "number", description: "Portions the recipe makes." },
+    prep_min: { type: ["integer", "null"] },
+    cook_min: { type: ["integer", "null"] },
+    tags: { type: "array", items: { type: "string" }, description: "From: breakfast, lunch, dinner, snack, batch, high-protein, cheap, quick, no-cook, one-pan." },
+    ingredients: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          name: { type: "string", description: "Plain ingredient name, lower case (\"chicken breast\")." },
+          grams: { type: ["number", "null"], description: "Grams for the whole recipe; estimate when not stated." },
+          qty_text: { type: "string", description: "Amount as written in the source (\"1.75 lb\", \"2 cups\")." },
+          approx: { type: "boolean", description: "true when grams are your estimate." },
+        },
+        required: ["name", "grams", "qty_text", "approx"],
+      },
+    },
+    steps: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { n: { type: "integer" }, text: { type: "string", description: "One short step: pan, heat, order, time, how to tell it's done." }, timer_sec: { type: ["integer", "null"] } },
+        required: ["n", "text", "timer_sec"],
+      },
+    },
+    notes: { type: "string", description: "Anything you assumed or changed, one line. Empty if nothing." },
+  },
+  required: ["title", "servings", "ingredients", "steps", "tags"],
+} as const;
+
+export const RECIPE_TOOLS: Record<"save_recipe_draft" | "ingredient_nutrition" | "recipe_ideas", Tool> = {
+  save_recipe_draft: {
+    name: "save_recipe_draft",
+    description: "Save the recipe you read. Only what the source says plus gram estimates; don't invent steps.",
+    input_schema: recipeDraft as unknown as Tool["input_schema"],
+  },
+  ingredient_nutrition: {
+    name: "ingredient_nutrition",
+    description: "Nutrition per 100 g of each ingredient, raw unless the name says cooked. Null when unknown; never 0 for unknown.",
+    input_schema: {
+      type: "object",
+      properties: {
+        items: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              name: { type: "string" },
+              per_100g: { type: "object", properties: nutrients },
+              price_per_100g_usd: { type: ["number", "null"], description: "Typical US grocery price per 100 g." },
+            },
+            required: ["name", "per_100g"],
+          },
+        },
+      },
+      required: ["items"],
+    },
+  },
+  recipe_ideas: {
+    name: "recipe_ideas",
+    description: "Three new recipe drafts that fit the request, the person's rules and their gap, with per-serving estimates.",
+    input_schema: {
+      type: "object",
+      properties: {
+        drafts: {
+          type: "array",
+          minItems: 1,
+          maxItems: 3,
+          items: { ...recipeDraft, properties: { ...recipeDraft.properties, per_serving: { type: "object", properties: { ...nutrients, cost: num } } }, required: [...recipeDraft.required, "per_serving"] },
+        },
+      },
+      required: ["drafts"],
+    },
+  },
+};
