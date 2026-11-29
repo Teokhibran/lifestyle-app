@@ -8,91 +8,91 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&amp;display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#0B0D1A}
-a{color:#C084FC}a:hover{color:#E9D5FF}
-.card{background:#151830;border:1px solid #2A2F55;border-radius:20px;padding:16px}
-.g{font-family:'Space Grotesk',sans-serif}
-.m{color:#9CA0C8}
-.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#9CA0C8;text-decoration:none;min-width:56px;padding-top:6px}
-.d{width:44px;height:52px;border-radius:14px;border:1px solid #2A2F55;background:#151830;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:'Space Grotesk',sans-serif;font-size:12px}
-.set{display:grid;grid-template-columns:32px 1fr 1fr 52px;gap:8px;align-items:center;padding:6px 0}
-.box{background:#1E2240;border:1px solid #2A2F55;border-radius:12px;height:44px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600}
+body{margin:0;background:#F4F5FA}
+a{color:#6D28D9}a:hover{color:#4C1D95}
+.c{background:#fff;border:2px solid #E3E5F0;border-bottom-width:5px;border-radius:22px;padding:16px}
+.m{color:#5B6075}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800;color:#5B6075;text-decoration:none;min-width:56px;padding-top:6px}
+.d{width:44px;height:56px;border-radius:16px;border:2px solid #E3E5F0;border-bottom-width:4px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:900;font-size:13px}
+.set{display:grid;grid-template-columns:30px 1fr 1fr 56px;gap:8px;align-items:center;padding:5px 0}
+.box{background:#F4F5FA;border:2px solid #E3E5F0;border-radius:14px;height:46px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900}
+.btn{font-family:Nunito,sans-serif;font-weight:900;font-size:13px;border:0;border-bottom:4px solid rgba(0,0,0,.25);border-radius:14px;padding:8px 14px;min-height:44px;cursor:pointer;text-transform:uppercase}
 </style>
 </helmet>
-<div style="width:390px;height:1320px;box-sizing:border-box;position:relative;background:#0B0D1A;color:#F2F3FF;font-family:Inter,sans-serif;font-size:14px;overflow:hidden">
-<div style="padding:20px 16px 110px;display:flex;flex-direction:column;gap:12px">
+<div style="width:390px;height:1320px;box-sizing:border-box;position:relative;background:#F4F5FA;color:#1E2033;font-family:Nunito,sans-serif;font-size:15px;font-weight:700;overflow:hidden">
+<div style="padding:20px 16px 110px;display:flex;flex-direction:column;gap:14px">
 
 <div style="display:flex;justify-content:space-between">
-<div class="d"><span class="m">S</span><span class="m">rest</span></div>
-<div class="d" style="border-color:#F43F5E;background:#3A1A26"><span>M</span><span style="color:#F43F5E">push</span></div>
-<div class="d"><span class="m">T</span><span class="m">pull</span></div>
-<div class="d"><span class="m">W</span><span class="m">legs</span></div>
-<div class="d"><span class="m">T</span><span class="m">rest</span></div>
-<div class="d"><span class="m">F</span><span class="m">upper</span></div>
-<div class="d"><span class="m">S</span><span class="m">lower</span></div>
+<div class="d"><span class="m">S</span><span class="m" style="font-size:11px">rest</span></div>
+<div class="d" style="background:#E11D48;border-color:#9F1239;color:#fff"><span>M</span><span style="font-size:11px">push</span></div>
+<div class="d"><span class="m">T</span><span class="m" style="font-size:11px">pull</span></div>
+<div class="d"><span class="m">W</span><span class="m" style="font-size:11px">legs</span></div>
+<div class="d"><span class="m">T</span><span class="m" style="font-size:11px">rest</span></div>
+<div class="d"><span class="m">F</span><span class="m" style="font-size:11px">upper</span></div>
+<div class="d"><span class="m">S</span><span class="m" style="font-size:11px">lower</span></div>
 </div>
 
 <div style="display:flex;justify-content:space-between;align-items:center">
-<div><div class="g" style="font-size:24px;font-weight:700">Push</div><div class="m" style="font-size:13px">LA Fitness · 18 min in · exercise 1 of 5</div></div>
-<div style="text-align:right"><div class="g" style="font-size:20px;font-weight:700;color:#C084FC">+{{xp}} XP</div><div class="m" style="font-size:12px">this session</div></div>
+<div><div style="font-size:26px;font-weight:900">Push day</div><div class="m" style="font-size:14px">LA Fitness · 18 min · 1 of 5</div></div>
+<div style="text-align:center;background:#6D28D9;color:#fff;border-radius:16px;border-bottom:4px solid #4C1D95;padding:6px 12px"><div style="font-size:20px;font-weight:900">+{{xp}}</div><div style="font-size:11px;color:#EDE9FE">XP</div></div>
 </div>
 
-<div class="card" style="display:flex;flex-direction:column;gap:6px;border-color:#F43F5E">
-<div style="display:flex;justify-content:space-between;align-items:baseline"><div class="g" style="font-size:18px;font-weight:700">Bench press</div><div class="m" style="font-size:12px">3 × 6-8 · rest 2-3 min</div></div>
-<div class="m" style="font-size:13px">Last time 94 × 8, 8, 5 · goal today 94 × 8-8-8</div>
-<div class="set m" style="font-size:11px;letter-spacing:.06em"><span>SET</span><span>LB</span><span>REPS</span><span></span></div>
+<div class="c" style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:19px;font-weight:900">Bench press</div><div class="m" style="font-size:13px">3 × 6-8 · rest 2-3 min</div></div>
+<div class="m" style="font-size:14px">Last time 94 × 8, 8, 5 · today aim 8-8-8</div>
+<div class="set m" style="font-size:12px;font-weight:900;letter-spacing:.06em"><span>SET</span><span style="text-align:center">LB</span><span style="text-align:center">REPS</span><span></span></div>
 <sc-for list="{{sets}}" as="s" hint-placeholder-count="3">
 <div class="set">
-<span class="g m" style="text-align:center">{{s.n}}</span>
+<span class="m" style="text-align:center;font-weight:900">{{s.n}}</span>
 <div class="box">{{s.w}}</div>
 <div class="box">{{s.r}}</div>
 <button aria-label="{{s.label}}" onClick="{{s.toggle}}" style="{{s.btnStyle}}">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
 </button>
 </div>
 </sc-for>
 </div>
 
 <sc-if value="{{resting}}" hint-placeholder-val="{{ true }}">
-<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:14px;border-color:#22D3EE">
-<div><div class="m" style="font-size:12px">Rest timer</div><div class="g" style="font-size:28px;font-weight:700;color:#22D3EE">2:14</div></div>
-<button style="font-family:'Space Grotesk',sans-serif;font-weight:600;background:#1E2240;color:#F2F3FF;border:1px solid #2A2F55;border-radius:12px;min-height:44px;padding:0 16px">Skip rest</button>
+<div class="c" style="display:flex;justify-content:space-between;align-items:center;padding:14px;background:#F0F9FF;border-color:#7DD3FC">
+<div><div class="m" style="font-size:13px">Rest</div><div style="font-size:30px;font-weight:900;color:#0369A1">2:14</div></div>
+<button class="btn" style="background:#fff;color:#1E2033;border:2px solid #E3E5F0;border-bottom-width:4px">Skip</button>
 </div>
 </sc-if>
 
 <sc-if value="{{allDone}}" hint-placeholder-val="{{ false }}">
-<div class="card" style="display:flex;gap:12px;align-items:center;padding:14px;border-color:#FACC15;background:#2A2614">
-<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FACC15" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"></path><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"></path></svg>
-<div><div class="g" style="font-weight:700;color:#FACC15">Progression earned · +20 XP</div><div class="m" style="font-size:13px">8-8-8 at 94 lb. Next time: 99 lb.</div></div>
+<div class="c" style="display:flex;gap:12px;align-items:center;padding:14px;background:#FEFCE8;border-color:#FDE047">
+<span style="width:46px;height:46px;border-radius:14px;background:#FACC15;display:flex;align-items:center;justify-content:center;flex:none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#422006" stroke-width="2.5" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"></path><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"></path></svg></span>
+<div><div style="font-weight:900;color:#854D0E">Level up the bench! +20 XP</div><div class="m" style="font-size:14px">8-8-8 at 94 lb. Next time: 99 lb.</div></div>
 </div>
 </sc-if>
 
-<div class="g" style="font-size:16px;font-weight:600;padding-top:4px">Up next</div>
-<div class="card" style="display:flex;flex-direction:column;gap:0;padding:4px 16px">
-<div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #2A2F55"><span>Shoulder press machine</span><span class="m">55 × 8-10</span></div>
-<div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #2A2F55"><span>Incline DB press</span><span class="m">60 × 8-12</span></div>
-<div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #2A2F55"><span>Lateral raise machine</span><span class="m">40 × 12</span></div>
+<div style="font-size:18px;font-weight:900">Up next</div>
+<div class="c" style="padding:4px 16px">
+<div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:2px solid #F0F1F6"><span>Shoulder press machine</span><span class="m">55 × 8-10</span></div>
+<div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:2px solid #F0F1F6"><span>Incline DB press</span><span class="m">60 × 8-12</span></div>
+<div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:2px solid #F0F1F6"><span>Lateral raise machine</span><span class="m">40 × 12</span></div>
 <div style="display:flex;justify-content:space-between;padding:12px 0"><span>Seated dip machine</span><span class="m">100 × 10-15</span></div>
 </div>
 
-<div class="card" style="display:flex;flex-direction:column;gap:10px">
-<div style="display:flex;justify-content:space-between;align-items:baseline"><div class="g" style="font-size:16px;font-weight:600">Bench press</div><div class="g" style="color:#FACC15;font-size:13px">Lv 4 · STR 38</div></div>
-<svg width="100%" height="90" viewBox="0 0 320 90" preserveAspectRatio="none" role="img" aria-label="Bench best set rising from 75 to 94 lb over 4 weeks">
-<path d="M0 80 L80 64 L160 52 L240 30 L320 22" fill="none" stroke="#F43F5E" stroke-width="3"></path>
-<circle cx="320" cy="22" r="5" fill="#FACC15"></circle>
+<div class="c" style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:17px;font-weight:900">Bench press</div><div style="font-size:13px;font-weight:900;background:#FEF9C3;color:#854D0E;border-radius:99px;padding:3px 10px">LV 4 · STR 38</div></div>
+<svg width="100%" height="86" viewBox="0 0 320 86" preserveAspectRatio="none" role="img" aria-label="Bench best set rising from 75 to 94 lb over 4 weeks">
+<path d="M0 76 L80 60 L160 48 L240 28 L320 20" fill="none" stroke="#E11D48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+<circle cx="316" cy="20" r="6" fill="#FACC15" stroke="#A16207" stroke-width="2"></circle>
 </svg>
-<div style="display:flex;justify-content:space-between" class="m"><span style="font-size:12px">Nov 2 · 75 lb</span><span style="font-size:12px">Nov 30 · 94 lb</span></div>
+<div style="display:flex;justify-content:space-between" class="m"><span style="font-size:13px">Nov 2 · 75 lb</span><span style="font-size:13px">Nov 30 · 94 lb</span></div>
 </div>
 </div>
 
-<nav style="position:absolute;left:0;right:0;bottom:0;height:84px;background:#151830;border-top:1px solid #2A2F55;display:flex;justify-content:space-around;align-items:flex-start;padding-top:6px">
-<a href="Main.dc.html" class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11 12 4l9 7v9H3z"></path></svg>Home</a>
-<a href="Plan.dc.html" class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Plan</a>
-<button aria-label="Quick add" style="width:60px;height:60px;margin-top:-22px;border-radius:20px;border:0;background:#8B5CF6;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
-<a href="Cookbook.dc.html" class="tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"></path><path d="M8 9h8M8 13h6"></path></svg>Cookbook</a>
-<a href="Train.dc.html" class="tab" style="color:#C084FC"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"></path></svg>Train</a>
+<nav style="position:absolute;left:0;right:0;bottom:0;height:84px;background:#fff;border-top:2px solid #E3E5F0;display:flex;justify-content:space-around;align-items:flex-start;padding-top:6px">
+<a href="Main.dc.html" class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 11 12 4l9 7v9H3z"></path></svg>Home</a>
+<a href="Plan.dc.html" class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18"></path></svg>Plan</a>
+<button aria-label="Quick add" style="width:60px;height:60px;margin-top:-20px;border-radius:20px;border:0;border-bottom:5px solid #4C1D95;background:#6D28D9;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+<a href="Cookbook.dc.html" class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"></path></svg>Cookbook</a>
+<a href="Train.dc.html" class="tab" style="color:#6D28D9"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"></path></svg>Train</a>
 </nav>
 </div>
 </x-dc>
@@ -104,7 +104,7 @@ class Component extends DCLogic {
     const sets = done.map((d, i) => ({
       n: i + 1, w: 94, r: 8,
       label: d ? 'Set ' + (i + 1) + ' done' : 'Mark set ' + (i + 1) + ' done',
-      btnStyle: 'width:52px;height:44px;border-radius:12px;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;' + (d ? 'background:#A3E635;color:#0B0D1A' : 'background:#1E2240;color:#9CA0C8;border:1px solid #2A2F55'),
+      btnStyle: 'width:56px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;' + (d ? 'background:#22C55E;color:#fff;border:0;border-bottom:4px solid #15803D' : 'background:#fff;color:#5B6075;border:2px solid #E3E5F0;border-bottom-width:4px'),
       toggle: () => { const nd = done.slice(); nd[i] = !nd[i]; this.setState({ done: nd }); }
     }));
     const count = done.filter(Boolean).length;

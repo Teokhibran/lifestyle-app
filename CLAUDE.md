@@ -21,7 +21,7 @@ Personal food, training, groceries and budget tracker for two users (Teo and his
 - Write a migration for every schema change. Never edit an applied migration.
 
 ## v2 rules (game, cookbook, plan board)
-- Look: match `docs/mockup/` and the tokens in `docs/06-ui.md`. Dark first. Animations with framer-motion; respect reduced motion. Keep the iPhone shell decisions in DECISIONS (status bar `default`, version reload, outbox).
+- Look: match `docs/mockup/` and the tokens in `docs/06-ui.md`. Look B "Bright and playful" is the default theme (dark and follow-iPhone are options). Animations with framer-motion; respect reduced motion. Keep the iPhone shell decisions in DECISIONS (status bar `default`, version reload, outbox).
 - XP, coins, streaks, quests and boss damage are written only by `lib/game/*` on the server, next to the data write that earned them, with an idempotency key. Never trust the client or Claude for awards.
 - Game rules in `docs/10-gamification.md` are part of the spec: calorie floor `max(1200, target − 400)`, no bonus beyond `max_loss_kg_week`, rest days never break streaks.
 - Privacy between the two people: the game, boss and partner chip never expose the other person's food rows, nutrients or weight. Partner data only via `household_players()`.

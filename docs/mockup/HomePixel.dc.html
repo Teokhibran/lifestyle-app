@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option C – Retro pixel RPG</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#1A1C2C}
+a{color:#73EFF7}a:hover{color:#A7F070}
+.p{font-family:'Press Start 2P',monospace}
+.box{background:#29366F;border:3px solid #F4F4F4;box-shadow:4px 4px 0 #0D0E18;padding:12px}
+.seg{display:flex;gap:3px;height:14px}
+.seg>span{flex:1;background:#333C57}
+.btn{font-family:'Press Start 2P',monospace;font-size:11px;border:3px solid #F4F4F4;box-shadow:3px 3px 0 #0D0E18;padding:10px 12px;min-height:44px;cursor:pointer}
+.tab{display:flex;flex-direction:column;align-items:center;gap:6px;font-family:'Press Start 2P',monospace;font-size:8px;color:#94B0C2;text-decoration:none;min-width:56px;padding-top:8px}
+</style>
+</helmet>
+<div style="width:390px;height:1400px;box-sizing:border-box;position:relative;background:#1A1C2C;color:#F4F4F4;font-family:VT323,monospace;font-size:22px;line-height:1.1;overflow:hidden">
+<div style="padding:18px 14px 110px;display:flex;flex-direction:column;gap:16px">
+
+<div style="display:flex;justify-content:space-between;align-items:center" class="p">
+<span style="font-size:10px;color:#94B0C2">MON 30 NOV</span>
+<span style="font-size:10px;color:#FFCD75">G 340</span>
+</div>
+
+<div class="box" style="display:flex;gap:12px;align-items:center">
+<svg width="72" height="72" viewBox="0 0 12 12" shape-rendering="crispEdges" role="img" aria-label="Pixel avatar" style="background:#333C57;flex:none">
+<rect x="3" y="1" width="6" height="1" fill="#B13E53"></rect><rect x="3" y="2" width="6" height="3" fill="#F4C7A1"></rect><rect x="4" y="3" width="1" height="1" fill="#1A1C2C"></rect><rect x="7" y="3" width="1" height="1" fill="#1A1C2C"></rect><rect x="2" y="6" width="8" height="4" fill="#3B5DC9"></rect><rect x="5" y="6" width="2" height="4" fill="#FFCD75"></rect><rect x="3" y="10" width="2" height="2" fill="#566C86"></rect><rect x="7" y="10" width="2" height="2" fill="#566C86"></rect>
+</svg>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px">
+<div class="p" style="font-size:13px">TEO <span style="color:#FFCD75">LV7</span></div>
+<div style="color:#73EFF7">Iron Apprentice</div>
+<div class="seg"><span style="background:#73EFF7"></span><span style="background:#73EFF7"></span><span style="background:#73EFF7"></span><span style="background:#73EFF7"></span><span style="background:#73EFF7"></span><span style="background:#73EFF7"></span><span style="background:#73EFF7"></span><span></span><span></span><span></span></div>
+<div style="color:#94B0C2;font-size:19px">EXP 720 / 1030</div>
+</div>
+</div>
+
+<div class="box" style="display:flex;flex-direction:column;gap:10px">
+<div class="p" style="font-size:10px;color:#FFCD75">STATUS</div>
+<div style="display:flex;justify-content:space-between"><span>HP  kcal</span><span>1240/1900</span></div>
+<div class="seg"><span style="background:#EF7D57"></span><span style="background:#EF7D57"></span><span style="background:#EF7D57"></span><span style="background:#EF7D57"></span><span style="background:#EF7D57"></span><span style="background:#EF7D57"></span><span></span><span></span><span></span><span></span></div>
+<div style="display:flex;justify-content:space-between"><span>STR protein</span><span>96/140 g</span></div>
+<div class="seg"><span style="background:#A7F070"></span><span style="background:#A7F070"></span><span style="background:#A7F070"></span><span style="background:#A7F070"></span><span style="background:#A7F070"></span><span style="background:#A7F070"></span><span style="background:#A7F070"></span><span></span><span></span><span></span></div>
+<div style="display:flex;justify-content:space-between"><span>AGI steps</span><span>4.2k/6k</span></div>
+<div class="seg"><span style="background:#41A6F6"></span><span style="background:#41A6F6"></span><span style="background:#41A6F6"></span><span style="background:#41A6F6"></span><span style="background:#41A6F6"></span><span style="background:#41A6F6"></span><span style="background:#41A6F6"></span><span></span><span></span><span></span></div>
+<div style="color:#94B0C2;font-size:19px">Streaks: log 12 · protein 4 · training 3 +shield</div>
+</div>
+
+<div class="box" style="display:flex;flex-direction:column;gap:10px;background:#333C57">
+<div class="p" style="font-size:10px;color:#FFCD75">QUEST LOG  1/3</div>
+<div style="display:flex;justify-content:space-between"><span>&gt; Hit 140 g protein</span><span style="color:#FFCD75">40xp</span></div>
+<div style="display:flex;justify-content:space-between"><span>&gt; Clear Push day</span><span style="color:#FFCD75">80xp</span></div>
+<div style="display:flex;justify-content:space-between;color:#94B0C2"><span style="text-decoration:line-through">&gt; Weigh in (74.1)</span><span>DONE</span></div>
+<div style="color:#94B0C2;font-size:19px">All 3 opens a chest: +50 xp, +10 G</div>
+</div>
+
+<div class="box" style="display:flex;flex-direction:column;gap:10px">
+<div class="p" style="font-size:10px;color:#FFCD75">NEXT ACTION</div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div>Chicken bean chili</div><div style="color:#94B0C2;font-size:19px">615 kcal · 53 g · leftover 2/4</div></div><button class="btn" style="background:#38B764;color:#1A1C2C">EAT</button></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div>Push day · LA Fitness</div><div style="color:#94B0C2;font-size:19px">Bench 94 x 8-8-8 unlocks 99</div></div><button class="btn" style="background:#EF7D57;color:#1A1C2C">FIGHT</button></div>
+</div>
+
+<div class="box" style="display:flex;flex-direction:column;gap:10px;background:#5D275D">
+<div style="display:flex;justify-content:space-between;align-items:center"><div class="p" style="font-size:11px">PASTRY GOLEM</div><div class="p" style="font-size:10px;color:#FFCD75">5 DAYS</div></div>
+<svg width="100%" height="70" viewBox="0 0 24 10" shape-rendering="crispEdges" role="img" aria-label="Pixel boss" preserveAspectRatio="xMidYMid meet"><rect x="8" y="1" width="8" height="2" fill="#FFCD75"></rect><rect x="7" y="3" width="10" height="5" fill="#EF7D57"></rect><rect x="9" y="4" width="2" height="1" fill="#1A1C2C"></rect><rect x="13" y="4" width="2" height="1" fill="#1A1C2C"></rect><rect x="10" y="6" width="4" height="1" fill="#1A1C2C"></rect><rect x="8" y="8" width="2" height="2" fill="#B13E53"></rect><rect x="14" y="8" width="2" height="2" fill="#B13E53"></rect></svg>
+<div class="seg" style="height:16px"><span style="background:#B13E53"></span><span style="background:#B13E53"></span><span style="background:#B13E53"></span><span style="background:#B13E53"></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div style="color:#F4F4F4;font-size:19px">Boss HP 38% left · You 6 hits · Partner 4 hits</div>
+</div>
+</div>
+
+<nav style="position:absolute;left:0;right:0;bottom:0;height:84px;background:#29366F;border-top:3px solid #F4F4F4;display:flex;justify-content:space-around;align-items:flex-start">
+<a href="HomePixel.dc.html" class="tab" style="color:#FFCD75"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 1h0M4 2h2v1H4zM3 3h4v1H3zM2 4h6v5H2z" fill="currentColor"></path></svg>HOME</a>
+<a href="Plan.dc.html" class="tab"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 2h8v7H1zM2 4h6v4H2z" fill="currentColor" fill-rule="evenodd"></path></svg>PLAN</a>
+<button aria-label="Quick add" style="width:56px;height:56px;margin-top:-16px;border:3px solid #F4F4F4;box-shadow:3px 3px 0 #0D0E18;background:#38B764;color:#1A1C2C;font-family:'Press Start 2P',monospace;font-size:20px">+</button>
+<a href="Cookbook.dc.html" class="tab"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 1h6v8H2zM3 2h4v2H3z" fill="currentColor" fill-rule="evenodd"></path></svg>COOK</a>
+<a href="Train.dc.html" class="tab"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 4h2v2H0zM2 3h1v4H2zM3 4h4v2H3zM7 3h1v4H7zM8 4h2v2H8z" fill="currentColor"></path></svg>TRAIN</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
