@@ -6,6 +6,7 @@ import { isIsoDate, todayIn, weekStart } from "@/lib/dates";
 import { getSettings } from "@/lib/server/data";
 import { loadPlan } from "@/lib/server/planning";
 import { HttpError, handle, requireSession } from "@/lib/server/session";
+import { claudeErrorMessage, logError } from "@/lib/server/errors";
 import { householdMonthSpend } from "@/lib/server/usage";
 
 export const maxDuration = 60;
@@ -48,15 +49,19 @@ export const POST = handle(async (req: Request, ctx: RouteContext<"/api/plan/[we
     });
   } catch (e) {
     console.error("steps failed", e);
-    const busy = e instanceof Anthropic.RateLimitError || e instanceof Anthropic.InternalServerError;
-    throw new HttpError(502, busy ? "Claude is busy right now. Try again in a minute." : "Couldn't get the steps. Try again.");
+    const shown = claudeErrorMessage(e, "Couldn't get the steps. Try again.");
+    await logError(supabase, userId, "steps", e, shown);
+    throw new HttpError(502, shown);
   }
   const steps = res.content
     .filter((b): b is Anthropic.TextBlock => b.type === "text")
     .map((b) => b.text)
     .join("\n")
     .trim();
-  if (!steps) throw new HttpError(502, "Couldn't get the steps. Try again.");
+  if (!steps) {
+    await logError(supabase, userId, "steps", new Error(`empty reply, stop_reason ${res.stop_reason}`), "Couldn't get the steps. Try again.");
+    throw new HttpError(502, "Couldn't get the steps. Try again.");
+  }
 
   const cooking = plan.cooking.map((c, i) => (i === parsed.data.index ? { ...c, steps_md: steps } : c));
   const up = await supabase.from("plans").update({ cooking }).eq("id", plan.id);

@@ -47,5 +47,7 @@ export async function POST(req: Request) {
       removed += data?.length ?? 0;
     }
   }
+  // Error records are only for tracing recent problems.
+  if (!dry) await db.from("app_errors").delete().lt("created_at", new Date(Date.now() - 30 * 86_400_000).toISOString());
   return Response.json({ ok: true, dry, keep_days: days, found: old.length, removed });
 }

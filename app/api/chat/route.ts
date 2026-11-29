@@ -1,4 +1,3 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { SPEND_CAP_USD } from "@/lib/claude/client";
 import { runChat } from "@/lib/claude/run";
@@ -6,6 +5,7 @@ import { isIsoDate, todayIn, weekStart } from "@/lib/dates";
 import { getSettings } from "@/lib/server/data";
 import { HttpError, handle, requireSession } from "@/lib/server/session";
 import { signedUrl } from "@/lib/server/photos";
+import { claudeErrorMessage, logError } from "@/lib/server/errors";
 import { householdMonthSpend } from "@/lib/server/usage";
 
 export const maxDuration = 60;
@@ -107,14 +107,8 @@ export const POST = handle(async (req: Request) => {
     result = await runChat({ db: supabase, userId, text, date, messageId: userMsg.id, image, mode, modeWeek });
   } catch (e) {
     console.error("chat failed", e);
-    const msg =
-      e instanceof Error && e.message.includes("ANTHROPIC_API_KEY")
-        ? "Claude isn't set up yet (no API key on the server)."
-        : e instanceof Anthropic.RateLimitError || e instanceof Anthropic.InternalServerError
-          ? "Claude is busy right now. Try again in a minute."
-          : e instanceof Anthropic.APIConnectionError
-            ? "Couldn't reach Claude. Try again."
-            : "Something went wrong talking to Claude. Try again.";
+    const msg = claudeErrorMessage(e, "Something went wrong talking to Claude. Try again.");
+    await logError(supabase, userId, `chat:${mode}`, e, msg);
     // Free the id so Retry runs it again instead of waiting for a reply that will never come.
     if (clientId) await supabase.from("messages").update({ client_id: null }).eq("id", userMsg.id);
     return Response.json({ error: msg, userMessage: userMsg }, { status: 502 });
