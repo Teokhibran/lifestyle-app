@@ -3,7 +3,7 @@
 Phone app (Home Screen web app) for food, training, groceries and budget, used by Teo and his wife. Live at https://lifestyle-app-gules.vercel.app.
 
 - **v1 (done, Phases 0-6):** Log chat with Claude (Haiku, $3/month cap), Today, Train, Plan (start week / wrap / blueprint), Progress charts, receipts, reminders, offline sending, shared household budget.
-- **v2 (next, Phases 7-12):** game layer (levels, quests, streaks, shared weekly boss and reward shop), household cookbook with imports from links, videos and photos, a plan board per person with one shared grocery list, and a dark game look. Start with `docs/00-whats-new-v2.md`. Mockup: `docs/mockup/` (live canvas link in its README).
+- **v2 (next, Phases 7-12):** game layer (levels, quests, streaks, shared weekly boss and reward shop), household cookbook with imports from links, videos and photos, a plan board per person with one shared grocery list, and a bright, playful game look (look B). Start with `docs/00-whats-new-v2.md`. Mockup: `docs/mockup/` (live canvas link in its README).
 
 ## Docs
 ```

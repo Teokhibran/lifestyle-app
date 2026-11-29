@@ -4,7 +4,7 @@ v1 (Phases 0-6) is built and in use by Teo and his wife. v2 turns it into a game
 
 | Area | Now (v1) | v2 |
 |---|---|---|
-| Feel | Clean light/dark utility look | Dark game look: level, XP, rings, quests, boss, coins (06, 10, `mockup/`) |
+| Feel | Clean light/dark utility look | Bright and playful game look (look B, chosen Nov 29; dark kept as an option): level, XP, quests, boss, coins (06, 10, `mockup/`) |
 | Navigation | Log · Today · Train · Plan · Settings | Home · Plan · (+) · Cookbook · Train; Log via +, Today via rings, Progress via Profile, Settings via avatar |
 | Game | — | Per person: level, stats, streaks, quests, badges, habits. Household: weekly boss, reward shop (10) |
 | Recipes | Text in blueprint "Cooking"; steps on demand in the plan | Household cookbook, imports from link / YouTube / TikTok / Instagram / video / photo / ideas, per-person rule swaps, cooking mode (11) |

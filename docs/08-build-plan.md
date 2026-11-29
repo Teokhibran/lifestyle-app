@@ -64,11 +64,20 @@ He can delete the Claude project's weekly chats and run a full week (Sat start w
 v1 is done (Phases 0-6 above). v2 adds the game, the cookbook and the plan board on top, for both people. Read `00-whats-new-v2.md`, `10-gamification.md`, `11-recipes-and-planning.md`, the v2 sections at the end of 03/04/05, `06-ui.md` and `mockup/` first. One phase per session; each ends with a deploy and a test on the iPhone (both accounts where it matters).
 
 ## Phase 7: new look and navigation
-Build: dark palette and fonts (Space Grotesk + Inter via `next/font`) from 06; new bottom bar Home · Plan · (+) · Cookbook · Train with the quick sheet; a Home screen with the rings and "Next up" (real data, game parts as placeholders); restyle Log, Today, Train, Plan, Settings; Settings → Look (dark / follow iPhone); theme colour, manifest and icons updated. No schema change except the new `settings` columns.
+Build (done Nov 29, with the dark look; see 7b): dark palette and fonts from 06; new bottom bar Home · Plan · (+) · Cookbook · Train with the quick sheet; a Home screen with the rings and "Next up" (real data, game parts as placeholders); restyle Log, Today, Train, Plan, Settings; Settings → Look (dark / follow iPhone); theme colour, manifest and icons updated. No schema change except the new `settings` columns.
 Checks:
 - [ ] Home Screen app opens dark, status bar strip matches, nothing cut off at the bottom (DECISIONS iPhone notes).
 - [ ] Every v1 screen and old URL still works (Log modes, Today calendar, Progress, Settings pages, push links).
 - [ ] Looks like the mockup on an iPhone.
+
+## Phase 7b: switch to look B (bright and playful)
+Phase 7 was built with the dark look (A). Teo then chose look B. Keep all of Phase 7's structure (navigation, Home, quick sheet, theme cookie, restyled screens) and change the look:
+Build: `bright` theme (tokens, Nunito, chunky cards and buttons, bars, hero card, icon tiles, tab bar) from 06 "Look and feel"; migration: allow `theme in ('bright','dark','system')`, default `'bright'`, set existing `'dark'` rows to `'bright'` (both people only had the default); Settings → Look offers Bright / Dark / Follow iPhone; Home "Today" as three bars; streak + coins strip at the top; cartoon avatar; theme colours and app icon on purple; service worker cache bump.
+Checks:
+- [ ] Home Screen app opens bright and matches `mockup/Main.dc.html` on the iPhone; status bar strip matches; nothing cut off at the bottom.
+- [ ] Settings → Look switches between Bright, Dark and Follow iPhone; Dark still looks as Phase 7 built it.
+- [ ] Text on white passes contrast (ink colours for text, fills only for bars and tiles).
+- [ ] Every screen and old URL still works.
 
 ## Phase 8: game core
 Build: game tables and `household_players()`; `lib/game/*` with tests; awards wired into entries, weight, receipts, workouts (idempotent; outbox resends safe); Home hero card, XP bar, streaks, quests, chest, XP pop, level-up; Day report; `/api/cron/game` + hourly job in `scripts/setup-reminder-cron.sh`; Profile (avatar, stats hex, achievements, heatmap, link to Progress); Settings → Game; reply line with game progress; 20:30 reminder mentions the protein quest.
