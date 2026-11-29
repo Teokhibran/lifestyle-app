@@ -6,7 +6,7 @@ import { cap } from "@/components/WeekStrip";
 import { addDays, isIsoDate, shortDate, todayIn, weekLabel, weekStart } from "@/lib/dates";
 import { fmt, money } from "@/lib/format";
 import { proposalDiff } from "@/lib/proposal-diff";
-import { getSettings } from "@/lib/server/data";
+import { getSettings, getWeekSpend } from "@/lib/server/data";
 import { loadPlan, loadSummaries, pendingProposal, planningWeek } from "@/lib/server/planning";
 import { requireSession } from "@/lib/server/session";
 import { loadProgram } from "@/lib/server/training";
@@ -23,11 +23,31 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   const week = typeof param === "string" && isIsoDate(param) ? weekStart(param) : planningWeek(today);
   const cur = settings.currency;
 
-  const [plan, summaries, proposal] = await Promise.all([
+  const [plan, summaries, proposal, spend, weekRows] = await Promise.all([
     loadPlan(supabase, userId, week),
     loadSummaries(supabase, userId, 12),
     pendingProposal(supabase, userId),
+    getWeekSpend(supabase, week, settings),
+    supabase
+      .from("entries")
+      .select("date, meal, kcal, protein_g")
+      .eq("user_id", userId)
+      .in("meal", ["breakfast", "lunch", "dinner", "snack"])
+      .gte("date", week)
+      .lte("date", addDays(week, 6)),
   ]);
+  // This person's averages per logged day (same as the wrap: days with food rows).
+  const perDay = new Map<string, { kcal: number; protein: number }>();
+  for (const r of (weekRows.data ?? []) as Array<{ date: string; kcal: number | null; protein_g: number | null }>) {
+    const d = perDay.get(r.date) ?? { kcal: 0, protein: 0 };
+    d.kcal += r.kcal ?? 0;
+    d.protein += r.protein_g ?? 0;
+    perDay.set(r.date, d);
+  }
+  const loggedDays = [...perDay.values()];
+  const avgKcal = loggedDays.length ? loggedDays.reduce((a, d) => a + d.kcal, 0) / loggedDays.length : null;
+  const avgProtein = loggedDays.length ? loggedDays.reduce((a, d) => a + d.protein, 0) / loggedDays.length : null;
+  const budget = household.weekly_budget;
   const summary = summaries.find((s) => s.week_start === week) ?? null;
 
   let diff = null;
@@ -44,8 +64,8 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
 
   const isPast = addDays(week, 6) < today;
   const button = (href: string, title: string, sub: string, primary = false) => (
-    <Link href={href} className={`flex min-h-16 flex-col justify-center rounded-xl px-4 py-2 ${primary ? "bg-accent text-[var(--accent-fg)]" : "border border-line"}`}>
-      <span className="font-semibold">{title}</span>
+    <Link href={href} className={`flex min-h-16 flex-col justify-center rounded-2xl px-4 py-2 ${primary ? "bg-accent text-[var(--accent-fg)]" : "card"}`}>
+      <span className="num font-semibold">{title}</span>
       <span className={`text-xs ${primary ? "opacity-80" : "text-muted"}`}>{sub}</span>
     </Link>
   );
@@ -53,13 +73,39 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   return (
     <Screen title="Plan">
       <div className="flex items-center gap-2">
-        <Link href={`/plan?week=${addDays(week, -7)}`} aria-label="Previous week" className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line text-lg">
+        <Link href={`/plan?week=${addDays(week, -7)}`} aria-label="Previous week" className="flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-card text-lg text-muted">
           ‹
         </Link>
-        <div className="flex-1 text-center font-medium">{weekLabel(week)}</div>
-        <Link href={`/plan?week=${addDays(week, 7)}`} aria-label="Next week" className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line text-lg">
+        <div className="flex-1 text-center">
+          <div className="num text-lg font-bold">{weekLabel(week)}</div>
+          <div className="text-xs text-muted">{plan ? "Plan saved" : "No plan yet"}</div>
+        </div>
+        <Link href={`/plan?week=${addDays(week, 7)}`} aria-label="Next week" className="flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-card text-lg text-muted">
           ›
         </Link>
+      </div>
+
+      <div className="card grid grid-cols-3 gap-2 p-3">
+        <div className="flex flex-col gap-1">
+          <span className="text-[11px] text-muted">Food spend</span>
+          <span className="num text-lg font-bold text-gold">{money(spend.total, cur)}</span>
+          {budget != null && <span className="text-[11px] text-muted">of {money(budget, cur)}</span>}
+          {budget != null && (
+            <div className="h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
+              <div className={`h-full rounded-full ${spend.total > budget ? "bg-danger" : "bg-gold"}`} style={{ width: `${Math.min(100, (spend.total / budget) * 100)}%` }} />
+            </div>
+          )}
+        </div>
+        <div className="flex flex-col gap-1">
+          <span className="text-[11px] text-muted">Avg kcal</span>
+          <span className="num text-lg font-bold text-kcal">{avgKcal == null ? "–" : fmt(avgKcal)}</span>
+          <span className="text-[11px] text-muted">of {fmt(settings.kcal)}</span>
+        </div>
+        <div className="flex flex-col gap-1">
+          <span className="text-[11px] text-muted">Avg protein</span>
+          <span className="num text-lg font-bold text-protein">{avgProtein == null ? "–" : `${fmt(avgProtein)} g`}</span>
+          <span className="text-[11px] text-muted">of {fmt(settings.protein_g)} g</span>
+        </div>
       </div>
 
       {proposal && diff && <ProposalCard id={proposal.id} summary={proposal.summary_md} diff={diff} />}
@@ -105,8 +151,8 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
           <GroceryChecklist week={week} items={plan.groceries ?? []} total={plan.grocery_total} budget={plan.budget} currency={cur} />
 
           {plan.stock_check?.length ? (
-            <details className="rounded-xl border border-line px-3">
-              <summary className="flex min-h-11 cursor-pointer items-center text-sm text-accent">Stock check ({plan.stock_check.length} items)</summary>
+            <details className="card px-3">
+              <summary className="flex min-h-11 cursor-pointer items-center text-sm text-link">Stock check ({plan.stock_check.length} items)</summary>
               <ul className="pb-3 text-sm">
                 {plan.stock_check.map((s, i) => (
                   <li key={i} className="flex justify-between border-t border-line py-1.5">
@@ -128,7 +174,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
       )}
 
       {summary && (
-        <div className="flex flex-col gap-2 rounded-xl border border-line p-4">
+        <div className="flex flex-col gap-2 card p-4">
           <h2 className="font-semibold">Wrap</h2>
           <div className="text-sm">
             <Markdown>{String(summary.summary_md ?? "")}</Markdown>
@@ -144,7 +190,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
         </div>
       )}
       {!summary && (
-        <a href={`/api/export/csv?weekStart=${week}`} className="self-start text-sm text-accent">
+        <a href={`/api/export/csv?weekStart=${week}`} className="self-start text-sm text-link">
           Export this week as CSV
         </a>
       )}
@@ -152,7 +198,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
       {summaries.length > 0 && (
         <div className="flex flex-col gap-1 pb-4">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">Past weeks</h2>
-          <ul className="divide-y divide-line rounded-xl border border-line">
+          <ul className="divide-y divide-line card">
             {summaries.map((s) => (
               <li key={s.week_start}>
                 <Link href={`/plan?week=${s.week_start}`} className="flex min-h-12 items-center justify-between gap-3 px-3 py-2">

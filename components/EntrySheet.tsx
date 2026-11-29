@@ -79,7 +79,9 @@ export function EntrySheet({
   defaultCurrency,
   onClose,
   onSaved,
+  preset,
 }: {
+  preset?: Partial<Entry>; // starting values for a new row (e.g. a weigh-in from the + sheet)
   entry: Entry | null; // null = new row
   date: string;
   defaultCurrency: string;
@@ -87,7 +89,7 @@ export function EntrySheet({
   onSaved: () => void;
 }) {
   const [draft, setDraft] = useState<Draft>(() =>
-    toDraft(entry ?? { currency: defaultCurrency, date }),
+    toDraft(entry ?? { currency: defaultCurrency, date, ...preset }),
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -227,7 +229,7 @@ export function EntrySheet({
               ))}
             </div>
             <details>
-              <summary className="flex min-h-11 cursor-pointer items-center text-sm text-accent">More nutrients</summary>
+              <summary className="flex min-h-11 cursor-pointer items-center text-sm text-link">More nutrients</summary>
               <div className="grid grid-cols-3 gap-2">
                 {MORE_NUTRIENTS.map((k) => (
                   <NumberField
@@ -253,7 +255,7 @@ export function EntrySheet({
         </label>
 
         {error && (
-          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          <p role="alert" className="text-sm text-danger">
             {error}
           </p>
         )}
@@ -264,7 +266,7 @@ export function EntrySheet({
               type="button"
               onClick={remove}
               disabled={busy}
-              className="btn-secondary flex-1 text-red-600 dark:text-red-400"
+              className="btn-secondary flex-1 text-danger"
             >
               {confirmDelete ? "Tap again to delete" : "Delete"}
             </button>

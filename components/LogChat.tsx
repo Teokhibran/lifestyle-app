@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Markdown } from "./Markdown";
 import { resizeImage } from "@/lib/image";
 import { dequeue, enqueue, queued, tryFetch, update, type Queued } from "@/lib/outbox";
+import { clearPendingPhoto, peekPendingPhoto } from "@/lib/pending-photo";
 
 export type ChatMessage = {
   id: string;
@@ -66,8 +67,13 @@ export function LogChat({
   const [messages, setMessages] = useState<ChatMessage[]>(initial);
   const [mode, setMode] = useState<PlanMode | null>(startMode);
   const [saved, setSaved] = useState<string | null>(null);
-  const [text, setText] = useState("");
-  const [photo, setPhoto] = useState<Photo | null>(null);
+  // A photo picked from the + sheet (camera / receipt) arrives attached, ready to send.
+  const [text, setText] = useState(() => peekPendingPhoto()?.note ?? "");
+  const [photo, setPhoto] = useState<Photo | null>(() => {
+    const p = peekPendingPhoto();
+    return p ? { file: p.file, preview: URL.createObjectURL(p.file) } : null;
+  });
+  useEffect(() => clearPendingPhoto(), []);
   const [busy, setBusy] = useState<null | "upload" | "claude">(null);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState<Retry | null>(null);
@@ -256,10 +262,10 @@ export function LogChat({
 
   return (
     <>
-      <div className="flex flex-col gap-3 pb-28">
+      <div className="flex flex-col gap-3 pb-32">
         {mode && messages.length === 0 && !busy ? (
           // A fresh planning screen: say what happens and start it with one tap.
-          <div className="flex flex-col gap-3 rounded-xl border-2 border-accent p-4">
+          <div className="card card-active flex flex-col gap-3 p-4">
             <div>
               <h2 className="text-lg font-semibold">{START[mode].title(weekText)}</h2>
               <p className="text-sm text-muted">{START[mode].text}</p>
@@ -287,7 +293,7 @@ export function LogChat({
             </Link>
           </div>
         ) : mode ? (
-          <div className="flex items-start gap-2 rounded-xl border border-accent px-3 py-2">
+          <div className="card flex items-start gap-2 border-xp px-3 py-2">
             <span className="min-w-0 flex-1 text-sm">
               <strong>{MODE_LABEL[mode]}</strong>
               {mode !== "blueprint" && weekText ? ` · ${weekText}` : ""}
@@ -312,7 +318,7 @@ export function LogChat({
                   <span className="rounded-2xl bg-surface px-3 py-2 text-sm text-muted">Photo (photos are kept 90 days)</span>
                 ))}
               {m.content && (
-                <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-accent px-3 py-2 text-[var(--accent-fg)]">
+                <p className="max-w-[85%] whitespace-pre-wrap rounded-[20px] rounded-br-md bg-accent px-4 py-2.5 text-[var(--accent-fg)]">
                   {m.content}
                 </p>
               )}
@@ -320,11 +326,11 @@ export function LogChat({
             </div>
           ) : (
             <div key={m.id} className="flex flex-col gap-1">
-              <div className="max-w-full rounded-2xl rounded-bl-md bg-surface px-3 py-2">
+              <div className="card max-w-full rounded-bl-md px-4 py-3">
                 <Markdown>{m.content}</Markdown>
               </div>
               {!!m.entry_ids?.length && (
-                <Link href={`/today?date=${date}`} className="self-start px-1 text-sm text-accent">
+                <Link href={`/today?date=${date}`} className="self-start px-1 text-sm text-link">
                   Edit {m.entry_ids.length === 1 ? "row" : `${m.entry_ids.length} rows`}
                 </Link>
               )}
@@ -348,12 +354,12 @@ export function LogChat({
           </div>
         )}
         {error && (
-          <div role="alert" className="flex items-center justify-between gap-2 text-sm text-red-600 dark:text-red-400">
+          <div role="alert" className="flex items-center justify-between gap-2 text-sm text-danger">
             <span>{error}</span>
             {retry && (
               <button
                 type="button"
-                className="min-h-11 px-2 text-accent"
+                className="min-h-11 px-2 text-link"
                 onClick={() => {
                   setMessages((m) => m.filter((x) => !x.failed));
                   send(retry.text, retry);
@@ -373,9 +379,9 @@ export function LogChat({
           send(text);
         }}
         className="fixed inset-x-0 z-10 border-t border-line bg-background/95 backdrop-blur"
-        style={{ bottom: "calc(3.5rem + env(safe-area-inset-bottom))" }}
+        style={{ bottom: "calc(4rem + env(safe-area-inset-bottom))" }}
       >
-        <div className="mx-auto flex max-w-[640px] flex-col gap-2 px-4 py-2">
+        <div className="mx-auto flex max-w-[640px] flex-col gap-2 px-4 pt-2 pb-7">
           {!online && (
             <p role="status" className="text-sm">
               <strong>Offline.</strong> <span className="text-muted">Messages wait on this phone and send by themselves when you&apos;re back online.</span>
@@ -403,7 +409,7 @@ export function LogChat({
               onClick={() => fileRef.current?.click()}
               disabled={!!busy}
               aria-label="Add a photo"
-              className="flex min-h-12 min-w-12 items-center justify-center rounded-xl border border-line text-muted"
+              className="flex min-h-12 min-w-12 items-center justify-center rounded-xl border border-line bg-card text-muted"
             >
               <svg viewBox="0 0 24 24" aria-hidden className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <path d="M4 8h3l2-2.5h6L17 8h3v11H4z" strokeLinejoin="round" />

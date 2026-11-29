@@ -219,7 +219,7 @@ export function SettingsForm({ fields, values }: { fields: Field[]; values: Valu
       {msg && (
         <p
           role={msg.ok ? "status" : "alert"}
-          className={`text-sm ${msg.ok ? "text-accent" : "text-red-600 dark:text-red-400"}`}
+          className={`text-sm ${msg.ok ? "text-link" : "text-danger"}`}
         >
           {msg.text}
         </p>

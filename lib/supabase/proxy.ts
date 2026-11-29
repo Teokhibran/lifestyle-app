@@ -53,7 +53,7 @@ export async function updateSession(request: NextRequest) {
     return redirectTo("/login");
   }
 
-  if (email && isPublic) return redirectTo("/log");
+  if (email && isPublic) return redirectTo("/home");
 
   return response;
 }

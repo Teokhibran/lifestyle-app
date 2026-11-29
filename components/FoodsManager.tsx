@@ -45,7 +45,7 @@ export function FoodsManager({ foods, currency }: { foods: Food[]; currency: str
       {list.length === 0 ? (
         <p className="text-muted">{foods.length ? "No match." : "No saved foods yet. Claude saves a food the second time you log it."}</p>
       ) : (
-        <ul className="divide-y divide-line rounded-xl border border-line">
+        <ul className="divide-y divide-line card">
           {list.map((f) => (
             <li key={f.id}>
               <button type="button" onClick={() => setEditing(f)} className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left">
@@ -198,19 +198,19 @@ function FoodSheet({ food, currency, onClose }: { food: Food | null; currency: s
           </label>
         </div>
         <details>
-          <summary className="flex min-h-11 cursor-pointer items-center text-sm text-accent">More nutrients</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm text-link">More nutrients</summary>
           <div className="grid grid-cols-3 gap-2">
             {MORE.map((k) => num(k, `${NUTRIENT_LABELS[k].label} (${NUTRIENT_LABELS[k].unit})`))}
           </div>
         </details>
         {error && (
-          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          <p role="alert" className="text-sm text-danger">
             {error}
           </p>
         )}
         <div className="flex gap-2">
           {food && (
-            <button type="button" onClick={remove} disabled={busy} className="btn-secondary flex-1 text-red-600 dark:text-red-400">
+            <button type="button" onClick={remove} disabled={busy} className="btn-secondary flex-1 text-danger">
               {confirm ? "Tap again to delete" : "Delete"}
             </button>
           )}

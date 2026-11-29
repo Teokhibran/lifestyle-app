@@ -101,7 +101,7 @@ export function RemindersForm({ initial, cookDays }: { initial: Reminders; cookD
   }
 
   const row = (title: string, sub: string, on: boolean, toggle: () => void, controls: React.ReactNode) => (
-    <div className="flex flex-col gap-2 rounded-xl border border-line p-4">
+    <div className="flex flex-col gap-2 card p-4">
       <label className="flex min-h-11 items-center gap-3">
         <input type="checkbox" checked={on} onChange={toggle} className="h-5 w-5 accent-[var(--accent)]" />
         <span className="flex-1">
@@ -206,7 +206,7 @@ export function RemindersForm({ initial, cookDays }: { initial: Reminders; cookD
         () => save({ ...r, cook: { ...r.cook, on: !r.cook.on } }),
         time(r.cook.time, (v) => save({ ...r, cook: { ...r.cook, time: v } }), "Cook reminder time"),
       )}
-      {msg && <p className={`text-sm ${msg.ok ? "text-accent" : "text-red-600 dark:text-red-400"}`}>{msg.text}</p>}
+      {msg && <p className={`text-sm ${msg.ok ? "text-link" : "text-danger"}`}>{msg.text}</p>}
       <p className="text-xs text-muted">Times are in your time zone. Each reminder comes at most once a day; a late one is skipped after 3 hours.</p>
     </div>
   );

@@ -20,6 +20,11 @@ export default async function SettingsPage() {
 
   const items = [
     {
+      href: "/settings/look",
+      title: "Look",
+      detail: `${s.theme === "system" ? "Follow iPhone" : "Dark"}${s.display_name ? ` · ${s.display_name}` : ""}`,
+    },
+    {
       href: "/settings/targets",
       title: "Targets and budget",
       detail: `${fmt(s.kcal)} kcal · ${fmt(s.protein_g)} g protein · ${money(household.weekly_budget, s.currency)}/week`,
@@ -63,7 +68,7 @@ export default async function SettingsPage() {
 
   return (
     <Screen title="Settings">
-      <ul className="divide-y divide-line rounded-xl border border-line">
+      <ul className="divide-y divide-line card">
         {items.map((i) => (
           <li key={i.href}>
             <Link href={i.href} className="flex min-h-14 items-center gap-3 px-4 py-2">
@@ -76,7 +81,7 @@ export default async function SettingsPage() {
           </li>
         ))}
       </ul>
-      <div className="rounded-xl border border-line p-4">
+      <div className="card p-4">
         <p className="text-sm text-muted">Signed in as</p>
         <p className="break-all">{email}</p>
       </div>

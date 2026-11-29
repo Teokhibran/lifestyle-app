@@ -35,12 +35,12 @@ export default async function TrainPage({ searchParams }: PageProps<"/train">) {
         <Link
           href={`/train?week=${addDays(start, -7)}`}
           aria-label="Previous week"
-          className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line text-lg"
+          className="flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-card text-lg text-muted"
         >
           ‹
         </Link>
         <div className="flex-1 text-center">
-          <div className="font-medium">{weekLabel(start)}</div>
+          <div className="num text-lg font-bold">{weekLabel(start)}</div>
           <div className="text-xs text-muted">
             {done} of {planned} sessions done
           </div>
@@ -48,7 +48,7 @@ export default async function TrainPage({ searchParams }: PageProps<"/train">) {
         <Link
           href={`/train?week=${addDays(start, 7)}`}
           aria-label="Next week"
-          className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line text-lg"
+          className="flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-card text-lg text-muted"
         >
           ›
         </Link>
@@ -56,9 +56,9 @@ export default async function TrainPage({ searchParams }: PageProps<"/train">) {
 
       <WeekStrip days={days} today={today} />
 
-      <Link href={`/train/${focus.date}`} className="flex flex-col gap-2 rounded-xl border border-line p-4">
+      <Link href={`/train/${focus.date}`} className={`card flex flex-col gap-2 p-4 ${focus.date === today && focusType !== "rest" ? "border-train" : ""}`}>
         <span className="flex items-baseline justify-between">
-          <span className="font-semibold">
+          <span className="num text-lg font-semibold">
             {focus.date === today ? "Today" : dayLabel(focus.date)} · {focusType === "rest" ? "Rest" : cap(focusType)}
           </span>
           <span className="text-sm text-muted">{STATE_LABEL[focus.state]}</span>
@@ -68,14 +68,16 @@ export default async function TrainPage({ searchParams }: PageProps<"/train">) {
             {exercises.map((e) => (
               <li key={e.id} className="flex justify-between gap-3">
                 <span className="truncate">{e.name}</span>
-                <span className="shrink-0 text-muted">{next(e.id)?.next_reps_text ?? `${e.sets} x ${e.rep_min}-${e.rep_max}`}</span>
+                <span className="num shrink-0 text-muted">{next(e.id)?.next_reps_text ?? `${e.sets} x ${e.rep_min}-${e.rep_max}`}</span>
               </li>
             ))}
           </ul>
         ) : (
           <span className="text-sm text-muted">{focusType === "rest" ? "Rest day." : "No exercises in the program for this session."}</span>
         )}
-        <span className="text-sm text-accent">Open session ›</span>
+        <span className={`btn-primary mt-1 flex items-center justify-center ${focusType === "rest" ? "bg-card-2 text-foreground" : "bg-train text-white"}`}>
+          {focus.state === "done" ? "Open session" : focusType === "rest" ? "Open day" : "Start · log session"}
+        </span>
       </Link>
 
       <Link href="/progress" className="btn-secondary flex items-center justify-center">

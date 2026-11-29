@@ -14,7 +14,7 @@ export function Sparkline({ values, inverse = false }: { values: number[]; inver
   });
   const [lx, ly] = pts[pts.length - 1].split(",");
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden className="text-accent">
+    <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden className="text-link">
       <polyline points={pts.join(" ")} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
       <circle cx={lx} cy={ly} r="2" fill="currentColor" />
     </svg>

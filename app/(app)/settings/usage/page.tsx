@@ -24,17 +24,17 @@ export default async function UsagePage() {
   ];
   return (
     <SubScreen title="Usage">
-      <div className="flex flex-col gap-1 rounded-xl border border-line p-4">
+      <div className="flex flex-col gap-1 card p-4">
         <div className="flex items-baseline justify-between text-sm">
           <span className="font-medium">Household this month</span>
-          <span className={pct >= 100 ? "text-red-600 dark:text-red-400" : "text-muted"}>
+          <span className={pct >= 100 ? "text-danger" : "text-muted"}>
             ~${home.spent.toFixed(2)}
             {SPEND_CAP_USD > 0 && ` of $${SPEND_CAP_USD.toFixed(2)} cap`}
           </span>
         </div>
         {SPEND_CAP_USD > 0 && (
           <div className="h-2.5 overflow-hidden rounded-full bg-surface">
-            <div className={`h-full rounded-full ${pct >= 100 ? "bg-red-500" : "bg-accent"}`} style={{ width: `${pct}%` }} />
+            <div className={`h-full rounded-full ${pct >= 100 ? "bg-danger" : "bg-gold"}`} style={{ width: `${pct}%` }} />
           </div>
         )}
         <span className="text-xs text-muted">

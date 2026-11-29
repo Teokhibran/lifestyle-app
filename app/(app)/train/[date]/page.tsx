@@ -37,7 +37,7 @@ export default async function SessionPage({ params }: PageProps<"/train/[date]">
 
   return (
     <section className="flex flex-col gap-4 px-4 pt-2">
-      <Link href={`/train?week=${weekStart(date)}`} className="-ml-1 flex min-h-11 items-center self-start px-1 text-accent">
+      <Link href={`/train?week=${weekStart(date)}`} className="-ml-1 flex min-h-11 items-center self-start px-1 text-link">
         ‹ Train
       </Link>
       <h1 className="text-2xl font-semibold">
@@ -49,7 +49,7 @@ export default async function SessionPage({ params }: PageProps<"/train/[date]">
         const sets = ((w.workout_sets ?? []) as LoggedSet[]).sort((a, b) => a.set_no - b.set_no);
         const byLift = sets.reduce<Record<string, LoggedSet[]>>((m, s) => ((m[s.exercise_name] ??= []).push(s), m), {});
         return (
-          <div key={w.id} className="flex flex-col gap-2 rounded-xl border border-line p-4">
+          <div key={w.id} className="flex flex-col gap-2 card p-4">
             <div className="flex items-baseline justify-between">
               <span className="font-semibold">
                 {cap(w.session_type)} · {w.status}
@@ -76,7 +76,7 @@ export default async function SessionPage({ params }: PageProps<"/train/[date]">
       {exercises.length > 0 && (
         <div className="flex flex-col gap-1">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">Plan</h2>
-          <ul className="divide-y divide-line rounded-xl border border-line">
+          <ul className="divide-y divide-line card">
             {exercises.map((e) => {
               const ts = latest(e.id);
               return (
@@ -96,7 +96,7 @@ export default async function SessionPage({ params }: PageProps<"/train/[date]">
                           {t.best_weight} x {t.best_reps} ·{" "}
                         </span>
                       )}
-                      <span className="text-accent">{t.next_reps_text ?? (t.next_weight != null ? `${t.next_weight}` : "-")}</span>
+                      <span className="text-link">{t.next_reps_text ?? (t.next_weight != null ? `${t.next_weight}` : "-")}</span>
                     </span>
                   ))}
                   {e.substitutions.length > 0 && <span className="text-xs text-muted">or {e.substitutions.join(", ")}</span>}

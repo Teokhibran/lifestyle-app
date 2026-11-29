@@ -17,7 +17,7 @@ export async function signIn(_prev: LoginState, formData: FormData): Promise<Log
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: "Wrong email or password." };
 
-  redirect("/log");
+  redirect("/home");
 }
 
 export async function signOut() {

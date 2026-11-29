@@ -22,7 +22,7 @@ export default async function NumbersPage() {
 
   return (
     <section className="flex flex-col gap-4 px-4 pt-2">
-      <Link href="/train" className="-ml-1 flex min-h-11 items-center self-start px-1 text-accent">
+      <Link href="/train" className="-ml-1 flex min-h-11 items-center self-start px-1 text-link">
         ‹ Train
       </Link>
       <h1 className="text-2xl font-semibold">Current numbers</h1>
@@ -33,7 +33,7 @@ export default async function NumbersPage() {
         return (
           <div key={kind} className="flex flex-col gap-1">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">{cap(kind)}</h2>
-            <ul className="divide-y divide-line rounded-xl border border-line">
+            <ul className="divide-y divide-line card">
               {ex.map((e) => {
                 const ts = targets.latest.filter((t) => t.exercise_id === e.id);
                 if (!ts.length)
@@ -56,7 +56,7 @@ export default async function NumbersPage() {
                         </span>
                         <span className="text-muted"> · {shortDate(t.as_of)}</span>
                       </span>
-                      <span className="block truncate text-sm text-accent">
+                      <span className="block truncate text-sm text-link">
                         {t.next_reps_text ?? (t.next_weight != null ? `${t.next_weight}` : "")}
                       </span>
                     </span>

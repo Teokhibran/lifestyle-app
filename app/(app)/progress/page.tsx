@@ -146,7 +146,7 @@ export default async function ProgressPage({
               <div className="rounded-xl bg-surface p-3">
                 <div className="text-xs text-muted">vs week before</div>
                 <div
-                  className={`text-lg font-semibold ${delta == null ? "" : delta < 0 === losing ? "text-accent" : delta === 0 ? "" : "text-red-600 dark:text-red-400"}`}
+                  className={`text-lg font-semibold ${delta == null ? "" : delta < 0 === losing ? "text-link" : delta === 0 ? "" : "text-danger"}`}
                 >
                   {delta == null
                     ? "–"
@@ -188,7 +188,7 @@ export default async function ProgressPage({
               to read a week.
             </p>
             <details>
-              <summary className="flex min-h-11 cursor-pointer items-center text-sm text-accent">
+              <summary className="flex min-h-11 cursor-pointer items-center text-sm text-link">
                 Weeks as a table
               </summary>
               <table className="w-full text-sm">
@@ -246,7 +246,7 @@ export default async function ProgressPage({
               return (
                 <div
                   key={s.key}
-                  className="flex flex-col gap-1 rounded-xl border border-line p-3"
+                  className="flex flex-col gap-1 card p-3"
                 >
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="min-w-0">
@@ -265,7 +265,7 @@ export default async function ProgressPage({
                       </strong>{" "}
                       <span className="text-muted">{last.unit}</span>
                       <span
-                        className={`block text-xs ${s.points.length < 2 || change === 0 ? "text-muted" : better ? "text-accent" : "text-red-600 dark:text-red-400"}`}
+                        className={`block text-xs ${s.points.length < 2 || change === 0 ? "text-muted" : better ? "text-link" : "text-danger"}`}
                       >
                         {s.points.length < 2
                           ? "1 session so far"

@@ -102,7 +102,7 @@ export function SessionActions({
         </button>
       </div>
       {skip && (
-        <div className="flex flex-col gap-2 rounded-xl border border-line p-3">
+        <div className="flex flex-col gap-2 card p-3">
           <label className="flex flex-col gap-1">
             <span className="text-xs text-muted">Session</span>
             <select value={kind} onChange={(e) => setKind(e.target.value)} className="field">
@@ -123,7 +123,7 @@ export function SessionActions({
         </div>
       )}
       {error && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
@@ -217,7 +217,7 @@ function SetLogger({
                   <tr key={p.name} className="border-t border-line">
                     <td className="py-1.5 pr-2">{p.name}</td>
                     <td className="py-1.5 text-right tabular-nums">{p.sets_done}</td>
-                    <td className="py-1.5 pl-2 text-right text-accent">{p.next_target}</td>
+                    <td className="py-1.5 pl-2 text-right text-link">{p.next_target}</td>
                   </tr>
                 ))}
               </tbody>
@@ -295,7 +295,7 @@ function SetLogger({
               </button>
             </div>
             {error && (
-              <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+              <p role="alert" className="text-sm text-danger">
                 {error}
               </p>
             )}
@@ -325,7 +325,7 @@ export function DeleteWorkout({ workoutId }: { workoutId: string }) {
         setConfirm(false);
         router.refresh();
       }}
-      className="self-start text-sm text-red-600 dark:text-red-400"
+      className="self-start text-sm text-danger"
     >
       {confirm ? "Tap again to delete this log" : "Delete this log"}
     </button>

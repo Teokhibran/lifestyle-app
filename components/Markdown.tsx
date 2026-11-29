@@ -15,7 +15,7 @@ export function Markdown({ children }: { children: string }) {
             </div>
           ),
           a: ({ children, href }) => (
-            <a href={href} className="text-accent underline" target="_blank" rel="noreferrer">
+            <a href={href} className="text-link underline" target="_blank" rel="noreferrer">
               {children}
             </a>
           ),

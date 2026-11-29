@@ -4,10 +4,10 @@ import Link from "next/link";
 export function SubScreen({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-4 px-4 pt-2">
-      <Link href="/settings" className="-ml-1 flex min-h-11 items-center self-start px-1 text-accent">
+      <Link href="/settings" className="-ml-1 flex min-h-11 items-center self-start px-1 text-link">
         ‹ Settings
       </Link>
-      <h1 className="text-2xl font-semibold">{title}</h1>
+      <h1 className="text-2xl font-bold">{title}</h1>
       {children}
     </section>
   );

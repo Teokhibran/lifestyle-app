@@ -53,7 +53,7 @@ export function CalendarSheet({
             type="button"
             onClick={() => setMonth(addMonths(month, -1))}
             aria-label="Previous month"
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line text-lg"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-card text-lg text-muted"
           >
             ‹
           </button>
@@ -62,7 +62,7 @@ export function CalendarSheet({
             type="button"
             onClick={() => setMonth(addMonths(month, 1))}
             aria-label="Next month"
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line text-lg"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-card text-lg text-muted"
           >
             ›
           </button>
@@ -91,7 +91,7 @@ export function CalendarSheet({
                   selected
                     ? "bg-accent text-[var(--accent-fg)]"
                     : isToday
-                      ? "border border-accent text-accent"
+                      ? "border border-accent text-link"
                       : "bg-surface"
                 }`}
               >

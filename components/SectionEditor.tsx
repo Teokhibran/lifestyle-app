@@ -38,7 +38,7 @@ function One({ section }: { section: Section }) {
   }
 
   return (
-    <div className="rounded-xl border border-line">
+    <div className="card">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex min-h-12 w-full items-center justify-between px-4 text-left">
         <span className="font-medium">{section.title}</span>
         <span className="text-sm text-muted">
@@ -48,7 +48,7 @@ function One({ section }: { section: Section }) {
       {open && (
         <div className="flex flex-col gap-2 px-4 pb-4">
           <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={14} className="field py-3 font-mono text-sm leading-5" />
-          {msg && <p className={`text-sm ${msg.ok ? "text-accent" : "text-red-600 dark:text-red-400"}`}>{msg.text}</p>}
+          {msg && <p className={`text-sm ${msg.ok ? "text-link" : "text-danger"}`}>{msg.text}</p>}
           <button type="button" onClick={save} disabled={busy || body === saved} className="btn-primary">
             {busy ? "Saving…" : "Save"}
           </button>

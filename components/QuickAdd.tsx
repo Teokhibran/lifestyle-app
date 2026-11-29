@@ -77,7 +77,7 @@ export function QuickAdd({ date, currency, onClose, onAdded }: { date: string; c
             {foods && list.length === 0 && (
               <p className="text-muted">{foods.length ? "No match." : "No saved foods yet. Log a food twice in the Log and Claude saves it."}</p>
             )}
-            <ul className="divide-y divide-line rounded-xl border border-line">
+            <ul className="divide-y divide-line card">
               {list.map((f) => (
                 <li key={f.id}>
                   <button type="button" onClick={() => setPick(f)} className="flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left">
@@ -143,7 +143,7 @@ export function QuickAdd({ date, currency, onClose, onAdded }: { date: string; c
           </>
         )}
         {error && (
-          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          <p role="alert" className="text-sm text-danger">
             {error}
           </p>
         )}

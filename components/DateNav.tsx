@@ -18,7 +18,7 @@ export function DateNav({ date, today, basePath }: { date: string; today: string
       <Link
         href={href(addDays(date, -1))}
         aria-label="Previous day"
-        className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line text-lg"
+        className="flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-card text-lg text-muted"
       >
         ‹
       </Link>
@@ -40,12 +40,12 @@ export function DateNav({ date, today, basePath }: { date: string; today: string
       <Link
         href={href(addDays(date, 1))}
         aria-label="Next day"
-        className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line text-lg"
+        className="flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-card text-lg text-muted"
       >
         ›
       </Link>
       {date !== today && (
-        <Link href={basePath} className="flex min-h-11 items-center rounded-xl px-1 text-sm text-accent">
+        <Link href={basePath} className="flex min-h-11 items-center rounded-xl px-1 text-sm text-link">
           Today
         </Link>
       )}

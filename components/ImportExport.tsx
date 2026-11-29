@@ -27,7 +27,7 @@ function Importer({ title, endpoint, hint }: { title: string; endpoint: string; 
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-line p-4">
+    <div className="flex flex-col gap-2 card p-4">
       <h2 className="font-medium">{title}</h2>
       <p className="text-sm text-muted">{hint}</p>
       <label className={`btn-secondary flex cursor-pointer items-center justify-center ${busy ? "opacity-60" : ""}`}>
@@ -45,7 +45,7 @@ function Importer({ title, endpoint, hint }: { title: string; endpoint: string; 
         />
       </label>
       {error && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
@@ -56,7 +56,7 @@ function Importer({ title, endpoint, hint }: { title: string; endpoint: string; 
             <strong>{result.errors.length ? result.skipped : 0}</strong> errors
           </p>
           {result.errors.length > 0 && (
-            <ul className="mt-1 list-disc pl-5 text-red-600 dark:text-red-400">
+            <ul className="mt-1 list-disc pl-5 text-danger">
               {result.errors.map((e, i) => (
                 <li key={i}>
                   Line {e.line}
@@ -85,7 +85,7 @@ export function ImportExport({ today, foodsCount }: { today: string; foodsCount:
         endpoint="/api/import/foods"
         hint={`Columns id, name, serving, aliases (separated by ;), nutrients, cost, currency. You have ${foodsCount} saved foods.`}
       />
-      <div className="flex flex-col gap-2 rounded-xl border border-line p-4">
+      <div className="flex flex-col gap-2 card p-4">
         <h2 className="font-medium">Export CSV</h2>
         <p className="text-sm text-muted">Same columns as the old tracker. Pick any day in the week.</p>
         <input

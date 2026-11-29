@@ -22,14 +22,16 @@ export function TodayEntries({
   date,
   userId,
   currency,
+  startWeight = false,
 }: {
+  startWeight?: boolean; // opened from + → Weigh-in
   entries: Entry[];
   date: string;
   userId: string;
   currency: string;
 }) {
   const router = useRouter();
-  const [editing, setEditing] = useState<Entry | "new" | null>(null);
+  const [editing, setEditing] = useState<Entry | "new" | "weight" | null>(startWeight ? "weight" : null);
   const [quick, setQuick] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -45,7 +47,7 @@ export function TodayEntries({
       {groups.map(({ meal, rows }) => (
         <section key={meal} className="flex flex-col">
           <h2 className="pb-1 text-sm font-semibold uppercase tracking-wide text-muted">{MEAL_TITLES[meal]}</h2>
-          <ul className="divide-y divide-line rounded-xl border border-line">
+          <ul className="divide-y divide-line card">
             {rows.map((e) => (
               <li key={e.id}>
                 <button
@@ -113,13 +115,17 @@ export function TodayEntries({
 
       {editing && (
         <EntrySheet
-          entry={editing === "new" ? null : editing}
+          entry={editing === "new" || editing === "weight" ? null : editing}
+          preset={editing === "weight" ? { meal: "weight", item: "Weight", unit: "kg" } : undefined}
           date={date}
           defaultCurrency={currency}
-          onClose={() => setEditing(null)}
+          onClose={() => {
+            setEditing(null);
+            if (startWeight) router.replace(`/today?date=${date}`);
+          }}
           onSaved={() => {
             setEditing(null);
-            startTransition(() => router.refresh());
+            startTransition(() => (startWeight ? router.replace(`/today?date=${date}`) : router.refresh()));
           }}
         />
       )}

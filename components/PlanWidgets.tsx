@@ -46,7 +46,7 @@ export function GroceryChecklist({
     <div className="flex flex-col gap-1">
       <div className="flex items-baseline justify-between">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">Groceries</h2>
-        <span className={`text-sm ${total != null && budget != null && total > budget ? "text-red-600 dark:text-red-400" : "text-muted"}`}>
+        <span className={`text-sm ${total != null && budget != null && total > budget ? "text-danger" : "text-muted"}`}>
           ~{money(total, currency)}
           {budget != null ? ` of ${money(budget, currency)}` : ""}
         </span>
@@ -54,7 +54,7 @@ export function GroceryChecklist({
       {items.length === 0 ? (
         <p className="text-sm text-muted">Nothing to buy.</p>
       ) : (
-        <ul className="divide-y divide-line rounded-xl border border-line">
+        <ul className="divide-y divide-line card">
           {items.map((g, i) => (
             <li key={i}>
               <label className="flex min-h-12 cursor-pointer items-center gap-3 px-3 py-2">
@@ -73,7 +73,7 @@ export function GroceryChecklist({
         <p className="text-xs text-muted">Still to buy: ~{money(Math.round(left * 100) / 100, currency)}</p>
       )}
       {error && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
@@ -116,7 +116,7 @@ export function RecipeCard({ week, index, recipe }: { week: string; index: numbe
   }
 
   return (
-    <div className="flex flex-col gap-1 rounded-xl border border-line p-3">
+    <div className="flex flex-col gap-1 card p-3">
       <div className="flex items-baseline justify-between gap-2">
         <span className="font-medium">{recipe.name}</span>
         {recipe.cook_day && <span className="shrink-0 text-xs uppercase text-muted">cook {recipe.cook_day}</span>}
@@ -132,7 +132,7 @@ export function RecipeCard({ week, index, recipe }: { week: string; index: numbe
       </span>
       {recipe.uses_leftovers && <span className="text-sm">Uses: {recipe.uses_leftovers}</span>}
       {recipe.ingredients?.length ? <span className="text-xs text-muted">{recipe.ingredients.join(", ")}</span> : null}
-      <button type="button" onClick={load} disabled={busy} className="mt-1 min-h-11 self-start text-sm text-accent">
+      <button type="button" onClick={load} disabled={busy} className="mt-1 min-h-11 self-start text-sm text-link">
         {busy ? "Getting steps…" : steps ? (open ? "Hide steps" : "Steps") : "Steps"}
       </button>
       {open && steps && (
@@ -141,7 +141,7 @@ export function RecipeCard({ week, index, recipe }: { week: string; index: numbe
         </div>
       )}
       {error && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
@@ -211,7 +211,7 @@ export function ProposalCard({ id, summary, diff }: { id: string; summary: strin
       )}
       {diff.sections.length > 0 && <Row label="Notes rewritten">{diff.sections.map((s) => s.replace(/_/g, " ")).join(", ")}</Row>}
       {error && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}

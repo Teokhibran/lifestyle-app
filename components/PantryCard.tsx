@@ -5,10 +5,10 @@ import type { Pantry } from "@/lib/totals";
 // Shared food stock: groceries bought vs. home food eaten (both of you), and what is left at home.
 export function PantryCard({ pantry, currency, startSet }: { pantry: Pantry; currency: string; startSet: boolean }) {
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-line p-4 text-sm">
+    <div className="flex flex-col gap-2 card p-4 text-sm">
       <div className="flex items-baseline justify-between">
         <span className="font-medium">Food stock at home</span>
-        <strong className={`text-base ${pantry.left < 0 ? "text-red-600 dark:text-red-400" : ""}`}>
+        <strong className={`text-base ${pantry.left < 0 ? "text-danger" : ""}`}>
           {money(pantry.left, currency)}
         </strong>
       </div>
@@ -22,14 +22,14 @@ export function PantryCard({ pantry, currency, startSet }: { pantry: Pantry; cur
         </p>
       )}
       {pantry.missingRates.length > 0 && (
-        <p className="text-xs text-red-600 dark:text-red-400">
+        <p className="text-xs text-danger">
           No rate for {pantry.missingRates.join(", ")}; those costs are left out.
         </p>
       )}
       {!startSet && pantry.left < 0 && (
         <p className="text-xs text-muted">
           Below zero means you ate food bought before tracking.{" "}
-          <Link href="/settings/targets" className="text-accent">
+          <Link href="/settings/targets" className="text-link">
             Set what was at home when you started
           </Link>
           .

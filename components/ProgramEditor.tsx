@@ -43,7 +43,7 @@ export function ProgramEditor({ exercises }: { exercises: Exercise[] }) {
         return (
           <div key={kind} className="flex flex-col gap-1">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">{cap(kind)}</h2>
-            <ul className="divide-y divide-line rounded-xl border border-line">
+            <ul className="divide-y divide-line card">
               {list.map((e, i) => (
                 <li key={e.id} className={`flex items-center ${e.active ? "" : "opacity-50"}`}>
                   <button type="button" onClick={() => setEditing(e)} className="flex min-h-12 min-w-0 flex-1 flex-col px-3 py-2 text-left">
@@ -64,7 +64,7 @@ export function ProgramEditor({ exercises }: { exercises: Exercise[] }) {
                 </li>
               ))}
               <li>
-                <button type="button" onClick={() => setEditing({ session_type: kind })} className="min-h-12 w-full px-3 text-left text-accent">
+                <button type="button" onClick={() => setEditing({ session_type: kind })} className="min-h-12 w-full px-3 text-left text-link">
                   + Add exercise
                 </button>
               </li>
@@ -232,13 +232,13 @@ function ExerciseSheet({
           <span>In the program</span>
         </label>
         {error && (
-          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          <p role="alert" className="text-sm text-danger">
             {error}
           </p>
         )}
         <div className="flex gap-2">
           {e && (
-            <button type="button" onClick={remove} disabled={busy} className="btn-secondary flex-1 text-red-600 dark:text-red-400">
+            <button type="button" onClick={remove} disabled={busy} className="btn-secondary flex-1 text-danger">
               {confirm ? "Tap again to delete" : "Delete"}
             </button>
           )}

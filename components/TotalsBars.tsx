@@ -9,7 +9,9 @@ function Bar({
   target,
   text,
   over = "warn",
+  color = "bg-accent",
 }: {
+  color?: string; // fill class, e.g. bg-kcal
   label: string;
   value: number | null;
   target: number | null;
@@ -19,15 +21,15 @@ function Bar({
 }) {
   const pct = value != null && target ? Math.min(100, (value / target) * 100) : 0;
   const isOver = value != null && target != null && value > target;
-  const color = isOver && over === "warn" ? "bg-red-500" : "bg-accent";
+  const fill = isOver && over === "warn" ? "bg-danger" : color;
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-baseline justify-between text-sm">
         <span className="font-medium">{label}</span>
-        <span className={isOver && over === "warn" ? "text-red-600 dark:text-red-400" : "text-muted"}>{text}</span>
+        <span className={`num ${isOver && over === "warn" ? "text-danger" : "text-muted"}`}>{text}</span>
       </div>
-      <div className="h-2.5 overflow-hidden rounded-full bg-surface">
-        <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
+      <div className="h-2.5 overflow-hidden rounded-full bg-line">
+        <div className={`h-full rounded-full ${fill}`} style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -64,10 +66,11 @@ export function TotalsBars({
 }) {
   const cur = settings.currency;
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-line p-4">
-      <Bar label="Calories" value={totals.kcal} target={settings.kcal} text={ofTarget(totals.kcal, settings.kcal, "")} />
+    <div className="flex flex-col gap-3 card p-4">
+      <Bar label="Calories" color="bg-kcal" value={totals.kcal} target={settings.kcal} text={ofTarget(totals.kcal, settings.kcal, "")} />
       <Bar
         label="Protein"
+        color="bg-protein"
         value={totals.protein_g}
         target={settings.protein_g}
         over="fine"
@@ -75,6 +78,7 @@ export function TotalsBars({
       />
       <Bar
         label="Fiber"
+        color="bg-water"
         value={totals.fiber_g}
         target={settings.fiber_g}
         over="fine"
@@ -82,18 +86,19 @@ export function TotalsBars({
       />
       <Bar
         label="Food spend this week"
+        color="bg-gold"
         value={spend.total}
         target={budget}
         text={budget == null ? money(spend.total, cur) : `${money(spend.total, cur)} of ${money(budget, cur)}`}
       />
       {spend.missingRates.length > 0 && (
-        <p className="text-xs text-red-600 dark:text-red-400">
+        <p className="text-xs text-danger">
           No rate for {spend.missingRates.join(", ")}; those costs are left out. Add it in Settings → Currency.
         </p>
       )}
 
       <details className="group">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm text-accent">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm text-link">
           <span className="group-open:hidden">All nutrients</span>
           <span className="hidden group-open:inline">Hide nutrients</span>
         </summary>
@@ -108,7 +113,7 @@ export function TotalsBars({
               return (
                 <tr key={k} className="border-t border-line">
                   <td className="py-1.5">{label}</td>
-                  <td className={`py-1.5 text-right ${over ? "text-red-600 dark:text-red-400" : ""}`}>
+                  <td className={`py-1.5 text-right ${over ? "text-danger" : ""}`}>
                     {v == null ? "–" : `${fmt(v, 1)} ${unit}`}
                     {target != null && <span className="text-muted"> / {fmt(target)}</span>}
                     {max != null && <span className="text-muted"> / max {fmt(max)}</span>}
