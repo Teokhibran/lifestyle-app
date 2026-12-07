@@ -1,11 +1,11 @@
 # Lifestyle app
 
-A phone-first web app for food, training, groceries and a household budget, built for two people
-sharing a home. You send one quick message ("2 eggs, toast and a banana", a gym screenshot, a receipt
+A phone-first web app for food, training, groceries and a household budget, for individuals and the
+people they share a home with. You send one quick message ("2 eggs, toast and a banana", a gym screenshot, a receipt
 photo) and the app does the rest: nutrition estimates, totals against your targets, workout
 progression, a weekly plan, one shared grocery list and spending against the budget.
 
-**Live:** https://lifestyle-app-gules.vercel.app (sign-in is limited to the household)
+**Live:** https://lifestyle-app-gules.vercel.app (sign-in is invite-only for now)
 
 Built as the capstone project for the Full-stack App & AI Development course (Autumn 2026).
 
@@ -17,7 +17,7 @@ My goal was a slow, steady cut while building muscle, with the least daily effor
 
 **Solved looks like:** after a meal, a workout or a store trip, it takes one message on my phone to
 record it. Totals, next workout targets, the week's plan and the grocery list are always up to date
-for both of us.
+for everyone in the household.
 
 ## What it does
 
@@ -28,7 +28,7 @@ for both of us.
 - **Train:** this week's sessions, a set logger with a rest timer, log a workout from a screenshot in
   two taps, and automatic next targets (progression rules) for each lift.
 - **Plan:** a personal plan board for each person, "Fill my week" from the cookbook, and one shared
-  household grocery list built from both boards, with prices and a total against the budget.
+  household grocery list built from everyone's boards, with prices and a total against the budget.
 - **Cookbook:** a household cookbook with recipe imports from a link, YouTube, TikTok, Instagram, a
   video or a photo, per-person swaps, and a step-by-step cooking mode.
 - **Progress:** weekly weight averages and lift charts. A weekly wrap summarizes the week.
