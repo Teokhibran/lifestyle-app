@@ -37,3 +37,13 @@ Personal food, training, groceries and budget tracker for two users (Teo and his
 - Do one phase from `docs/08-build-plan.md` at a time. Finish with its acceptance checks and a short summary of what changed.
 - When the spec is unclear, pick the simplest option, do it, and note the choice in `docs/DECISIONS.md` (one line each). Ask only when a wrong guess would be expensive (schema, auth, money).
 - Keep commits small with plain messages.
+
+## Jira
+
+All tasks and status live in Jira, project SCRUM (teokhibran.atlassian.net). Before you start, find the task for this
+work (or ask Teo for its key) and move it to In Progress with a comment saying what you're about to do. Put the key in
+the branch name and the pull request title, e.g. `SCRUM-12-lesson-ladder` and "SCRUM-12: lesson ladder". When you
+finish, comment what was done, the PR link and anything Teo must do, then move the task to Testing (or Done if nothing
+is left for Teo). Anything that needs Teo gets a new task with the `waiting-on-teo` label. Never start another tracker
+or to-do list. Never delete a Jira item. No app code for a feature until its Confluence spec is marked Approved.
+This repo: labels `lifestyle-app` and `personal`, epic SCRUM-88 (Lifestyle app). This app gets no wireframes or Confluence specs (Teo, 16 Dec 2026), so instead of an Approved spec, new feature work needs Teo's yes as a comment on its Jira task. Bug fixes only need the task. If the session has no Atlassian connector, write the same start and finish notes in the pull request and say so; a thread on Teo's personal account copies them to Jira.
